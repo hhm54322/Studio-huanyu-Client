@@ -18,7 +18,7 @@ const store = useAppStore()
 const { scrolled } = useScroll(18)
 const menuOpen = ref(false)
 const serviceMenuOpen = ref(false)
-const headerWidth = ref(typeof window === 'undefined' ? 1440 : window.innerWidth)
+const mobileMaxWidth = 900
 const homeSource = shallowRef<typeof import('@/data/homeSourceRegistry')>()
 void import('@/data/homeSourceRegistry').then(source => { homeSource.value = source })
 
@@ -66,9 +66,15 @@ function onMobileClick(event: MouseEvent) {
 }
 async function switchLang(code: Locale) {
   if (!await store.setLocale(code)) return
+  menuOpen.value = false
+  serviceMenuOpen.value = false
   await router.replace({ query: { ...route.query, lang: code }, hash: route.hash })
 }
-function resize() { headerWidth.value = window.innerWidth }
+function resize() {
+  if (window.innerWidth <= mobileMaxWidth) return
+  menuOpen.value = false
+  serviceMenuOpen.value = false
+}
 function onKeydown(event: KeyboardEvent) {
   if (event.key !== 'Escape' || !menuOpen.value) return
   menuOpen.value = false
@@ -82,11 +88,11 @@ onUnmounted(() => { window.removeEventListener('resize', resize); document.remov
 
 <template>
   <header class="patient-header" :class="{ 'patient-header--scrolled': scrolled, 'patient-header--open': menuOpen }">
-    <HomeFigmaSection class="home-source-header" desktop-id="1523:75" mobile-id="1528:117" :label="tx('主导航')"
-      :actions="homeFigmaActions" :styles="headerWidth > 700 ? { '1523:75': 'background:transparent;' } : undefined" @activate="onHeaderAction" />
+    <HomeFigmaSection class="home-source-header" desktop-id="1523:75" mobile-id="1528:117" :mobile-max-width="mobileMaxWidth" :label="tx('主导航')"
+      :actions="homeFigmaActions" :styles="{ '1523:75': 'background:transparent;' }" @activate="onHeaderAction" />
     <Transition name="mobile-menu">
       <div v-if="menuOpen && homeSource" class="mobile-source-menu" :class="{ 'mobile-source-menu--expanded': serviceMenuOpen }" :aria-label="tx('移动端导航')" @click="onMobileClick">
-        <HomeSourceNode :node="homeSource.homeMobileNodes.get(serviceMenuOpen ? '1555:500' : '1555:422')!" root :actions="serviceMenuOpen ? mobileExpandedActions : mobileMenuActions" @activate="onMobileAction" />
+        <HomeSourceNode :node="homeSource.homeMobileNodes.get(serviceMenuOpen ? '1555:500' : '1555:422')!" root fluid :actions="serviceMenuOpen ? mobileExpandedActions : mobileMenuActions" @activate="onMobileAction" />
         <RouterLink class="mobile-source-news" to="/news">{{ tx('新闻与咨询') }}</RouterLink>
         <div class="mobile-language" :aria-label="tx('选择语言')"><button v-for="language in patientLanguages" :key="language.code" type="button" :aria-pressed="locale === language.code" @click="switchLang(language.code)">{{ language.label }}</button></div>
       </div>
@@ -100,21 +106,29 @@ onUnmounted(() => { window.removeEventListener('resize', resize); document.remov
 .home-source-header { pointer-events:auto; background:transparent!important; overflow:visible; }
 .patient-header--scrolled .home-source-header { background:rgba(255,255,255,.96)!important; }
 .mobile-source-menu { position:absolute; top:52px; left:50%; z-index:59; width:min(375px,100vw); height:auto; max-height:calc(100dvh - 52px); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; transform:translateX(-50%); background:#fff; box-shadow:0 16px 28px rgba(30,58,95,.08); pointer-events:auto; }
-.mobile-source-menu :deep(.home-source-node--root) { width:100%!important; height:497px!important; overflow:hidden; background:#fff; font-family:'PingFang SC',sans-serif; }
-.mobile-source-menu--expanded :deep(.home-source-node--root) { height:552px!important; }
-.mobile-source-menu--expanded :deep([data-figma-node="1555:516"]),.mobile-source-menu--expanded :deep([data-figma-node="1555:522"]),.mobile-source-menu--expanded :deep([data-figma-node="1555:525"]) { display:none!important; }
-.mobile-source-menu--expanded :deep([data-figma-node="1555:519"]) { top:222px!important; }
-.mobile-source-menu--expanded :deep([data-figma-node="1555:528"]) { top:277px!important; }
-.mobile-source-menu--expanded :deep([data-figma-node="1555:531"]) { top:332px!important; }
-.mobile-source-menu--expanded :deep([data-figma-node="1555:534"]) { top:387px!important; }
-.mobile-source-menu--expanded :deep([data-figma-node="1555:537"]) { top:442px!important; }
-.mobile-source-menu--expanded :deep([data-figma-node="1555:540"]) { top:497px!important; }
+.mobile-source-menu :deep(.home-source-node--root) { width:100%!important; height:auto!important; background:#fff; font-family:'PingFang SC',sans-serif; }
+.mobile-source-menu :deep(.home-source-node--root > *) { width:100%!important; height:auto!important; }
+.mobile-source-menu :deep(.home-source-node--root > * > :is(a,button)) {
+  width:calc(100% - 32px)!important; min-height:54px; height:auto!important;
+  align-items:center; gap:12px; margin-inline:auto;
+}
+.mobile-source-menu :deep(.home-source-node--text) { width:auto!important; height:auto!important; white-space:normal!important; }
+.mobile-source-menu--expanded :deep([data-figma-node="1555:516"]),
+.mobile-source-menu--expanded :deep([data-figma-node="1555:522"]),
+.mobile-source-menu--expanded :deep([data-figma-node="1555:525"]) { display:none!important; }
 .mobile-source-news { display:block; margin:4px 22px 12px; color:#1e3a5f; font-size:15px; font-weight:500; }
 .mobile-language { display:flex; flex-wrap:wrap; gap:8px; padding:16px; pointer-events:auto; background:#fff; }
 .mobile-language button { border:1px solid #dbe1e9; border-radius:18px; padding:7px 10px; background:#fff; color:#1e3a5f; font-size:12px; }
 .mobile-language button[aria-pressed=true] { border-color:#2563eb; color:#2563eb; background:#eff6ff; }
 .mobile-menu-enter-active,.mobile-menu-leave-active { transition:opacity .2s ease; }
 .mobile-menu-enter-from,.mobile-menu-leave-to { opacity:0; }
+@media (max-width:900px) {
+  .home-source-header :deep(button[data-source-action="menu"]) { width:44px!important; min-height:44px; justify-content:center; align-items:center; }
+}
+@media (701px <= width <= 900px) {
+  .home-source-header :deep([data-figma-node="1528:117"]) { height:64px!important; }
+  .mobile-source-menu { top:64px; left:auto; right:16px; transform:none; max-height:calc(100dvh - 64px); }
+}
 @media (max-width:700px) { .patient-header { height:52px; } }
 @media (prefers-reduced-motion:reduce) { .patient-header,.mobile-menu-enter-active,.mobile-menu-leave-active { transition:none; } }
 </style>

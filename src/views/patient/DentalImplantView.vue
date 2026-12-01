@@ -38,7 +38,7 @@ const id = (number: number) => `4542:${number}`
 const get = (number: number) => node(id(number))
 const imageUrl = (layer: HomeSourceNodeData) => layer.css.match(/url\(["']?([^)"']+)/)?.[1] ?? ''
 const poster = imageUrl(get(3781))
-const filmLogo = '/images/brand/univadoc-2026-11-24-light.png'
+const filmLogo = '/images/brand/univadoc-2026-11-30-light.png'
 // The client's demo animates the existing photographs rather than providing
 // separate GIFs. Keep each Figma image as the source and animate a clipped
 // paint layer, leaving the authored frame, crop and content geometry intact.

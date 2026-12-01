@@ -4042,7 +4042,7 @@ const resetWizard = () => {
 }
 
 .pro-report-footer__social { display:flex; flex-wrap:wrap; gap:8px 16px; }
-.pro-report-footer__logo { display:block; width:148px; height:48px; background:url('/images/brand/univadoc-2026-11-24-light.png') left center / contain no-repeat; }
+.pro-report-footer__logo { display:block; width:148px; height:48px; background:url('/images/brand/univadoc-2026-11-30-light.png') left center / contain no-repeat; }
 .pro-report-footer__instagram { overflow-wrap:anywhere; }
 .pro-report-footer__whatsapp { align-self:flex-start; display:inline-flex; align-items:center; justify-content:center; min-height:36px; border:1px solid rgba(255,255,255,.8); border-radius:6px; padding:7px 14px; background:#fff; color:#9a3412; font-weight:600; }
 .pro-report-footer__inner .pro-report-footer__whatsapp:hover { color:#7c2d12; }

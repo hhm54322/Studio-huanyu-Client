@@ -4,7 +4,7 @@ const { tx, tf } = useSiteCopy()
 
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getDentalFlowSession, saveDentalFlowSession } from '@/data/dentalFlowSession'
+import { dentalCompactWidth, getDentalFlowSession, saveDentalFlowSession } from '@/data/dentalFlowSession'
 import {
   ArrowRight,
   CheckCircle2,
@@ -31,18 +31,18 @@ const DentalDesktopFlow=defineAsyncComponent(()=>import('@/components/common/Den
 const loadDentalProjectSelection=()=>import('@/components/common/DentalProjectSelection.vue')
 const DentalProjectSelection=defineAsyncComponent(loadDentalProjectSelection)
 const implantDetailsAvailable = router.hasRoute('patient-dental-implant')
-const desktopDoctors=ref(typeof window!=='undefined'&&window.innerWidth>700)
+const desktopDoctors=ref(typeof window!=='undefined'&&window.innerWidth>dentalCompactWidth)
 const desktopWidth=ref(typeof window!=='undefined'?window.innerWidth:1440)
 let viewportRequest = 0
 async function updateDoctorViewport() {
   desktopWidth.value = window.innerWidth
   const request = ++viewportRequest
-  if (window.innerWidth <= 700) { desktopDoctors.value = false; return }
+  if (window.innerWidth <= dentalCompactWidth) { desktopDoctors.value = false; return }
   if (desktopDoctors.value) return
   const step = activeStep.value
   try {
     await import('@/data/dentalFigmaDetails').then(source => source.loadDentalStep(step))
-    if (disposed || request !== viewportRequest || window.innerWidth <= 700) return
+    if (disposed || request !== viewportRequest || window.innerWidth <= dentalCompactWidth) return
     if (activeStep.value !== step) { void updateDoctorViewport(); return }
     desktopDoctors.value = true
   } catch { if (!disposed && request === viewportRequest) failedStep.value = step }
@@ -228,7 +228,7 @@ function applyFilters() {
 }
 
 function openDoctor(doctor: DentalDoctor, tab='profile') {
-  if(desktopDoctors.value){
+  if(desktopWidth.value>700){
     const selected=dentalCurrentDoctors.find(item=>item.id===doctor.id)!
     void router.push({path:`/dental/doctors/${selected.slug}`,query:{tab,project:selectedProjectId.value}})
     return
@@ -431,7 +431,25 @@ onBeforeUnmount(() => {
       <section v-else class="dental-section dental-upload hy-container">
         <div class="dental-section__heading"><div><span class="hy-kicker">{{ tx('03 · MEDICAL FILES') }}</span><h2>{{ tx("上传影像资料") }}</h2><p>{{ tx("上传牙片或口腔照片，医生会根据资料准备初步评估和书面报价。") }}</p></div><span class="dental-section__counter">{{ tx("24h 内获取评估") }}</span></div>
         <form class="dental-upload-layout" @submit.prevent="submitForm">
-          <div class="dental-upload-media"><span class="dental-upload-label">{{ tx("上传牙片/口腔照片 ") }}<em>(JPG/PNG/PDF，≤10MB)</em></span><label class="dental-dropzone" :class="{ 'has-files': uploadFiles.length, 'is-uploading': uploadStatus === 'submitting', 'is-error': uploadStatus === 'error' }"><input type="file" accept=".jpg,.jpeg,.png,.pdf" multiple @change="handleFiles" /><UploadCloud class="h-10 w-10" /><strong>{{ tx(uploadStatus === 'submitting' ? '提交中…' : uploadFiles.length ? `已选择 ${uploadFiles.length} 个文件` : '+') }}</strong><span>{{ tx("JPG / PNG / PDF，单个文件不超过 10MB") }}</span><button type="button" class="dental-inline-action" @click.prevent="openPhotoExample">{{ tx("查看照片示例") }}</button><ul v-if="uploadFiles.length"><li v-for="file in uploadFiles" :key="file.name"><FileImage class="h-4 w-4" />{{ file.name }}</li></ul></label><p class="dental-upload-status" aria-live="polite"><template v-if="uploadStatus === 'submitting'">{{ tx("正在安全上传资料…") }}</template><template v-else-if="uploadStatus === 'ready'">{{ tx("文件已准备好，可提交评估") }}</template><template v-else-if="uploadStatus === 'success'">{{ tx("资料提交成功") }}</template><template v-else-if="uploadStatus === 'error'">{{ tx(submitError) }} <button v-if="uploadFiles.length" type="button" @click="retryUpload">{{ tx("重试") }}</button></template></p></div>
+          <div class="dental-upload-media">
+            <span class="dental-upload-label" id="dental-upload-label">{{ tx("上传牙片/口腔照片 ") }}<em>(JPG/PNG/PDF，≤10MB)</em></span>
+            <label class="dental-dropzone" :class="{ 'has-files': uploadFiles.length, 'is-uploading': uploadStatus === 'submitting', 'is-error': uploadStatus === 'error' }">
+              <input type="file" accept=".jpg,.jpeg,.png,.pdf" multiple aria-labelledby="dental-upload-label" @change="handleFiles" />
+              <UploadCloud class="h-10 w-10" />
+              <strong>{{ tx(uploadStatus === 'submitting' ? '提交中…' : uploadFiles.length ? `已选择 ${uploadFiles.length} 个文件` : '+') }}</strong>
+              <span>{{ tx("JPG / PNG / PDF，单个文件不超过 10MB") }}</span>
+            </label>
+            <button type="button" class="dental-inline-action" @click="openPhotoExample">{{ tx("查看照片示例") }}</button>
+            <ul v-if="uploadFiles.length" class="dental-upload-files">
+              <li v-for="file in uploadFiles" :key="file.name"><FileImage class="h-4 w-4" /><span>{{ file.name }}</span></li>
+            </ul>
+            <p class="dental-upload-status" aria-live="polite">
+              <template v-if="uploadStatus === 'submitting'">{{ tx("正在安全上传资料…") }}</template>
+              <template v-else-if="uploadStatus === 'ready'">{{ tx("文件已准备好，可提交评估") }}</template>
+              <template v-else-if="uploadStatus === 'success'">{{ tx("资料提交成功") }}</template>
+              <template v-else-if="uploadStatus === 'error'">{{ tx(submitError) }} <button v-if="uploadFiles.length" type="button" @click="retryUpload">{{ tx("重试") }}</button></template>
+            </p>
+          </div>
           <div class="dental-upload-form"><div class="dental-form-grid"><label><span>{{ tx("预算范围") }}</span><select v-model="form.budget"><option value="">{{ tx("请输入您的预算") }}</option><option>¥5,000 - ¥20,000</option><option>¥20,000 - ¥50,000</option><option value="¥50,000以上">{{ tx("¥50,000以上") }}</option></select></label><label><span>{{ tx("计划到访时间") }}</span><select v-model="form.visitTime"><option value="">{{ tx("请选择") }}</option><option value="1个月内">{{ tx("1个月内") }}</option><option value="1-3个月">{{ tx("1-3个月") }}</option><option value="时间待定">{{ tx("时间待定") }}</option></select></label></div><label><span>{{ tx("其他说明") }}</span><textarea v-model="form.notes" rows="5" :placeholder="tx('其他说明...')" /></label><div class="dental-upload-trust"><ShieldCheck class="h-5 w-5" /><span>{{ tx("资料仅用于医疗评估，我们会保护你的隐私。") }}</span></div><button class="dental-submit" type="submit" :disabled="uploadStatus === 'submitting' || submitted"><MessageCircle class="h-4 w-4" />{{ tx(uploadStatus === 'submitting' ? '正在提交…' : '提交评估 · 24h 内获取书面报价') }} <ArrowRight class="h-4 w-4" /></button><p v-if="submitted" class="dental-success"><CheckCircle2 class="h-5 w-5" />{{ tx("资料已记录，顾问会尽快与你联系。") }}</p></div>
         </form>
         <div class="dental-upload-footer"><button type="button" class="dental-ghost-button" @click="setStep(2)">{{ tx("返回匹配城市与医生") }}</button><span>{{ tx("不确定如何准备？") }}<button type="button" @click="contactSupport">{{ tx("联系 24 小时客服") }}</button></span></div>
@@ -1316,8 +1334,19 @@ onBeforeUnmount(() => {
     width: calc(100% - 32px);
   }
   .dental-page--step-3 .dental-upload-form {
-    padding-top: 50px;
+    padding-top: 20px;
   }
+  .dental-page--step-3 .dental-inline-action {
+    position:static; width:auto; max-width:100%; min-height:44px; font-size:14px; line-height:1.4;
+  }
+  .dental-page--step-3 .dental-dropzone.has-files strong { font-size:14px; line-height:1.4; }
+  .dental-upload-label { line-height:1.45; }
+  .dental-upload-label em { color:#64748b; }
+  .dental-upload-status { position:static; min-height:0; font-size:14px; line-height:1.45; }
+  .dental-upload-status:empty { display:none; }
+  .dental-upload-files { max-width:100%; display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+  .dental-upload-files li { display:flex; align-items:flex-start; gap:8px; color:#526b7e; font-size:14px; overflow-wrap:anywhere; }
+  .dental-upload-files svg { flex:none; margin-top:3px; }
   .dental-page--step-3 .dental-upload-form .dental-form-grid {
     grid-template-columns: 1fr;
   }
@@ -1346,6 +1375,13 @@ onBeforeUnmount(() => {
   }
   .dental-modal-backdrop { padding:12px; }
   .dental-doctor-modal { padding:28px 20px; max-height:calc(100dvh - 24px); }
+  .dental-doctor-modal h2 {
+    padding-inline-end:44px;
+    font-size:clamp(22px,6vw,28px);
+    line-height:1.2;
+    overflow-wrap:break-word;
+  }
+  .dental-modal-close { width:44px; height:44px; }
   .dental-modal-profile__portrait { flex:none; }
   .dental-modal-profile__details { min-width:0; }
   .dental-modal-profile__identity { flex-wrap:wrap; }
@@ -1372,5 +1408,11 @@ onBeforeUnmount(() => {
   .dental-sort-row {
     overflow-x: auto;
   }
+}
+@media (min-width:701px) and (max-width:900px) {
+  .dental-steps__inner { flex-direction:row; gap:12px; }
+  .dental-steps button { flex:1; min-width:0; justify-content:center; }
+  .dental-steps strong { font-size:15px; }
+  .dental-project-grid,.dental-doctor-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
 }
 </style>

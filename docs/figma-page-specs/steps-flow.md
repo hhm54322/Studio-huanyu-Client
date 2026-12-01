@@ -14,6 +14,8 @@
 
 ## Scope Boundary
 
+手机排版复查对照 `204:5813`、`204:6013`，见 `artifacts/mobile-audit-20261201/source-steps.json`。保留已有手机流程与文章入口，工具包卡片按文字高度撑开，行程说明与标签使用可读字号。
+
 The two source frames own the dark `#travel` and `#after` toolkit sections. The route hero, sticky phase navigation, pre-travel business flow, CTA, site header, footer, and consultation panel are existing business UI outside nodes `204:5813` and `204:6013`; they are preserved but are not represented as copied Figma nodes in this specification.
 
 ## Layer Mapping: 06 出行中

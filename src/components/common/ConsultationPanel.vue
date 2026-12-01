@@ -302,7 +302,9 @@ onUnmounted(() => { disposed = true; window.removeEventListener('open-consultati
   .consult-panel { min-height: 0; height: 100%; max-height: 100dvh; padding: 68px 24px 32px; }
   .consult-panel h2 { font-size: 29px; }
   .consult-mode-switch, .consult-quick-grid, .consult-options--compact { grid-template-columns: 1fr; }
-  .consult-form select, .consult-form input:not([type="radio"]) { font-size: 16px; }
+}
+@media (max-width:900px) {
+  .consult-form select, .consult-form input:not([type="radio"]) { font-size:16px; }
 }
 @media (prefers-reduced-motion: reduce) { .consult-float, .consult-enter-active, .consult-leave-active, .consult-enter-active .consult-panel, .consult-leave-active .consult-panel { transition: none; } }
 .consult-panel :is(button, a, input, select):focus-visible { outline: 2px solid var(--hy-blue); outline-offset: 3px; }

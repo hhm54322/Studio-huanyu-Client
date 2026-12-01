@@ -12,6 +12,7 @@ import { replaceDentalPortrait, replaceDentalPrice, replaceDentalText } from '@/
 import { displayDentalExperience } from '@/data/dentalPhysicianPresentation'
 import { dentalDoctorPageModel, dentalDoctorTabs, doctorPageDescendants, getDentalDoctorPage, loadDentalDoctorPage, parseDentalDoctorTab } from '@/data/dentalDoctorPageSource'
 import { publicContacts } from '@/data/publicContacts'
+import { dentalCompactWidth } from '@/data/dentalFlowSession'
 const InstitutionDialog = defineAsyncComponent(async () => {
   await import('@/data/dentalFigmaDetails').then(module => module.loadDentalDetail(0, true))
   return import('@/components/common/DentalDoctorSourceDialog.vue')
@@ -71,7 +72,16 @@ const composition = computed(() => {
     for (const wrapper of identity.children) resize(wrapper,{x:0,width:240})
     resize(name,{x:0,width:240});resize(title,{x:0,width:240})
     name.css += ';text-align:center;'
-    title.css += ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;'
+    if (width.value <= dentalCompactWidth) {
+      const titleRow = identity.children.find(wrapper => wrapper.children.some(child => child.id === title.id))!
+      resize(titleRow, { height:32 })
+      resize(title, { height:32 })
+      resize(identity, { height:58 })
+      resize(model.card.children[0]!, { height:180 })
+      title.css += ';white-space:normal;overflow-wrap:anywhere;text-align:center;'
+    } else {
+      title.css += ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;'
+    }
     attributes[title.id] = { title:doctor.value.title }
     const location = cardText('上海 · 口腔专科')!
     replaceDentalText(location, `${doctor.value.city} · ${doctor.value.department}`)
@@ -181,7 +191,10 @@ async function observeGeometry() {
 }
 function updateViewport() {
   width.value=innerWidth
-  if (width.value<=700) { void router.replace({path:'/dental',query:{step:'2'}});return }
+  if (width.value <= 700) {
+    void router.replace({ path:'/dental', query:{ ...route.query, step:'2', doctor:doctor.value.slug, detail:'1' } })
+    return
+  }
   void nextTick(measureGeometry)
 }
 async function loadTab() {

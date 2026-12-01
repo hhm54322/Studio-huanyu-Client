@@ -174,3 +174,4 @@ The current source did not change this page's registered frame, so no Vue/CSS ba
 - Whole-project gate: `pnpm run audit:figma` and `pnpm build` passed on 2026-09-29 after all verification evidence was moved into the project and refreshed.
 - Remaining visual differences: none outside the documented small-pixel renderer tolerances
 - Remaining differences: none
+- 手机排版复查：`143:1790` 的四项指标继续用原稿数据、颜色和背景。手机双栏按可用宽度收缩，数值与标签可换行，按钮随文案增高。源对照见 `artifacts/mobile-audit-20261201/source-why-china.json`。

@@ -212,3 +212,7 @@ The current official export and live Design node `190:5550` retain the matcher h
 - 本地内置浏览器验证 320、390、430、768、1440px × 五语布局；六条图片、六个对应详情、指示点、五秒切换、末尾回到第一条、悬停暂停及移开恢复均已检查。结果与截图保存在 `artifacts/figma-cases-2026-11-19/qa/home-stories-slider-*`。
 - 修改前 `2026-11-19T10:52:22Z` 和交付前 `2026-11-19T14:23:22Z` 使用当前会话 IAB browser `2` / tab `2` 检查 Design、Layers、Properties；源画板 `4342:983`、详情 `4342:407/489/611/672/778/850`。两次官方源文件 SHA-256 分别为 `25e4ba77f9bcc87ad119711729d2079d84873110423fdcfe97bab99e3c43d9cc` 和 `8e204053b9e7618b499848fef7caba88519a248e5f7a39ed2af5c3d94bd8a4e8`；与实施基线 `current.fig` 的相应范围均 unchanged，报告为 `stories-carousel-before.json` 和 `stories-carousel-final.json`。全文件其他范围仍有 25 个变量移除及一处画布变化。
 - 类型检查、五语文案审计、26 项相关测试及直接 Vite 构建通过；既有全站 Figma 审计仍未通过，页面继续保持 implementation 状态。
+
+## 2026-12-01 手机布局复测
+
+- 案例卡的姓名与摘要容器随外语增高，头像保持原比例。使用源节点 `4342:1210`。六个病例详情及智能匹配按五语复测，证据见 `artifacts/mobile-audit-20261201/source-cases.json` 与 `artifacts/mobile-audit-20261201/verify-states-final/`。

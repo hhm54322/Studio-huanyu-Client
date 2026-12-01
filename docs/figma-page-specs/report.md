@@ -145,3 +145,7 @@ Direct exports are byte-preserved. Figma returned `Failed to export` for six par
 - Figma reference: all four authored states reviewed against their corresponding source frame; no screenshot was used as a parameter source.
 - Local desktop screenshot: final state captures generated after the last CSS change.
 - Remaining differences: none
+
+## 2026-12-01 手机布局复测
+
+- 使用本地模拟的报告响应，检查录入页、生成结果与专业版示例的 13 个标签。五语 390px 及宽度专项记录见 `artifacts/mobile-audit-20261201/report-i18n/states.json`、`artifacts/mobile-audit-20261201/report/results.json`。

@@ -16,7 +16,6 @@ import { useAppStore } from '@/stores/app'
 const route = useRoute()
 const app = useAppStore()
 providePatientContact()
-const homeMobile = ref(typeof window !== 'undefined' && window.innerWidth <= 700)
 const articleDesktop = ref(typeof window === 'undefined' || window.innerWidth > 900)
 const sourceArticle = computed(() => articleDesktop.value && (route.path === '/steps/toolkit-detail' || route.path.startsWith('/guides/')))
 const sourceDirectory = computed(() => ['/hospitals', '/doctors'].includes(route.path))
@@ -24,7 +23,6 @@ const sourceTrust = computed(() => articleDesktop.value && route.path === '/trus
 const dentalPage = computed(() => route.path === '/dental' || route.name === 'patient-dental-doctor')
 const revisionSource = computed(() => articleDesktop.value && (route.name === 'patient-dental-implant' || route.name === 'patient-news'))
 function updateHomeViewport() {
-  homeMobile.value = window.innerWidth <= 700
   articleDesktop.value = window.innerWidth > 900
 }
 const shell = ref<HTMLElement | null>(null)
@@ -74,7 +72,7 @@ onBeforeUnmount(() => {
   <div
     ref="shell"
     class="patient-shell min-h-screen flex flex-col"
-    :data-figma-node="route.path === '/' ? homeMobile ? '1528:116' : '1412:5682' : undefined"
+    :data-figma-node="route.name === 'patient-home' ? '4930:2932' : undefined"
     :class="{
       'patient-shell--disease': route.path === '/diseases-technologies',
       'patient-shell--trust': route.path === '/trust',
@@ -90,12 +88,12 @@ onBeforeUnmount(() => {
       'patient-shell--revision-source': revisionSource,
     }"
   >
-    <div class="patient-shell__body" :data-figma-node="route.path === '/' && !homeMobile ? '1412:5683' : undefined">
+    <div class="patient-shell__body" :data-figma-node="route.name === 'patient-home' ? '4930:2933' : undefined">
     <PatientHeader />
     <main ref="mainContent" class="flex-1"><RouterView /></main>
     <PatientFooter :style="{ marginTop: `-${sourceFooterOverlap}px` }" />
     <ConsultationPanel />
-    <WhatsAppContact />
+    <WhatsAppContact :home-revision="route.name === 'patient-home'" />
     <div v-if="app.localeLoadError" class="patient-language-error" role="alert">{{ tx(app.localeLoadError) }}</div>
     </div>
   </div>

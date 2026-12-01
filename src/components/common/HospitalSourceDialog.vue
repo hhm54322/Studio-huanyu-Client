@@ -153,6 +153,9 @@ const nodeStyles=computed(()=>{
       const absolute=node.layoutCss?.includes('position:absolute;')
       if(node.type==='TEXT')css+=`max-width:100%;width:${isRow?'auto':'100%'};white-space:pre-wrap;height:auto;overflow-wrap:anywhere;`
       else if(!node.svg&&!absolute&&node.width>80)css+=(isRow?'flex:1 1 0;width:0;':'width:100%;')+'height:auto;'
+      if (phone.value && !yaoying.value && node.type === 'TEXT' && /font-size:\s*10px\b/.test(node.css)) {
+        css += 'font-size:12px;line-height:1.4;'
+      }
       result[node.id]=(result[node.id]||'')+css
     }
     result[m.panel.id]='width:100%;height:auto;overflow:visible;'

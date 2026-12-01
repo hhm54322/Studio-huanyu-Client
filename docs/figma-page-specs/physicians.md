@@ -157,3 +157,7 @@ All 177 doctor details use the new document source, including known doctors; old
 - 对实际实施源 `huanyu-current-2026-10-29.fig` 的比较见 `artifacts/video-jitter-20261124/physicians-before-comparison.json`。列表根 `1689:4814` 有 12 个筛选按钮及文字节点变化，医生卡片节点未变；旧周莉莉详情 `1432:7741` 已移除，同名候选 `3808:393` 尚未重新验收。不能据此将医生全页标为最新设计验收通过。
 - 本次范围仅修复多语长文字在既有筛选和医生卡中的换行、文字重叠与悬浮抖动，保留医生数据、筛选条件与弹窗行为；中文原稿及相关历史参数锁不自动替换。当前 Layers 已选中筛选列表 `1689:4839`，Inspect 为 1216×42、横向 Auto Layout、间距 16px；其余变更节点的 live Inspect 尚待核对。
 - `1689:4840` 的实时 Inspect 确认按钮内边距 12px/24px、圆角 24px、1px `#DBDEE6` 描边。多语筛选使用原六项且随文本长度排布，卡片保留 284px 源壳、原头像裁切及摘要省略，hover 时显示详情入口而不移动文字。四语 60 张卡的基本几何及 1024px/1440px 筛选位置已复核，葡语选择牙科并打开谭兆林详情通过；截图 `artifacts/video-jitter-20261124/final-doctors-pt.jpg`。交付前 `(33).fig` 比较见 `final-comparison.json`，相对本轮源无新增变化。
+
+## 2026-12-01 手机布局复测
+
+- 中国医生列表在 701–900px 使用两列流式卡片，科室筛选及外语长名可正常查看。源节点 `1689:4814` 对比见 `artifacts/mobile-audit-20261201/source-physicians.json`；本地状态复测见 `artifacts/mobile-audit-20261201/verify-states-final/`。

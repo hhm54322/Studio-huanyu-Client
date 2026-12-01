@@ -27,7 +27,7 @@ const PhysicianProfileDialog = defineAsyncComponent(() => import('@/components/c
 import { homeExpertDialog } from '@/components/common/homeExpertDialog'
 import { dentalSourceDialog } from '@/components/common/dentalSourceDialog'
 const width = ref(typeof window === 'undefined' ? 1440 : window.innerWidth)
-const phone = computed(() => width.value <= 700)
+const phone = computed(() => width.value <= 900)
 const filter = ref(0)
 const department = ref('')
 const selected = ref<PhysicianRecord | null>(null)
@@ -235,14 +235,14 @@ onBeforeUnmount(() => { window.removeEventListener('resize', resize); document.r
 .physician-mobile-shortcuts button { flex:none; padding:8px 14px; border:1px solid #dbe1e9; border-radius:20px; background:#fff; color:#1e3a5f; font-size:14px; }
 .physician-mobile-shortcuts button.active { border-color:#dd6b20; background:#dd6b20; color:#fff; }
 .physician-mobile-filter { display:grid; gap:8px; margin-top:12px; font-size:14px; font-weight:600; }
-.physician-mobile-filter select { width:100%; min-height:44px; padding:0 12px; border:1px solid #dbe1e9; border-radius:10px; background:#fff; color:#1e3a5f; font:inherit; }
+.physician-mobile-filter select { width:100%; min-width:0; min-height:44px; padding:0 12px; border:1px solid #dbe1e9; border-radius:10px; background:#fff; color:#1e3a5f; font:inherit; font-size:16px; }
 .physician-mobile-count { margin:18px 0 12px; color:#64748b; font-size:14px; }
 .physician-mobile-grid { display:grid; grid-template-columns:1fr; gap:14px; }
 .physician-mobile-card { width:100%; min-width:0; padding:20px; border:0; border-radius:16px; background:#f4f6f8; text-align:left; color:#1e3a5f; font:inherit; }
 .physician-mobile-identity { display:flex; align-items:flex-start; gap:14px; }
 .physician-mobile-identity img { width:60px; height:60px; flex:none; object-fit:cover; border-radius:12px; }
 .physician-mobile-identity>span { display:grid; min-width:0; gap:6px; }
-.physician-mobile-identity strong { font-size:18px; line-height:1.3; }
+.physician-mobile-identity strong { font-size:18px; line-height:1.3; overflow-wrap:anywhere; }
 .physician-mobile-identity small { font-size:13px; line-height:1.5; color:#64748b; overflow-wrap:anywhere; }
 .physician-mobile-specialty { display:-webkit-box; margin-top:14px; overflow:hidden; -webkit-line-clamp:3; -webkit-box-orient:vertical; font-size:14px; line-height:1.6; }
 .physician-mobile-more { display:block; margin-top:14px; color:#147cb8; font-size:14px; font-weight:600; }
@@ -289,7 +289,8 @@ onBeforeUnmount(() => { window.removeEventListener('resize', resize); document.r
 .physician-dropdown-enter-from,.physician-dropdown-leave-to { opacity:0; }
 /* No mobile physician header was authored. Use the existing shared mobile
    header rather than shrink all desktop labels to a few pixels. */
-@media (max-width:700px) { .physician-source-header { display:none; } }
+@media (max-width:900px) { .physician-source-header { display:none; } }
+@media (min-width:600px) and (max-width:900px) { .physician-mobile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:1100px) and (min-width:701px) { .physician-department-filter label { display:none; } .physician-department-filter select { min-width:170px; } }
 @media (prefers-reduced-motion:reduce) { .physician-dropdown-enter-active,.physician-dropdown-leave-active,.physician-learn-more,.physician-page :deep([data-physician-summary]) { transition:none; } }
 </style>

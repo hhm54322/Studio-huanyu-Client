@@ -16,3 +16,5 @@ export interface DentalFlowSession {
 let saved: DentalFlowSession | undefined
 export const getDentalFlowSession = () => saved
 export function saveDentalFlowSession(value: DentalFlowSession) { saved = value }
+
+export const dentalCompactWidth = 900

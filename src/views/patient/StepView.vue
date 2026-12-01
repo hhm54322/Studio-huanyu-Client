@@ -129,6 +129,14 @@ const sourceActions: Record<string, HomeSourceAction> = {
   .toolkit-stage__cards article, .toolkit-stage-panel--after .toolkit-stage__cards article { height: auto; min-height: 304px; }
 }
 @media (max-width: 850px) { .journey-list article { grid-template-columns: 50px 1fr; }.journey-icon { grid-column: 1; }.journey-main { grid-column: 2; grid-row: 1 / span 2; }.journey-list aside { grid-column: 2; grid-row: 3; grid-template-columns: 1fr 1fr; padding: 17px 0 0; border-left: 0; border-top: 1px solid var(--hy-line); }.toolkit-stage__copy h2 { max-width: 600px; } }
+@media (max-width: 900px) {
+  .phase-nav small,.journey-main > small,.journey-actions span,.journey-list aside small { font-size:12px; line-height:1.4; }
+  .journey-main > p,.journey-list aside i { font-size:14px; }
+  .journey-main,.journey-list aside { min-width:0; overflow-wrap:anywhere; }
+  .journey-actions svg,.journey-list aside svg,.toolkit-stage__cards a img { flex:none; }
+  .toolkit-stage-panel .toolkit-stage__cards article { height:auto; min-height:0; justify-content:flex-start; gap:24px; }
+  .toolkit-stage__cards a { min-height:44px; line-height:1.4; }
+}
 @media (max-width: 620px) { .steps-page { margin-top: -70px; }.phase-nav { top: 70px; }.phase-nav > div { grid-template-columns: 1fr; }.phase-nav a, .phase-nav a:first-child { min-height: 56px; padding: 0; border-left: 0; border-top: 1px solid var(--hy-line); }.phase-nav a:first-child { border-top: 0; }.journey-list article { grid-template-columns: 42px 1fr; gap: 13px; }.journey-icon { width: 40px; height: 40px; }.journey-main { grid-column: 2; }.journey-list aside { grid-template-columns: 1fr; }.toolkit-stages__layout { width: min(100%, calc(100vw - 40px)); }.toolkit-stage__copy h2 { padding-top: 0; font-size: 36px; line-height: 48px; }.toolkit-stage__heading h3 { font-size: 28px; line-height: 36px; }.toolkit-stage__cards { gap: 16px; }.toolkit-stage__cards article, .toolkit-stage-panel--after .toolkit-stage__cards article { min-height: 280px; padding: 24px; }.steps-cta > div { align-items: flex-start; flex-direction: column; }.steps-cta h2 { font-size: 30px; }.steps-cta .hy-button-primary { width: 100%; } }
 
 @media (prefers-reduced-motion: reduce) {

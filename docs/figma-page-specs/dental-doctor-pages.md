@@ -96,3 +96,7 @@
 - Final screenshot comparison: `visual-final/comparison.json`; physician hover nMAE0.9010%/pixelmatch0.2798%, homepage expert hover0.3984%/0.1090%, dental card0.3636%/0.2681%, profile content0.1632%/0.0028%. Actual source DPR/fractional crop used, without stretching the card to the export's pixel width. Desktop, hover, pinned/released and English captures personally reviewed.
 - Type checking, five-language catalog checks, image preparation, production build and diff checks passed. Full `audit:figma` still fails historical whole-site evidence/source locks, including old expert dialogs replaced in current Design. This scoped evidence does not mark those pages complete and no historical gate was weakened.
 - Replace per-scroll reactive transforms with native sticky tracks: header top0, card top113, tab container top133 with the original text baseline. Card and tabs release at the same content boundary, 48px above related recommendations. CSS zoom preserves source coordinates at scaled desktop widths. ResizeObserver only updates translated card height; scrolling writes no styles.
+
+## 2026-12-01 手机布局复测
+
+- 保留 701–900px 独立医生详情，较长职称允许使用两行；转至手机竖屏后保留医生及标签入口。通用牙医弹窗标题为关闭按钮留出空间。截图与状态见 `artifacts/mobile-audit-20261201/iab-mobile-dental-dialog-pt.jpg`、`artifacts/mobile-audit-20261201/verify-rotation-final/` 和 `artifacts/mobile-audit-20261201/verify-narrow-final/`。

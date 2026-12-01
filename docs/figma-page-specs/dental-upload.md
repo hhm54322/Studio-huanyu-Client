@@ -70,3 +70,4 @@
 - Source audit: `scripts/audit-dental-revision.mjs`及`scripts/audit-doctors-revision.mjs`；只接受当前13帧、1358节点、125资源及代码修改后的证据。
 - Remaining differences: none
 - Verification run: 2026-10-28（本地桌面开发及生产preview；未部署外网）
+- 手机排版复查：`2294:8078–8084` 对应上传区与照片示例。附件列表、示例按钮、反馈按内容排列，避免长文件名和错误消息压住表单。源对照 `artifacts/mobile-audit-20261201/source-dental.json` 显示上传正文节点沿用原稿，共享导航源已替换。

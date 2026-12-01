@@ -311,6 +311,11 @@ function assertCurrentSource({ roots, baselineSHA256, reportFile = process.env.H
 
 function pageSourceConfiguration(page) {
   const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'))
+  const reportFile = path.join(root, `artifacts/figma-source-gate/latest-${page}.json`)
+  if (page === 'home-revision') {
+    const lock = read('docs/figma-source/home/revision-2026-11-30/source-lock.json')
+    return { page, ...lock, reportFile }
+  }
   let inventories, relatedRoots
   if (page === 'home') {
     const base = 'docs/figma-source/home', lock = read(`${base}/baseline-lock-2026-10-19.json`)
@@ -330,7 +335,7 @@ function pageSourceConfiguration(page) {
     relatedRoots = []
   } else throw Error(`No registered source configuration for ${page}; pass explicit --baseline and --root IDs`)
   assert.equal(new Set(inventories.map(item => item.sourceSHA256)).size, 1, `${page}: multiple original source exports; compare each explicitly`)
-  return { page, baselineFile: inventories[0].sourceFile, baselineSHA256: inventories[0].sourceSHA256, roots: [...new Set([...inventories.map(item => item.sourceFrame), ...relatedRoots])], reportFile: path.join(root, `artifacts/figma-source-gate/latest-${page}.json`) }
+  return { page, baselineFile: inventories[0].sourceFile, baselineSHA256: inventories[0].sourceSHA256, roots: [...new Set([...inventories.map(item => item.sourceFrame), ...relatedRoots])], reportFile }
 }
 
 function assertPageCurrent(page, options = {}) {

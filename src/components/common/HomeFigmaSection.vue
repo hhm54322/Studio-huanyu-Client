@@ -7,14 +7,14 @@ import HomeSourceNode, { type HomeSourceNodeData, type HomeSourceAction } from '
 import { homeDesktopNodes as desktop, homeMobileNodes as mobile } from '@/data/homeSourceRegistry'
 import { scheduleHomeSourceMount } from '@/utils/homeSourceMount'
 
-const props = withDefaults(defineProps<{ desktopId: string; mobileId?: string; label: string; actions?:Record<string, HomeSourceAction>; texts?:Record<string,string>; styles?:Record<string,string>; hidden?:string[]; attributes?:Record<string,Record<string,string|number|boolean>>; fixedMobile?:boolean; flowRoots?:string[]; contentHeightId?:string; baselineNodes?:string[]; deferImages?:boolean; deferRender?:boolean }>(), { deferImages: true })
+const props = withDefaults(defineProps<{ desktopId: string; mobileId?: string; mobileMaxWidth?: number; label: string; actions?:Record<string, HomeSourceAction>; texts?:Record<string,string>; styles?:Record<string,string>; hidden?:string[]; attributes?:Record<string,Record<string,string|number|boolean>>; fixedMobile?:boolean; flowRoots?:string[]; contentHeightId?:string; baselineNodes?:string[]; deferImages?:boolean; deferRender?:boolean }>(), { deferImages: true, mobileMaxWidth: 700 })
 const emit = defineEmits<{ activate: [action: string, event: MouseEvent] }>()
 const width = ref(typeof window === 'undefined' ? 1440 : window.innerWidth)
 const canvas = ref<HTMLElement | null>(null)
 const contentDelta = ref(0)
 const localizedHeight = ref(0)
 const section = ref<HTMLElement | null>(null)
-const rendered = ref(!props.deferRender || width.value <= 700 || Boolean(props.contentHeightId))
+const rendered = ref(!props.deferRender || width.value <= props.mobileMaxWidth || Boolean(props.contentHeightId))
 let cancelMount: (() => void) | undefined
 let renderObserver: IntersectionObserver | undefined
 onMounted(() => {
@@ -29,7 +29,7 @@ let heightObserver: ResizeObserver | undefined
 function resize() { width.value = window.innerWidth }
 onMounted(() => window.addEventListener('resize', resize, { passive:true }))
 onBeforeUnmount(() => { window.removeEventListener('resize', resize); heightObserver?.disconnect() })
-const isMobile = computed(() => width.value <= 700 && props.mobileId)
+const isMobile = computed(() => width.value <= props.mobileMaxWidth && props.mobileId)
 const node = computed(() => (isMobile.value ? mobile.get(props.mobileId!) : desktop.get(props.desktopId))!)
 const scale = computed(() => isMobile.value ? 1 : Math.min(1, width.value / 1440))
 const contentHeight = computed(() => node.value.height + contentDelta.value)

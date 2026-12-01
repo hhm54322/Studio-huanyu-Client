@@ -35,7 +35,7 @@ export interface HomeSourceNodeData {
   chart?: string
   children: HomeSourceNodeData[]
 }
-export interface HomeSourceAction { action?: string; href?: string; label?: string; labelValues?:Record<string,string|number> }
+export interface HomeSourceAction { action?: string; href?: string; external?: boolean; label?: string; labelValues?:Record<string,string|number> }
 export interface SourceSticky { top: number; boundaryHeight?: string; zIndex: number }
 const props = defineProps<{
   node: HomeSourceNodeData; root?: boolean; fluid?: boolean
@@ -140,10 +140,12 @@ if (desktopNavigationSource) {
   onBeforeUnmount(() => media?.removeEventListener('change', update))
 }
 const fluidLayout = computed(() => !props.fixedRoots?.includes(props.node.id) && (props.fluid || props.flowRoots?.includes(props.node.id)))
-const tag = computed(() => control.value?.href ? control.value.href.startsWith('/') ? RouterLink : 'a' : control.value?.action ? 'button' : props.tags?.[props.node.id] ?? (props.node.type === 'TEXT' ? 'p' : 'div'))
-const linkAttributes = computed(() => !control.value?.href ? {} : control.value.href.startsWith('/') ? { to:control.value.href } : {
+const routerLink = computed(() => control.value?.href?.startsWith('/') && !control.value.external)
+const tag = computed(() => control.value?.href ? routerLink.value ? RouterLink : 'a' : control.value?.action ? 'button' : props.tags?.[props.node.id] ?? (props.node.type === 'TEXT' ? 'p' : 'div'))
+const linkAttributes = computed(() => !control.value?.href ? {} : routerLink.value ? { to:control.value.href } : {
   href:isWhatsApp.value && patientContact ? patientContact.href(`footer-${props.node.id.replace(':', '-')}`) : control.value.href,
-  ...(isWhatsApp.value ? { target:'_blank', rel:'noopener noreferrer', 'data-contact-entry':`footer-${props.node.id.replace(':', '-')}` } : {}),
+  ...(isWhatsApp.value || control.value.external ? { target:'_blank', rel:'noopener noreferrer' } : {}),
+  ...(isWhatsApp.value ? { 'data-contact-entry':`footer-${props.node.id.replace(':', '-')}` } : {}),
 })
 // Facebook is a user-authorized contact addition. Keep the locked source
 // hierarchy and WhatsApp hit area; append a sibling link in its existing row.
@@ -240,7 +242,7 @@ if (tracksBaselines || ownsDeferredImages) onBeforeUnmount(() => { alignmentRun+
   <PatientDesktopNavigation v-else-if="patientNavigation && node.visible && !unavailableEntry && !hidden?.includes(node.id)" :source="node" :style="style" :data-figma-node="node.id" :data-figma-name="node.name" />
   <component ref="imageElement" :is="tag" v-else-if="node.visible && !unavailableEntry && !hidden?.includes(node.id)" v-bind="{...linkAttributes,...sourceAttributes}" :data-figma-node="replica ? undefined : node.id" :data-figma-name="replica ? undefined : node.name" :data-preserve-pending-entries="preservePendingEntries || undefined" :data-source-brand="brandMark || undefined" :data-source-locale-height="ownsLocaleLayout && localized ? localeLayout.height : undefined" :data-source-images="root && deferImages || ownsDeferredImages ? imageReady ? 'loaded' : 'deferred' : undefined" :data-source-action="control?.action" :type="tag === 'button' ? 'button' : undefined" :aria-label="controlLabel" :style="style" :class="{ 'home-source-node--root': root, 'home-source-node--text':node.type==='TEXT' }" @click="control?.action && emit('activate', control.action, $event)">
     <div v-if="node.name === 'Footer'" class="source-footer-placeholder" data-source-footer-placeholder aria-hidden="true" />
-    <img v-else-if="sourceBrandShell || sourceBrandImage && !preserveSourceLogo" class="home-source-brand-logo" :class="{ 'home-source-brand-logo--mobile': node.id === '1528:118' }" src="/images/brand/univadoc-2026-11-24-dark.png" alt="Univadoc+" draggable="false" />
+    <img v-else-if="sourceBrandShell || sourceBrandImage && !preserveSourceLogo" class="home-source-brand-logo" :class="{ 'home-source-brand-logo--mobile': node.id === '1528:118' }" src="/images/brand/univadoc-2026-11-30-dark.png" alt="Univadoc+" draggable="false" />
     <template v-else>
       <img v-if="node.svg" :src="imageReady ? node.svg : undefined" :loading="deferImages ? 'lazy' : 'eager'" alt="" aria-hidden="true" draggable="false" />
       <img v-else-if="node.text === '\uf005'" class="home-source-node__font-awesome-glyph" :src="imageReady ? '/images/figma/doctor-review-star.svg' : undefined" :loading="deferImages ? 'lazy' : 'eager'" alt="" aria-hidden="true" draggable="false" />

@@ -93,3 +93,7 @@
 - 在共享导航和联系入口上增加五语兼容：顶部导航使用紧凑显示文案并保留完整 `title`/ARIA，菜单按内容宽度并受视口限制，长项换行；中文原布局保持不变。移动端继续冻结。
 - 最终开发与生产预览均通过75个布局场景（5语言×5桌面宽度×3页面，每页检查两组下拉与语言菜单）；个人复看最终葡语/印尼语1024和1440截图，无文字重叠、截断或超出视口。中文首页和牙科导航与变更前像素一致。直接源菜单图片比较保留了原有149px/150px边框栅格化差异，不声称本轮完成全站Figma重新验收。
 - M02 详细行为、主题映射、WhatsApp 来源字段和验证结果见 `docs/implementation/m02-contact-localization.md`。
+
+## 2026-12-01 手机布局复测
+
+- 公共页眉在 900px 及以下复用手机菜单源 `1528:117` 和 `1555:422/500`。菜单按内容自然增高，短横屏可滚动至语言区；首页短横屏右侧咨询入口使用 44px 图标按钮。来源对比 `artifacts/mobile-audit-20261201/source-navigation-final.json`，操作与截图见 `artifacts/mobile-audit-20261201/verify-narrow-final/`、`artifacts/mobile-audit-20261201/verify-rotation-final/`。

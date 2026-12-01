@@ -166,3 +166,7 @@ Fresh local desktop captures and behavior/motion runs are archived under `artifa
 - 开发/生产目录、52医院筛选、6标签、短屏、动效与简化动效、焦点/滚动恢复和慢下载切换通过。源锁与阈值不变，专项门禁通过。目录对41000的截图最高nMAE0.082003%，已查看图片未见明显模糊。
 - 首次图片响应体2,947,435→927,758B；但同条件LCP中位3624→3872ms，最后候选变成首张卡片，不宣称整页LCP改善。曜影首次弹窗显示2013→642ms、协和1986→512ms，图片全部完成另计。
 - 证据：`artifacts/performance-exhaustive-2026-11-01/{final-verification.json,final-source-summary.json,slow-final/qa.json,detail-open/qa.json,routes/qa.json}`及`artifacts/figma-hospitals-2026-10-29/`。移动设计冻结，医院后台/报告生成未改。
+
+## 2026-12-01 手机布局复测
+
+- 通用医院手机详情的 10px 指标和专业标签增至 12px。来源 `144:4707` 与 `1626:277` 对比见 `artifacts/mobile-audit-20261201/source-hospitals.json`，五语城市筛选和部分详情证据见 `artifacts/mobile-audit-20261201/verify-states-final/`。

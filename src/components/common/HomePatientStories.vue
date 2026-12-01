@@ -5,6 +5,7 @@ import { useAutoplayCarousel } from '@/composables/useAutoplayCarousel'
 import { patientCases, homePatientStories, type PatientCase } from '@/data/patientCases'
 import PatientCaseDialog from './PatientCaseDialog.vue'
 const { tx, tf } = useSiteCopy()
+defineProps<{ revised?: boolean }>()
 const storyRoot = ref<HTMLElement | null>(null)
 const selected = ref<PatientCase | null>(null)
 const keyboardFocus = ref(false)
@@ -43,16 +44,18 @@ function onFocusOut(event: FocusEvent) {
 }
 </script>
 <template>
-  <section class="home-stories" aria-labelledby="home-story-title" data-figma-node="4342:983">
-    <div class="hy-container"><h2 id="home-story-title">{{tx('患者故事 · 真实见证')}}</h2>
+  <section class="home-stories" :class="{ 'home-stories--revised': revised }" aria-labelledby="home-story-title" :data-figma-node="revised ? '4930:4350' : '4342:983'">
+    <div class="hy-container"><h2 id="home-story-title" :data-figma-node="revised ? '4930:4352' : undefined">{{tx('患者故事 · 真实见证')}}</h2>
+      <p v-if="revised" class="home-stories__subhead" data-figma-node="4930:4354">{{tx('来自全球患者的真实反馈与感恩')}}</p>
       <div ref="storyRoot" class="home-stories__viewport" @focusin="onFocusIn" @focusout="onFocusOut">
         <div v-for="(patient, index) in patientCases" :key="patient.id"
           class="home-stories__slide" :class="{ 'home-stories__slide--active': index === active, 'home-stories__slide--leaving': index === leaving }"
           :aria-hidden="index !== active" :inert="index !== active" :data-figma-node="sourceNodes[index]?.card">
-          <div class="home-stories__photo" :data-figma-node="sourceNodes[index]?.photo">
-            <img :src="patient.photos[0]" :alt="tx('患者照片')" loading="lazy" />
+          <div class="home-stories__photo" :data-figma-node="revised && index === 0 ? '4930:4356' : sourceNodes[index]?.photo">
+            <div v-if="revised && index === 0" class="home-stories__source-photo" role="img" :aria-label="tx('患者照片')" />
+            <img v-else :src="patient.photos[0]" :alt="tx('患者照片')" loading="lazy" />
           </div>
-          <div class="home-stories__content" :data-figma-node="sourceNodes[index]?.content">
+          <div class="home-stories__content" :data-figma-node="revised && index === 0 ? '4930:4357' : sourceNodes[index]?.content">
             <div :data-figma-node="layer(index, 3)" :data-figma-collapsed="`${layer(index, 6)} ${layer(index, 8)}`">
               <p class="home-stories__label" :data-figma-node="stories[index]?.[0]?.nodeId" :data-figma-collapsed="layer(index, 4)">{{tx(stories[index]?.[0]?.text || patient.specialty.text)}}</p>
               <h3 :data-figma-node="stories[index]?.[1]?.nodeId">{{tx(stories[index]?.[1]?.text || patient.headline.text)}}</h3>
@@ -73,6 +76,15 @@ function onFocusOut(event: FocusEvent) {
 <style scoped>
 .home-stories{padding:96px 0;background:#fff;color:#1e3a5f}
 .home-stories h2{text-align:center;font-size:36px;line-height:1.3;margin:0 0 48px}
+.home-stories--revised h2{margin-bottom:0;line-height:1}
+.home-stories--revised{background:#f5f6f7}
+.home-stories--revised>.hy-container{width:min(1216px,calc(100% - 48px))}
+.home-stories--revised h2{color:#13202a;font-weight:600}
+.home-stories--revised .home-stories__content{background:#fff}
+.home-stories--revised .home-stories__point:last-child{margin-bottom:0}
+.home-stories__source-photo{position:absolute;inset:0;background:url('/images/figma/home-revision/story-carousel/image-a5d07ae577097df13bd0a278829f2fb60460e98e.webp') 60.7568% center / 154.1096% 100% no-repeat}
+.home-stories--revised>.hy-container{position:relative}
+.home-stories__subhead{text-align:center;margin:16px 0 48px;color:#6b7280;font-size:16px;line-height:24px}
 .home-stories__viewport{position:relative;display:grid;overflow:hidden}
 .home-stories__slide{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.06164fr);gap:24px;min-width:0;min-height:400px;visibility:hidden;transform:translateX(100%);pointer-events:none}
 .home-stories__slide--active,.home-stories__slide--leaving{visibility:visible;transition:transform 600ms cubic-bezier(.22,1,.36,1)}
@@ -93,12 +105,17 @@ function onFocusOut(event: FocusEvent) {
 .home-stories__pause{position:absolute;right:10px;bottom:10px;clip-path:inset(50%)}
 .home-stories__pause:focus-visible{clip-path:none;z-index:2}
 .home-stories__content button:focus-visible,.home-stories__cases button:focus-visible{outline:3px solid #2164e7;outline-offset:3px}
+@media(min-width:801px){
+  .home-stories--revised .home-stories__cases{position:absolute;bottom:16px;left:0;width:calc((100% - 24px) / 3.06164);margin-top:0;gap:8px}
+  .home-stories--revised .home-stories__cases button:not(.active){background:rgba(255,255,255,.2)}
+}
 @media(max-width:800px){
   .home-stories{padding:64px 0}
   .home-stories h2{font-size:28px}
   .home-stories__slide{grid-template-columns:1fr;grid-template-rows:280px 1fr}
   .home-stories__photo{min-height:280px}
   .home-stories__content{min-height:0;padding:24px}
+  .home-stories__source-photo{background-size:cover}
 }
 @media(prefers-reduced-motion:reduce){.home-stories__slide{transition:none}}
 </style>

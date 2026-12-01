@@ -1050,5 +1050,10 @@ onBeforeUnmount(() => {
 }
 @media (max-width:700px) {
   .case-page:not(:lang(zh)) .case-hero h1 { font-size:34px; line-height:1.2; }
+  .case-grid header { height:auto; min-height:60px; padding:0; }
+  .case-grid header h2 { line-height:1.25; overflow-wrap:anywhere; }
+  .case-grid header p { overflow-wrap:anywhere; }
+  .case-card__body { margin-top:24px; }
+  .case-filters select { font-size:16px; }
 }
 </style>

@@ -369,6 +369,11 @@ function openConsultation() {
   .insurance-scenario-detail,.insurance-path-detail { font-size: 14px; line-height: 22px; }
   .insurance-path-detail h4 { line-height: 24px; }
   .insurance-scenario-detail li,.insurance-path-detail li { font-size: 14px; line-height: 22px; }
+  .insurance-path-facts { gap:8px; }
+  .insurance-path-facts div { min-width:0; padding:12px 8px; }
+  .insurance-path-facts strong,.insurance-path-facts small { max-width:100%; line-height:1.3; overflow-wrap:anywhere; }
+  .insurance-path-facts strong { font-size:16px; }
+  .insurance-path-facts small { font-size:13px; }
   .insurance-partners-marquee { --partner-step: 1785px; --partner-fade: 40px; height:236px; aspect-ratio:auto; }
   .insurance-partners-track { left: 0; height: auto; }
   .insurance-partners-track picture,.insurance-partners-track img { width:var(--partner-step); max-width:none; height:236px; aspect-ratio:3570 / 472; }

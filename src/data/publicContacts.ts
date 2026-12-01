@@ -28,6 +28,7 @@ export const publicContacts = Object.freeze({
   phoneHref: `tel:+86${phone}`,
   whatsappHref: whatsAppUrl(import.meta.env.VITE_WHATSAPP_CONTACT || '') || defaultWhatsApp,
   facebookHref: facebook,
+  youtubeHref: '',
 })
 
 export function publicContactText(sourceText: string): string | undefined {

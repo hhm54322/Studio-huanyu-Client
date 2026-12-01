@@ -157,3 +157,7 @@ The complete, ordered source inventory is stored in `docs/figma-source/insurance
 - Latest desktop diff: `docs/figma-verification/insurance/2026-09-29/geometry.json` (`0.72%` changed pixels using native 2x comparison; source height `6212px`, local height `6211px`)
 - Partner marquee correction verified 2026-09-30: `docs/figma-verification/insurance/2026-09-30/partners-{1440,768,390}-{start,mid,seam}.png`. The 1440px resting crop differs from the Figma `419:451` matrix by 0.790% mean pixel value; loop seam difference is 0 at all three widths. No page-level horizontal overflow. Fixed edge fades remain stationary; hover pauses and reduced-motion disables the animation.
 - Remaining differences: none
+
+## 2026-12-01 手机布局复测
+
+- 报销条件展开后允许较长单词在容器内折行。对比了展开分支 `419:943`，来源见 `artifacts/mobile-audit-20261201/source-insurance.json`；五语路径、条件、常见问题和评估界面见 `artifacts/mobile-audit-20261201/verify-states-final/`。
