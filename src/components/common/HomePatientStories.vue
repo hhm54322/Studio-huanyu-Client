@@ -55,7 +55,8 @@ function onFocusOut(event: FocusEvent) {
             <div v-if="revised && index === 0" class="home-stories__source-photo" role="img" :aria-label="tx('患者照片')" />
             <img v-else :src="patient.photos[0]" :alt="tx('患者照片')" loading="lazy" />
           </div>
-          <div class="home-stories__content" :data-figma-node="revised && index === 0 ? '4930:4357' : sourceNodes[index]?.content">
+          <div class="home-stories__content" :data-home-outline="revised || undefined"
+            @click="revised && (selected = patient)" :data-figma-node="revised && index === 0 ? '4930:4357' : sourceNodes[index]?.content">
             <div :data-figma-node="layer(index, 3)" :data-figma-collapsed="`${layer(index, 6)} ${layer(index, 8)}`">
               <p class="home-stories__label" :data-figma-node="stories[index]?.[0]?.nodeId" :data-figma-collapsed="layer(index, 4)">{{tx(stories[index]?.[0]?.text || patient.specialty.text)}}</p>
               <h3 :data-figma-node="stories[index]?.[1]?.nodeId">{{tx(stories[index]?.[1]?.text || patient.headline.text)}}</h3>
@@ -63,7 +64,7 @@ function onFocusOut(event: FocusEvent) {
                 <svg :data-figma-node="layer(index, 10+6*i)" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path :data-figma-node="layer(index, 11+6*i)" d="M14.5341 6.66764C14.8385 8.16183 14.6215 9.71525 13.9193 11.0688C13.2171 12.4224 12.072 13.4943 10.6751 14.1058C9.27816 14.7174 7.71382 14.8315 6.24293 14.4292C4.77205 14.0269 3.48353 13.1326 2.59225 11.8952C1.70097 10.6579 1.26081 9.15246 1.34518 7.62989C1.42954 6.10733 2.03332 4.6597 3.05583 3.52842C4.07835 2.39714 5.45779 1.65059 6.96411 1.41327C8.47043 1.17595 10.0126 1.46221 11.3334 2.2243" stroke="#2563EB" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round"/><path :data-figma-node="layer(index, 12+6*i)" d="M6 7.33268L8 9.33268L14.6667 2.66602" stroke="#2563EB" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round"/></svg>{{tx(line.text)}}
               </p>
             </div>
-            <button class="home-stories__detail" type="button" :data-figma-node="sourceNodes[index]?.link" :data-figma-collapsed="layer(index, 30)" @click="selected=patient"><span :data-figma-node="layer(index, 32)">{{tx([2,5].includes(index) ? '查看她的故事' : '查看他的故事')}}</span><svg :data-figma-node="layer(index, 33)" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path :data-figma-node="layer(index, 34)" d="M3.33325 8H12.6666" stroke="white" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/><path :data-figma-node="layer(index, 35)" d="M8 3.33398L12.6667 8.00065L8 12.6673" stroke="white" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="home-stories__detail" :data-home-hover-more="revised || undefined" type="button" :data-figma-node="sourceNodes[index]?.link" :data-figma-collapsed="layer(index, 30)" @click.stop="selected=patient"><span :data-figma-node="layer(index, 32)">{{tx([2,5].includes(index) ? '查看她的故事' : '查看他的故事')}}</span><svg :data-figma-node="layer(index, 33)" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path :data-figma-node="layer(index, 34)" d="M3.33325 8H12.6666" stroke="white" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/><path :data-figma-node="layer(index, 35)" d="M8 3.33398L12.6667 8.00065L8 12.6673" stroke="white" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         </div>
         <button class="home-stories__pause" type="button" :aria-pressed="paused" @click="togglePause">{{tx(paused?'播放':'暂停')}}</button>
@@ -77,10 +78,10 @@ function onFocusOut(event: FocusEvent) {
 .home-stories{padding:96px 0;background:#fff;color:#1e3a5f}
 .home-stories h2{text-align:center;font-size:36px;line-height:1.3;margin:0 0 48px}
 .home-stories--revised h2{margin-bottom:0;line-height:1}
-.home-stories--revised{background:#f5f6f7}
 .home-stories--revised>.hy-container{width:min(1216px,calc(100% - 48px))}
 .home-stories--revised h2{color:#13202a;font-weight:600}
-.home-stories--revised .home-stories__content{background:#fff}
+.home-stories--revised .home-stories__content{position:relative}
+.home-stories--revised .home-stories__viewport{overflow:clip;overflow-clip-margin:20px}
 .home-stories--revised .home-stories__point:last-child{margin-bottom:0}
 .home-stories__source-photo{position:absolute;inset:0;background:url('/images/figma/home-revision/story-carousel/image-a5d07ae577097df13bd0a278829f2fb60460e98e.webp') 60.7568% center / 154.1096% 100% no-repeat}
 .home-stories--revised>.hy-container{position:relative}

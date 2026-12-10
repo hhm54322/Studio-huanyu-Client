@@ -1,0 +1,601 @@
+{
+  "sourceFrame": "5113:39",
+  "extractionDate": "2026-12-03",
+  "source": "Figma Dev Mode UI; each node selected by Layers ID and CSS copied from right panel",
+  "nodes": [
+    {
+      "index": 0,
+      "level": 0,
+      "name": "Container",
+      "nodeId": "5113:39",
+      "parentNodeId": null,
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:44:15.125Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 1216px;\nflex-direction: column;\nalign-items: center;\ngap: 12px;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy width: 1216",
+        "Copy height: 448",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A",
+        "Copy #2563EB",
+        "Copy #4B5563",
+        "Copy #F5F6F7"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-39&m=dev"
+    },
+    {
+      "index": 1,
+      "level": 1,
+      "name": "Details",
+      "nodeId": "5113:40",
+      "parentNodeId": "5113:39",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:10.985Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;",
+        "border-radius: 14px;\nbackground: color(srgb 1 1 1);"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy bottom gap: 12",
+        "Copy top border: 1",
+        "Copy top right border radius: 14",
+        "Copy right border: 1",
+        "Copy bottom right border radius: 14",
+        "Copy bottom border: 1",
+        "Copy bottom left border radius: 14",
+        "Copy left border: 1",
+        "Copy top left border radius: 14",
+        "Copy width: 1214",
+        "Copy height: 148",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #2563EB",
+        "Copy #4B5563",
+        "Copy #F5F6F7"
+      ],
+      "selectedName": "Details",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-40&m=dev"
+    },
+    {
+      "index": 2,
+      "level": 2,
+      "name": "Summary",
+      "nodeId": "5113:41",
+      "parentNodeId": "5113:40",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:11.377Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nheight: 62px;\npadding: 18px 22px;\njustify-content: space-between;\nalign-items: center;\nalign-self: stretch;",
+        "border-bottom: 1px solid #F5F6F7;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy bottom border: 1",
+        "Copy top padding: 18",
+        "Copy right padding: 22",
+        "Copy bottom padding: 18",
+        "Copy left padding: 22",
+        "Copy width: 1172",
+        "Copy height: 25",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #F5F6F7",
+        "Copy #13202A",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Summary",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-41&m=dev"
+    },
+    {
+      "index": 3,
+      "level": 3,
+      "name": "How much does a dental implant cost in China compa",
+      "nodeId": "5113:42",
+      "parentNodeId": "5113:41",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:11.763Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 0.0745 0.1255 0.1647);\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "How much does a dental implant cost in China compa",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-42&m=dev"
+    },
+    {
+      "index": 4,
+      "level": 3,
+      "name": "Text",
+      "nodeId": "5113:43",
+      "parentNodeId": "5113:41",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:12.150Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 13.578px;\nheight: 22.391px;\nflex-direction: column;\nalign-items: flex-start;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 18",
+        "Copy parent right padding: 22",
+        "Copy parent bottom padding: 18",
+        "Copy left gap: 16",
+        "Copy width: 13.6",
+        "Copy height: 22.4",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-43&m=dev"
+    },
+    {
+      "index": 5,
+      "level": 4,
+      "name": "−",
+      "nodeId": "5113:44",
+      "parentNodeId": "5113:43",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:12.514Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #2563EB;\nfont-family: \"SF Pro\";\nfont-size: 22.4px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 22.4px; /* 100% */\nletter-spacing: -0.197px;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #2563EB",
+        "Copy"
+      ],
+      "selectedName": "−",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-44&m=dev"
+    },
+    {
+      "index": 6,
+      "level": 2,
+      "name": "Paragraph",
+      "nodeId": "5113:45",
+      "parentNodeId": "5113:40",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:12.883Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\npadding: 16px 22px 20px 22px;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top padding: 16",
+        "Copy right padding: 22",
+        "Copy bottom padding: 20",
+        "Copy left padding: 22",
+        "Copy width: 1172",
+        "Copy height: 52",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #4B5563"
+      ],
+      "selectedName": "Paragraph",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-45&m=dev"
+    },
+    {
+      "index": 7,
+      "level": 3,
+      "name": "For a comparable scope, a single implant with abut",
+      "nodeId": "5113:46",
+      "parentNodeId": "5113:45",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:13.260Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;",
+        "color: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #4B5563",
+        "Copy"
+      ],
+      "selectedName": "For a comparable scope, a single implant with abut",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-46&m=dev"
+    },
+    {
+      "index": 8,
+      "level": 1,
+      "name": "Details",
+      "nodeId": "5113:47",
+      "parentNodeId": "5113:39",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:13.643Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 1216px;\nflex-direction: column;\nalign-items: flex-start;",
+        "border-radius: 14px;\nbackground: color(srgb 1 1 1);"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 12",
+        "Copy bottom gap: 12",
+        "Copy top border: 1",
+        "Copy top right border radius: 14",
+        "Copy right border: 1",
+        "Copy bottom right border radius: 14",
+        "Copy bottom border: 1",
+        "Copy bottom left border radius: 14",
+        "Copy left border: 1",
+        "Copy top left border radius: 14",
+        "Copy width: 1214",
+        "Copy height: 148",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #2563EB",
+        "Copy #4B5563",
+        "Copy #F5F6F7"
+      ],
+      "selectedName": "Details",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-47&m=dev"
+    },
+    {
+      "index": 9,
+      "level": 2,
+      "name": "Summary",
+      "nodeId": "5113:48",
+      "parentNodeId": "5113:47",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:14.009Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nheight: 62px;\npadding: 18px 22px;\njustify-content: space-between;\nalign-items: center;\nalign-self: stretch;",
+        "border-bottom: 1px solid #F5F6F7;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy bottom border: 1",
+        "Copy top padding: 18",
+        "Copy right padding: 22",
+        "Copy bottom padding: 18",
+        "Copy left padding: 22",
+        "Copy width: 1172",
+        "Copy height: 25",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #F5F6F7",
+        "Copy #13202A",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Summary",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-48&m=dev"
+    },
+    {
+      "index": 10,
+      "level": 3,
+      "name": "How much does a dental implant cost in China compa",
+      "nodeId": "5113:49",
+      "parentNodeId": "5113:48",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:14.394Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 0.0745 0.1255 0.1647);\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "How much does a dental implant cost in China compa",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-49&m=dev"
+    },
+    {
+      "index": 11,
+      "level": 3,
+      "name": "Text",
+      "nodeId": "5113:50",
+      "parentNodeId": "5113:48",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:14.754Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 13.578px;\nheight: 22.391px;\nflex-direction: column;\nalign-items: flex-start;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 18",
+        "Copy parent right padding: 22",
+        "Copy parent bottom padding: 18",
+        "Copy left gap: 16",
+        "Copy width: 13.6",
+        "Copy height: 22.4",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-50&m=dev"
+    },
+    {
+      "index": 12,
+      "level": 4,
+      "name": "−",
+      "nodeId": "5113:51",
+      "parentNodeId": "5113:50",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:15.060Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #2563EB;\nfont-family: \"SF Pro\";\nfont-size: 22.4px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 22.4px; /* 100% */\nletter-spacing: -0.197px;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #2563EB",
+        "Copy"
+      ],
+      "selectedName": "−",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-51&m=dev"
+    },
+    {
+      "index": 13,
+      "level": 2,
+      "name": "Paragraph",
+      "nodeId": "5113:52",
+      "parentNodeId": "5113:47",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:15.563Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\npadding: 16px 22px 20px 22px;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top padding: 16",
+        "Copy right padding: 22",
+        "Copy bottom padding: 20",
+        "Copy left padding: 22",
+        "Copy width: 1172",
+        "Copy height: 52",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #4B5563"
+      ],
+      "selectedName": "Paragraph",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-52&m=dev"
+    },
+    {
+      "index": 14,
+      "level": 3,
+      "name": "For a comparable scope, a single implant with abut",
+      "nodeId": "5113:53",
+      "parentNodeId": "5113:52",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:16.222Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;",
+        "color: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #4B5563",
+        "Copy"
+      ],
+      "selectedName": "For a comparable scope, a single implant with abut",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-53&m=dev"
+    },
+    {
+      "index": 15,
+      "level": 1,
+      "name": "Details",
+      "nodeId": "5113:54",
+      "parentNodeId": "5113:39",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:16.739Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 1216px;\nflex-direction: column;\nalign-items: flex-start;",
+        "border-radius: 14px;\nbackground: color(srgb 1 1 1);"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 12",
+        "Copy top border: 1",
+        "Copy top right border radius: 14",
+        "Copy right border: 1",
+        "Copy bottom right border radius: 14",
+        "Copy bottom border: 1",
+        "Copy bottom left border radius: 14",
+        "Copy left border: 1",
+        "Copy top left border radius: 14",
+        "Copy width: 1214",
+        "Copy height: 122",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #2563EB",
+        "Copy #4B5563",
+        "Copy #F5F6F7"
+      ],
+      "selectedName": "Details",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-54&m=dev"
+    },
+    {
+      "index": 16,
+      "level": 2,
+      "name": "Summary",
+      "nodeId": "5113:55",
+      "parentNodeId": "5113:54",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:17.076Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nheight: 62px;\npadding: 18px 22px;\njustify-content: space-between;\nalign-items: center;\nalign-self: stretch;",
+        "border-bottom: 1px solid #F5F6F7;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy bottom border: 1",
+        "Copy top padding: 18",
+        "Copy right padding: 22",
+        "Copy bottom padding: 18",
+        "Copy left padding: 22",
+        "Copy width: 1172",
+        "Copy height: 25",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #F5F6F7",
+        "Copy #13202A",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Summary",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-55&m=dev"
+    },
+    {
+      "index": 17,
+      "level": 3,
+      "name": "How much does a dental implant cost in China compa",
+      "nodeId": "5113:56",
+      "parentNodeId": "5113:55",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:17.821Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 0.0745 0.1255 0.1647);\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "How much does a dental implant cost in China compa",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-56&m=dev"
+    },
+    {
+      "index": 18,
+      "level": 3,
+      "name": "Text",
+      "nodeId": "5113:57",
+      "parentNodeId": "5113:55",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:18.142Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 13.578px;\nheight: 22.391px;\nflex-direction: column;\nalign-items: flex-start;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 18",
+        "Copy parent right padding: 22",
+        "Copy parent bottom padding: 18",
+        "Copy left gap: 16",
+        "Copy width: 13.6",
+        "Copy height: 22.4",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-57&m=dev"
+    },
+    {
+      "index": 19,
+      "level": 4,
+      "name": "−",
+      "nodeId": "5113:58",
+      "parentNodeId": "5113:57",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:45:57.795Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #2563EB;\nfont-family: \"SF Pro\";\nfont-size: 22.4px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 22.4px; /* 100% */\nletter-spacing: -0.197px;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #2563EB",
+        "Copy"
+      ],
+      "selectedName": "−",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-58&m=dev"
+    },
+    {
+      "index": 20,
+      "level": 2,
+      "name": "Paragraph",
+      "nodeId": "5113:59",
+      "parentNodeId": "5113:54",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:46:36.533Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\npadding: 16px 22px 20px 22px;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top padding: 16",
+        "Copy right padding: 22",
+        "Copy bottom padding: 20",
+        "Copy left padding: 22",
+        "Copy width: 1172",
+        "Copy height: 26",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #4B5563"
+      ],
+      "selectedName": "Paragraph",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-59&m=dev"
+    },
+    {
+      "index": 21,
+      "level": 3,
+      "name": "For a comparable scope, a single implant with abut",
+      "nodeId": "5113:60",
+      "parentNodeId": "5113:59",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:46:37.076Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;",
+        "color: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #4B5563",
+        "Copy"
+      ],
+      "selectedName": "For a comparable scope, a single implant with abut",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-60&m=dev"
+    }
+  ]
+}

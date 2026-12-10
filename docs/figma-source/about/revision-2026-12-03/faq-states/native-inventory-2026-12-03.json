@@ -1,0 +1,332 @@
+{
+  "extractionDate": "2026-12-03",
+  "sourceFrame": "5113:39",
+  "sourceFile": "/Users/hhm/Downloads/寰宇云医 (65).fig",
+  "sourceSHA256": "65fa7e4cb8ac1dbc7a942e1603cb5b83bd737ff85fedebd70cf13f858485b564",
+  "exportedAt": "2026-12-03T06:11:35.756Z",
+  "source": "Figma native Kiwi document; complete Layers cross-check",
+  "nodeCount": 22,
+  "layersCrossCheck": true,
+  "nodes": [
+    {
+      "id": "5113:39",
+      "index": 0,
+      "level": 0,
+      "name": "Container",
+      "type": "FRAME",
+      "parentNodeId": null,
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:40",
+        "5113:47",
+        "5113:54"
+      ]
+    },
+    {
+      "id": "5113:40",
+      "index": 1,
+      "level": 1,
+      "name": "Details",
+      "type": "FRAME",
+      "parentNodeId": "5113:39",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:41",
+        "5113:45"
+      ]
+    },
+    {
+      "id": "5113:41",
+      "index": 2,
+      "level": 2,
+      "name": "Summary",
+      "type": "FRAME",
+      "parentNodeId": "5113:40",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:42",
+        "5113:43"
+      ]
+    },
+    {
+      "id": "5113:42",
+      "index": 3,
+      "level": 3,
+      "name": "How much does a dental implant cost in China compa",
+      "type": "TEXT",
+      "parentNodeId": "5113:41",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": []
+    },
+    {
+      "id": "5113:43",
+      "index": 4,
+      "level": 3,
+      "name": "Text",
+      "type": "FRAME",
+      "parentNodeId": "5113:41",
+      "siblingOrder": 1,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:44"
+      ]
+    },
+    {
+      "id": "5113:44",
+      "index": 5,
+      "level": 4,
+      "name": "−",
+      "type": "TEXT",
+      "parentNodeId": "5113:43",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": []
+    },
+    {
+      "id": "5113:45",
+      "index": 6,
+      "level": 2,
+      "name": "Paragraph",
+      "type": "FRAME",
+      "parentNodeId": "5113:40",
+      "siblingOrder": 1,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:46"
+      ]
+    },
+    {
+      "id": "5113:46",
+      "index": 7,
+      "level": 3,
+      "name": "For a comparable scope, a single implant with abut",
+      "type": "TEXT",
+      "parentNodeId": "5113:45",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": []
+    },
+    {
+      "id": "5113:47",
+      "index": 8,
+      "level": 1,
+      "name": "Details",
+      "type": "FRAME",
+      "parentNodeId": "5113:39",
+      "siblingOrder": 1,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:48",
+        "5113:52"
+      ]
+    },
+    {
+      "id": "5113:48",
+      "index": 9,
+      "level": 2,
+      "name": "Summary",
+      "type": "FRAME",
+      "parentNodeId": "5113:47",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:49",
+        "5113:50"
+      ]
+    },
+    {
+      "id": "5113:49",
+      "index": 10,
+      "level": 3,
+      "name": "How much does a dental implant cost in China compa",
+      "type": "TEXT",
+      "parentNodeId": "5113:48",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": []
+    },
+    {
+      "id": "5113:50",
+      "index": 11,
+      "level": 3,
+      "name": "Text",
+      "type": "FRAME",
+      "parentNodeId": "5113:48",
+      "siblingOrder": 1,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:51"
+      ]
+    },
+    {
+      "id": "5113:51",
+      "index": 12,
+      "level": 4,
+      "name": "−",
+      "type": "TEXT",
+      "parentNodeId": "5113:50",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": []
+    },
+    {
+      "id": "5113:52",
+      "index": 13,
+      "level": 2,
+      "name": "Paragraph",
+      "type": "FRAME",
+      "parentNodeId": "5113:47",
+      "siblingOrder": 1,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:53"
+      ]
+    },
+    {
+      "id": "5113:53",
+      "index": 14,
+      "level": 3,
+      "name": "For a comparable scope, a single implant with abut",
+      "type": "TEXT",
+      "parentNodeId": "5113:52",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": []
+    },
+    {
+      "id": "5113:54",
+      "index": 15,
+      "level": 1,
+      "name": "Details",
+      "type": "FRAME",
+      "parentNodeId": "5113:39",
+      "siblingOrder": 2,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:55",
+        "5113:59"
+      ]
+    },
+    {
+      "id": "5113:55",
+      "index": 16,
+      "level": 2,
+      "name": "Summary",
+      "type": "FRAME",
+      "parentNodeId": "5113:54",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:56",
+        "5113:57"
+      ]
+    },
+    {
+      "id": "5113:56",
+      "index": 17,
+      "level": 3,
+      "name": "How much does a dental implant cost in China compa",
+      "type": "TEXT",
+      "parentNodeId": "5113:55",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": []
+    },
+    {
+      "id": "5113:57",
+      "index": 18,
+      "level": 3,
+      "name": "Text",
+      "type": "FRAME",
+      "parentNodeId": "5113:55",
+      "siblingOrder": 1,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:58"
+      ]
+    },
+    {
+      "id": "5113:58",
+      "index": 19,
+      "level": 4,
+      "name": "−",
+      "type": "TEXT",
+      "parentNodeId": "5113:57",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": []
+    },
+    {
+      "id": "5113:59",
+      "index": 20,
+      "level": 2,
+      "name": "Paragraph",
+      "type": "FRAME",
+      "parentNodeId": "5113:54",
+      "siblingOrder": 1,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": [
+        "5113:60"
+      ]
+    },
+    {
+      "id": "5113:60",
+      "index": 21,
+      "level": 3,
+      "name": "For a comparable scope, a single implant with abut",
+      "type": "TEXT",
+      "parentNodeId": "5113:59",
+      "siblingOrder": 0,
+      "visible": true,
+      "rendered": true,
+      "hiddenBy": null,
+      "children": []
+    }
+  ]
+}

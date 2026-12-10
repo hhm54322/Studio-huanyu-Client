@@ -9,7 +9,12 @@ const routes = [
   '/dental', '/steps', '/cost', '/insurance', '/report', '/trust', '/cost-generated',
   '/equipment', '/visa', '/professional-report',
 ]
-const disabledRoutes = new Set(['/equipment', '/visa', '/professional-report'])
+const redirectedRoutes = new Map([
+  ['/equipment', '/diseases-technologies'],
+  ['/visa', '/guides/visa'],
+  ['/cost', '/why-china'],
+  ['/cost-generated', '/why-china'],
+])
 
 async function main() {
   const browser = await chromium.launch({ headless: true })
@@ -52,15 +57,15 @@ async function main() {
           assert.equal(await page.locator('.cost-actions button').getAttribute('aria-expanded'), 'true', `${route}/${width}: cost accordion is not expanded`)
           assert.equal(await page.locator('.cost-detail-card').count(), 8, `${route}/${width}: cost detail cards missing`)
         }
-        if (!disabledRoutes.has(route)) assert.equal(geometry.main, true, `${route}/${width}: missing main`)
+        assert.equal(geometry.main, true, `${route}/${width}: missing main`)
         assert.deepEqual(errors, [], `${route}/${width}: runtime errors ${JSON.stringify(errors)}`)
         assert.deepEqual(failedResources, [], `${route}/${width}: failed resources ${JSON.stringify(failedResources)}`)
-        if (disabledRoutes.has(route)) assert.equal(new URL(page.url()).pathname, route, `${route}: unexpected redirect`)
-        results.push({ route, width, finalPath: new URL(page.url()).pathname, disabled: disabledRoutes.has(route), ...geometry, errors, failedResources })
+        assert.equal(new URL(page.url()).pathname, redirectedRoutes.get(route) || route, `${route}: unexpected destination`)
+        results.push({ route, width, finalPath: new URL(page.url()).pathname, ...geometry, errors, failedResources })
         await page.close()
       }
     }
-    const evidence = { run: '2026-09-29', routes: routes.length, viewports: 2, checks: results.length, disabledRoutes: [...disabledRoutes], results }
+    const evidence = { run: '2026-09-29', routes: routes.length, viewports: 2, checks: results.length, redirectedRoutes: Object.fromEntries(redirectedRoutes), results }
     const evidencePath = path.resolve('docs/figma-verification/site-route-qa-2026-09-29.json')
     fs.writeFileSync(evidencePath, JSON.stringify(evidence, null, 2) + '\n')
     console.log(JSON.stringify(evidence, null, 2))

@@ -4,7 +4,6 @@ const { tx, localized } = useSiteCopy()
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DentalSourceCanvas from './DentalSourceCanvas.vue'
-import DentalScanShowcase from './DentalScanShowcase.vue'
 import HomeSourceNode from './HomeSourceNode.vue'
 import { sourceAtOrigin } from '@/utils/sourceAtOrigin'
 import { dentalActions, dentalCompleteSource, dentalDescendants, dentalFilterControls, dentalNode, dentalProjectNodes, dentalSources } from '@/data/dentalFigmaSource'
@@ -65,8 +64,6 @@ const source = computed(() => {
 })
 const detailHeights = ref<Record<string, number>>({})
 let observer: ResizeObserver | undefined
-const scanTop = ref(460)
-let scanObserver: ResizeObserver | undefined
 let measureFrame=0
 const detailElements = new Map<Element, string>()
 function measureDetails() {
@@ -87,23 +84,12 @@ function detailElement(value: unknown, id: string) {
   observer?.observe(value)
   scheduleMeasure()
 }
-function measureHero() {
-  const heroId = props.step === 1 ? '2294:8243' : props.step === 2 ? '2294:6974' : '2294:8040'
-  const hero = root.value?.querySelector<HTMLElement>(`[data-figma-node="${heroId}"]`)
-  if (hero && scanTop.value !== hero.offsetHeight) scanTop.value = hero.offsetHeight
-  scheduleAction()
-}
-async function observeHero() {
-  await nextTick()
-  scanObserver?.disconnect()
-  const heroId = props.step === 1 ? '2294:8243' : props.step === 2 ? '2294:6974' : '2294:8040'
-  const hero = root.value?.querySelector<HTMLElement>(`[data-figma-node="${heroId}"]`)
-  if (hero) scanObserver?.observe(hero)
-  measureHero()
-}
-onMounted(() => { observer = new ResizeObserver(scheduleMeasure); scanObserver = new ResizeObserver(measureHero); detailElements.forEach((_, element) => observer!.observe(element)); scheduleMeasure(); void observeHero() })
-watch(() => props.step, observeHero, { flush:'post' })
-onBeforeUnmount(() => {observer?.disconnect();scanObserver?.disconnect();if(measureFrame)cancelAnimationFrame(measureFrame)})
+onMounted(() => {
+  observer = new ResizeObserver(scheduleMeasure)
+  detailElements.forEach((_, element) => observer!.observe(element))
+  scheduleMeasure()
+})
+onBeforeUnmount(() => { observer?.disconnect(); if (measureFrame) cancelAnimationFrame(measureFrame) })
 
 // Resting coordinates, padding, and typography come from the locked source.
 const detailTemplate = dentalNode('2294:8297')
@@ -125,12 +111,8 @@ const projectLayout = computed(() => {
   const contentHeight = dentalNode('2294:8250').y + dentalNode('2294:8274').y + buttonTop + action.height + action.bottomGap
   return { gridHeight, rowTops, buttonTop, contentHeight, height: contentHeight + dentalCompleteSource.footer.height }
 })
-const scanHeight = ref(737)
-const scanNodes = computed(() => props.step === 1
-  ? { root:'2294:8240', body:'2294:8241', main:'2294:8242', section:'2294:8250' }
-  : props.step === 2 ? { root:'2294:6971', body:'2294:6972', main:'2294:6973', section:'2294:6981' }
-  : { root:'2294:8037', body:'2294:8038', main:'2294:8039', section:'2294:8047' })
-const canvasHeight = computed(() => (props.step === 1 ? projectLayout.value.height : source.value.height) + scanHeight.value)
+const sectionId = computed(() => props.step === 1 ? '2294:8250' : props.step === 2 ? '2294:6981' : '2294:8047')
+const canvasHeight = computed(() => props.step === 1 ? projectLayout.value.height : source.value.height)
 // Keep the authored action's space in the canvas. Only its rendering floats,
 // so changing its viewport position never moves a project or the footer.
 const floatingAction = computed(() => {
@@ -145,7 +127,7 @@ function measureAction() {
   if (!floatingAction.value || !root.value) return
   const footer = dentalDescendants(source.value).find(node => node.name === 'Footer')
   const footerElement = footer && root.value.querySelector<HTMLElement>(`[data-figma-node="${footer.id}"]`)
-  const contentElement = root.value.querySelector<HTMLElement>(`[data-figma-node="${scanNodes.value.section}"]`)
+  const contentElement = root.value.querySelector<HTMLElement>(`[data-figma-node="${sectionId.value}"]`)
   if (!footerElement || !contentElement) return
   const scale = Math.min(1, props.width / source.value.width)
   const bottomGap = dentalCompleteSource.action.bottomGap * scale
@@ -155,7 +137,7 @@ function measureAction() {
   actionPosition.value = { top, scale, released: footerTop < innerHeight, ready: contentElement.getBoundingClientRect().top <= top }
 }
 function scheduleAction() { if (!actionFrame) actionFrame = requestAnimationFrame(measureAction) }
-watch([source, projectLayout, scanHeight, () => props.width], async () => { await nextTick(); scheduleAction() }, { flush: 'post' })
+watch([source, projectLayout, () => props.width], async () => { await nextTick(); scheduleAction() }, { flush: 'post' })
 onMounted(() => {
   window.addEventListener('scroll', scheduleAction, { passive: true })
   window.addEventListener('resize', scheduleAction, { passive: true })
@@ -239,20 +221,6 @@ const styles = computed(() => {
     if (props.form.visitTime) result['2294:8103'] = 'visibility:hidden;'
     if (props.form.notes) result['2294:8113'] = 'visibility:hidden;'
   }
-  // The new illustration sits between the unchanged hero and step content.
-  // Move the content and footer together so the floating action still uses the
-  // real footer position rather than an estimated page height.
-  const nodes = new Map(dentalDescendants(source.value).map(node => [node.id, node]))
-  const ids = scanNodes.value
-  const add = (id: string, value: string) => { result[id] = `${result[id] || ''}${value}` }
-  const originalHeight = props.step === 1 ? projectLayout.value.height : source.value.height
-  const originalMainHeight = props.step === 1 ? projectLayout.value.contentHeight : nodes.get(ids.main)!.height
-  add(ids.root, `height:${originalHeight + scanHeight.value}px;`)
-  add(ids.body, `height:${originalHeight + scanHeight.value}px;`)
-  add(ids.main, `height:${originalMainHeight + scanHeight.value}px;`)
-  add(ids.section, `top:${nodes.get(ids.section)!.y + scanHeight.value}px;`)
-  const footer = dentalDescendants(source.value).find(node => node.name === 'Footer')
-  if (footer) add(footer.id, `top:${(props.step === 1 ? projectLayout.value.contentHeight : footer.y) + scanHeight.value}px;`)
   return result
 })
 const hidden = computed(() => floatingAction.value ? [floatingAction.value.id] : [])
@@ -280,7 +248,6 @@ const feedback = computed(() => props.error || (props.status === 'submitting' ? 
   <div ref="root" class="dental-desktop-flow" :data-dental-step="step">
     <DentalSourceCanvas :key="step" :node="source" :width="width" :height="canvasHeight" :actions="actions" :texts="texts" :attributes="attributes" :styles="styles" :hidden="hidden" @activate="activate">
       <template #after="{ node }">
-        <DentalScanShowcase v-if="node.id === scanNodes.main" class="dental-scan-insertion" :style="{ top:`${scanTop}px`, height:`${scanHeight}px` }" :projects="props.projects" @height="scanHeight = $event" />
         <span v-if="localized && step === 2 && node.id === '2294:7036'" class="dental-localized-filter-label">{{ tx('筛选') }}</span>
         <template v-for="project in projects" :key="project.id">
           <div v-if="!project.detail && node.id === project.content.id" :id="`dental-details-${project.data.id}`" class="dental-live-detail dental-added-detail" :aria-hidden="!project.expanded" :style="{ top: `${project.summaryHeight}px`, height: `${project.expanded ? project.extraHeight : 0}px` }">
@@ -313,7 +280,6 @@ const feedback = computed(() => props.error || (props.status === 'submitting' ? 
 .dental-desktop-flow { width:100%; }
 .dental-desktop-flow :deep(:is([data-figma-node="2294:6989"],[data-figma-node="2294:6995"],[data-figma-node="2294:7001"],[data-figma-node="2294:8055"],[data-figma-node="2294:8061"],[data-figma-node="2294:8067"])) { width:40px!important; height:40px!important; min-width:40px!important; max-width:40px!important; flex:none!important; border-radius:50%!important; }
 .dental-desktop-flow :deep(:is([data-figma-node="2294:6990"],[data-figma-node="2294:6996"],[data-figma-node="2294:7002"],[data-figma-node="2294:8056"],[data-figma-node="2294:8062"],[data-figma-node="2294:8068"])) { left:50%!important; transform:translateX(-50%)!important; }
-.dental-scan-insertion { position:absolute;left:0;width:1440px; }
 .dental-floating-action { position:fixed; left:50%; z-index:45; transform-origin:top center; font-family:'PingFang SC',sans-serif; -webkit-font-smoothing:antialiased; }
 .dental-floating-action :deep(button:focus-visible) { outline:2px solid #2563eb; outline-offset:3px; }
 .dental-native-overlay { position:absolute; inset:0; width:100%; height:100%; margin:0; border:0; border-radius:inherit; padding:0; background:transparent; color:transparent; appearance:none; cursor:pointer; }

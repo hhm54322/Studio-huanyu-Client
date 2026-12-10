@@ -9,10 +9,10 @@ const root = path.resolve(__dirname, '..')
 const out = process.env.HUANYU_QA_OUTPUT || path.join(root, 'artifacts/contact-update-20261103/qa')
 const dev = process.env.HUANYU_QA_URL || 'http://127.0.0.1:5317'
 const production = process.env.HUANYU_QA_PRODUCTION_URL || 'http://127.0.0.1:5318'
-// The router deliberately blocks the three destinations without approved
+// The router deliberately blocks the two destinations without approved
 // designs. Test every published patient route without bypassing that guard.
-const routes = ['/', '/why-china', '/trust', '/insurance', '/hospitals', '/doctors', '/cases', '/dental', '/diseases-technologies', '/steps', '/steps/toolkit-detail', '/about', '/report']
-const pendingDesignRoutes = ['/equipment', '/visa', '/professional-report']
+const routes = ['/', '/why-china', '/trust', '/insurance', '/hospitals', '/doctors', '/cases', '/dental', '/diseases-technologies', '/steps', '/steps/toolkit-detail', '/about', '/report', '/professional-report']
+const pendingDesignRoutes = ['/equipment', '/visa']
 const email = 'gh20260826@qq.com'
 const whatsapp = 'https://wa.me/8615855159472'
 const facebook = 'https://www.facebook.com/share/19QEe4vFdQ/?mibextid=wwXIfr'

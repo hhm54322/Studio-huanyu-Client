@@ -18,7 +18,7 @@ function keepIconGeometry(node: HomeSourceNodeData, root = true): HomeSourceNode
 
 /** Preserve the grain of the desktop design while moving cards and copy into
  * regular document flow at phone widths. Small icon rows remain horizontal. */
-export function adaptHomeRevisionToMobile(node: HomeSourceNodeData, fixedRoots: ReadonlySet<string> = new Set(), compact = false): HomeSourceNodeData {
+export function adaptHomeRevisionToMobile(node: HomeSourceNodeData, fixedRoots: ReadonlySet<string> = new Set(), compact = false, autoLayoutDefaults = false): HomeSourceNodeData {
   if (fixedRoots.has(node.id)) return node
   if (isIcon(node)) return keepIconGeometry(node)
   const layout = node.layoutCss || node.css
@@ -26,7 +26,7 @@ export function adaptHomeRevisionToMobile(node: HomeSourceNodeData, fixedRoots: 
   const details = ['position:relative', 'inset:auto', 'min-width:0', 'max-width:100%', 'margin:0']
   const children = node.children.filter(child => child.visible)
   const root = isRoot(node)
-  const row = layoutValue(node,'flex-direction') === 'row'
+  const row = layoutValue(node,'flex-direction') === 'row' || autoLayoutDefaults && layoutValue(node,'display')?.includes('flex') && layoutValue(node,'flex-direction') !== 'column'
   const grid = layoutValue(node,'display') === 'grid'
   const severalCards = children.filter(x => x.width > 230 && x.height > 120 && !x.text).length >= 2
   const isAction = /^(Link|Button)( |$)/.test(node.name) && node.height <= 72
@@ -60,12 +60,12 @@ export function adaptHomeRevisionToMobile(node: HomeSourceNodeData, fixedRoots: 
       const pad = (layoutValue(node,'padding') || '').split(' ').map(x=>Number(x.replace('px','')) || 0)
       const styled = /(?:background|border-radius|border):/.test(layout)
       const top = Math.min(20,pad[0] || 0)
-      const side = Math.min(18,pad[1] || 0)
-      if(styled && (top || side)) details.push(`padding:${top}px ${side}px`)
+      const side = Math.min(18,pad[1] ?? (autoLayoutDefaults ? pad[0] : 0) ?? 0)
+      if((styled || autoLayoutDefaults) && (top || side)) details.push(`padding:${top}px ${side}px`)
       if(node.name.includes(':margin')) details.push('margin-top:18px')
     }
   } else {
     details.push('width:auto','height:0','overflow:hidden')
   }
-  return { ...node, layoutCss:`${base};${details.join(';')};`, children: children.map(child => adaptHomeRevisionToMobile(child, fixedRoots, compactRow || badge)) }
+  return { ...node, layoutCss:`${base};${details.join(';')};`, children: children.map(child => adaptHomeRevisionToMobile(child, fixedRoots, compactRow || badge, autoLayoutDefaults)) }
 }

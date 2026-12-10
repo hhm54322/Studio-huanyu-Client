@@ -7,13 +7,11 @@ import ImplantAnimation from '@/components/common/ImplantAnimation.vue'
 import ImplantFilm from '@/components/common/ImplantFilm.vue'
 import ImplantFaq from '@/components/common/ImplantFaq.vue'
 import { useSiteCopy } from '@/i18n/siteCopy'
-import { implantMediaCopy } from '@/i18n/implantMedia'
 import { adaptSourceToMobile } from '@/utils/adaptSourceToMobile'
 import { sourceAtOrigin } from '@/utils/sourceAtOrigin'
 import source from '../../../docs/figma-source/november-revision-2026-11-23/implant/source-tree-2026-11-23.json'
 
 const { tx, locale } = useSiteCopy()
-const mediaCopy = computed(() => implantMediaCopy[locale.value])
 const route = useRoute()
 const router = useRouter()
 const sourceRoot: HomeSourceNodeData = structuredClone(source.root)
@@ -36,8 +34,27 @@ collect(sourceRoot)
 const node = (id: string) => byId.get(id)!
 const id = (number: number) => `4542:${number}`
 const get = (number: number) => node(id(number))
-const imageUrl = (layer: HomeSourceNodeData) => layer.css.match(/url\(["']?([^)"']+)/)?.[1] ?? ''
-const poster = imageUrl(get(3781))
+// Apply the current Design geometry without overwriting the historical source.
+const videoLayout = [
+  { number: 3601, height: 2267.171875 },
+  { number: 3602, height: 2075.171875 },
+  { number: 3603, height: 2075.171875 },
+  { number: 3757, height: 377.171875 },
+  { number: 3758, height: 329.171875 },
+  { number: 3759, height: 254, y: 37.5859375 },
+  { number: 3780, height: 329.171875, y: 0 },
+]
+for (const layout of videoLayout) {
+  const layer = get(layout.number)
+  layer.height = layout.height
+  layer.css += `;height:${layout.height}px;`
+  if (layout.y !== undefined) {
+    layer.y = layout.y
+    layer.css += `top:${layout.y}px;`
+  }
+}
+get(3759).children = get(3759).children.filter(child => child.id !== id(3767))
+const poster = '/videos/dental/implant-animation-2026-12-03.webp'
 const filmLogo = '/images/brand/univadoc-2026-11-30-light.png'
 // The client's demo animates the existing photographs rather than providing
 // separate GIFs. Keep each Figma image as the source and animate a clipped
@@ -85,7 +102,6 @@ const texts: Record<string, string> = {
   [id(3587)]: '标准全口病例通常需要两次行程', [id(3592)]: '全口种植 4/6',
   [id(3594)]: '治疗流程', [id(3600)]: '常见问题',
   [id(3613)]: '种植牙不是「假牙」，而是把牙根补回去。下面的动画演示三个部件的安装顺序。',
-  [id(3773)]: '每一步都有英文说明、九步进度条和 Univadoc 标志',
   // Translate the exact source entry, then correct the source typo only for
   // Chinese. A changed string has a different catalog identity.
   [id(3862)]: get(3862).text,
@@ -233,19 +249,13 @@ onBeforeUnmount(() => {
           <template #after="{ node: layer }">
             <ImplantAnimation v-if="layer.id === animationId" @complete="seek('allon')" />
             <ImplantFilm v-else-if="layer.id === filmId" :poster="poster" :play-icon="get(3783).svg || ''"
-              :duration="tx(get(3785).text)" :logo="filmLogo" />
+              :duration="tx(get(3785).text).replace('01:01', '00:18')" :logo="filmLogo" />
             <div v-else-if="!desktop && layer.id === id(3628)" class="implant-page__anatomy"
               :style="{ height: `${anatomy.height * mobileAnatomyScale}px` }">
               <HomeSourceNode :node="anatomy" root :styles="{ [anatomyId]: `transform:scale(${mobileAnatomyScale});transform-origin:top left;` }" />
             </div>
           </template>
         </component>
-        <div v-if="section.anchor === 'what-it-is'" class="implant-page__transcript">
-          <details>
-            <summary>{{ mediaCopy.transcript }}</summary>
-            <ol><li v-for="(chapter, index) in mediaCopy.chapters" :key="chapter"><b aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</b><span>{{ chapter }}</span></li></ol>
-          </details>
-        </div>
         <div v-if="section.anchor === 'faq'" class="implant-page__faq">
           <ImplantFaq />
         </div>
@@ -284,15 +294,6 @@ onBeforeUnmount(() => {
 .implant-page__nav a:not(:last-child) { border-right:1px solid #eaecf0; }
 .implant-page__nav a[aria-current] { color:#2563eb; }
 .implant-page__nav a:hover { background:#f5f8ff; }
-.implant-page__transcript { width:min(calc(100% - 40px),1216px);margin:-64px auto 0;position:relative;padding-bottom:64px; }
-.implant-page__transcript details { max-width:596px;padding:16px;border:1px solid #e3e8ec;border-radius:12px;background:#fff; }
-.implant-page__transcript summary { display:flex;align-items:flex-start;gap:10px;list-style:none;cursor:pointer;color:#13202a;font-size:14px;font-weight:600;line-height:22px; }
-.implant-page__transcript summary::-webkit-details-marker { display:none; }
-.implant-page__transcript summary::before { content:'+';flex:none;color:#217b8c;font-weight:700; }
-.implant-page__transcript details[open] summary::before { content:'−'; }
-.implant-page__transcript ol { display:grid;margin:14px 0 0;padding:0;list-style:none; }
-.implant-page__transcript li { display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;border-top:1px solid #e3e8ec;padding:10px 0;color:#4a5a66;font-size:14px;line-height:22px;overflow-wrap:anywhere; }
-.implant-page__transcript li b { color:#217b8c;font-weight:700; }
 .implant-page__faq { position:relative;margin:auto;padding:48px 0 96px;width:min(calc(100% - 40px),1216px); }
 .implant-page__faq :deep(summary) { scroll-margin:88px 0 92px; }
 .implant-page__section:has(.implant-page__faq) { background:#f5f6f7; }
@@ -307,7 +308,6 @@ onBeforeUnmount(() => {
 .implant-page--mobile :deep(h1 span) { font-size:inherit!important;line-height:inherit!important; }
 .implant-page__anatomy { order:-1;flex:none;width:100%;overflow:hidden; }
 .implant-page__anatomy :deep(img) { max-width:none; }
-.implant-page--mobile .implant-page__transcript { margin:0 auto;padding-bottom:38px; }
 .implant-page--mobile .implant-page__faq { padding:4px 0 44px; }
 .implant-page--mobile .implant-page__back { min-height:64px; }
 .implant-page--mobile .implant-page__back-track { min-height:64px; }

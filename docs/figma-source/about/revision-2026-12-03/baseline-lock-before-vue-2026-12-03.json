@@ -1,0 +1,204 @@
+{
+  "lockedAt": "2026-12-03T06:48:39.692Z",
+  "phase": "Complete Layers/Dev Mode/parameters/mapping/assets/static baseline before Vue implementation; not visual approval",
+  "counts": [
+    {
+      "sourceFrame": "5112:71",
+      "inventoryNodes": 1530,
+      "uiNodes": 1530,
+      "renderedNodes": 1062
+    },
+    {
+      "sourceFrame": "5113:39",
+      "inventoryNodes": 22,
+      "uiNodes": 22,
+      "renderedNodes": 22
+    },
+    {
+      "sourceFrame": "5113:66",
+      "inventoryNodes": 67,
+      "uiNodes": 67,
+      "renderedNodes": 65
+    },
+    {
+      "sourceFrame": "5113:133",
+      "inventoryNodes": 36,
+      "uiNodes": 36,
+      "renderedNodes": 36
+    }
+  ],
+  "files": [
+    {
+      "name": "desktop/ui-layers-2026-12-03.json",
+      "sha256": "d91de4b2b458d28045acb4f1af2bebcbf5a9205244936fd4cb1fadf8c09cfbf2"
+    },
+    {
+      "name": "desktop/dev-mode-2026-12-03.json",
+      "sha256": "eb779fec05b41f8fb43e0562b639392c05f0776af1713c6810fb0790a6d12cb9"
+    },
+    {
+      "name": "desktop/native-inventory-2026-12-03.json",
+      "sha256": "d9f8e09d662c0cd4d2594ec3e273b9aae2eb84816742dd2f9043a87ef6581ddb"
+    },
+    {
+      "name": "desktop/native-parameters-2026-12-03.json",
+      "sha256": "b121a6ac4f3fbe4cffd6d51088cfecaa42c6bb71e8ee51b0a74169b3c6531c3f"
+    },
+    {
+      "name": "desktop/native-image-paints-2026-12-03.json",
+      "sha256": "da60cc2cbfd9fd5db870143e1de6593d888793859aca1dc33b64c9b184ab5f40"
+    },
+    {
+      "name": "desktop/source-tree-2026-12-03.json",
+      "sha256": "d8c4d4cc0f1d462894c66e3cb670776886008deed5cb967172c206262f8696b7"
+    },
+    {
+      "name": "desktop/node-to-code-2026-12-03.json",
+      "sha256": "945e79ad2c5547143f925692f0cc7f285372510e86d2ddda15c5104b7c57b09e"
+    },
+    {
+      "name": "desktop/layers-crosscheck-2026-12-03.json",
+      "sha256": "7bfdb9b12b68bfebdc3f2d3213a1cb614799541aa7d76ea468b8ddfc8a82bb5b"
+    },
+    {
+      "name": "desktop/baseline-2026-12-03.html",
+      "sha256": "eb1b013e28da58ff696f0423f0ca83113cab4c4468ab3f80ea2e6dd91ae81b8a"
+    },
+    {
+      "name": "desktop/dev-styles-2026-12-03.css",
+      "sha256": "12b9615b9b1cb3e5885bc841a4ef52bfcdff79bbe556193567df3252f4ce8f09"
+    },
+    {
+      "name": "faq-states/ui-layers-2026-12-03.json",
+      "sha256": "c05c3374e67c5c39ed1e7ae369c7c49801f7b6237f0f84ac1df8c4032fc773dd"
+    },
+    {
+      "name": "faq-states/dev-mode-2026-12-03.json",
+      "sha256": "d6e9d5088f4b63ba6dbf58233685e8e7900453397a68a69039de05fcde1094c9"
+    },
+    {
+      "name": "faq-states/native-inventory-2026-12-03.json",
+      "sha256": "164964a8e860adaca8961aa2ea981d8cf89b6b87db8a83bda5023544a54b637c"
+    },
+    {
+      "name": "faq-states/native-parameters-2026-12-03.json",
+      "sha256": "b93e49eb8ad6b64dd477a0e71541f3643432b25c293f377cd497733415430b6b"
+    },
+    {
+      "name": "faq-states/native-image-paints-2026-12-03.json",
+      "sha256": "50253be601105cacff83471f77d692f48bfa6b82b31dbc12c8958c8ebfb1eed7"
+    },
+    {
+      "name": "faq-states/source-tree-2026-12-03.json",
+      "sha256": "da30ff6c30ba16dde955c1ad93c5f4d40fd088d823cc51f1493e8117e3cd43d7"
+    },
+    {
+      "name": "faq-states/node-to-code-2026-12-03.json",
+      "sha256": "952966f3b87a0b1ba7a3e2a3dbff29ee1fd54669cf72eea6c3ab91522c42c73c"
+    },
+    {
+      "name": "faq-states/layers-crosscheck-2026-12-03.json",
+      "sha256": "d50b4d25186f0738a28a63cf4a8d142a6662de696ff3703278778ccd84761a17"
+    },
+    {
+      "name": "faq-states/baseline-2026-12-03.html",
+      "sha256": "95aa790707fab75fbfb87e8d61480a9edde30bd31cd61e4d693e4ab0827b9862"
+    },
+    {
+      "name": "faq-states/dev-styles-2026-12-03.css",
+      "sha256": "2eb282cc1838dd85a3eb94bdd8aaec752afa48620383078cec01541c5ca85acf"
+    },
+    {
+      "name": "trust-detail/ui-layers-2026-12-03.json",
+      "sha256": "c8b3cddf575ef680d69d4c9c9cf5ea4264b1d024e4b70a8ee3cbc8b42b145207"
+    },
+    {
+      "name": "trust-detail/dev-mode-2026-12-03.json",
+      "sha256": "3c0b1a102abdded391438d2e35604cd438d42f4f7c6007c8047fab3e53b6c2b4"
+    },
+    {
+      "name": "trust-detail/native-inventory-2026-12-03.json",
+      "sha256": "f2a80948820eb5d303455afe0213729d5a8c4bcfb530ab7faa8cbf1da0e08f41"
+    },
+    {
+      "name": "trust-detail/native-parameters-2026-12-03.json",
+      "sha256": "a08d187300072706d615c86abed0d5c2ab30946a182ee90f4707b5ff27c2a73f"
+    },
+    {
+      "name": "trust-detail/native-image-paints-2026-12-03.json",
+      "sha256": "0936ca8c87891614a9e417231c5507761f0b76898b3541490b873080f4c0aa94"
+    },
+    {
+      "name": "trust-detail/source-tree-2026-12-03.json",
+      "sha256": "d71e981bde2fc81e97adf2558f271ee9313c87f3fc1e684588fc2d17a2dc7046"
+    },
+    {
+      "name": "trust-detail/node-to-code-2026-12-03.json",
+      "sha256": "3b40039155a06454a25405cedc4d9ace7238dff258914598f77628253bd8954c"
+    },
+    {
+      "name": "trust-detail/layers-crosscheck-2026-12-03.json",
+      "sha256": "2a97d78d0c711bad14bac8044a025adc6fee20f122b4d9bfaf0d43309a4eea51"
+    },
+    {
+      "name": "trust-detail/baseline-2026-12-03.html",
+      "sha256": "80af46f749e99eb8e11c788038bb81c374bffeae6e4da35e68351dc5bc6a9053"
+    },
+    {
+      "name": "trust-detail/dev-styles-2026-12-03.css",
+      "sha256": "db037f7e046f1568bfc39ca8af82a257156f98df75c5d6e9ce3ff357fbf9bf8b"
+    },
+    {
+      "name": "faq-alternate/ui-layers-2026-12-03.json",
+      "sha256": "37f1245cbd6790ae5315d4daccdd4ac0813aea3c61414af4d9953b74ecbec8e0"
+    },
+    {
+      "name": "faq-alternate/dev-mode-2026-12-03.json",
+      "sha256": "a13a53015da512c5ace64ab04ff564b16c8b06946f38a0321f38034f5204c4d6"
+    },
+    {
+      "name": "faq-alternate/native-inventory-2026-12-03.json",
+      "sha256": "17374623850005f484aea54e45ebb6ab28a6449a167dda5dba2fd1a8e0672471"
+    },
+    {
+      "name": "faq-alternate/native-parameters-2026-12-03.json",
+      "sha256": "4fe462f0666174a4d16a8dcd4d92cb551c484637092b2580727817626af65727"
+    },
+    {
+      "name": "faq-alternate/native-image-paints-2026-12-03.json",
+      "sha256": "528109f0b5bef4286a5336338309df48586269bc28bafeeea7253502202a326b"
+    },
+    {
+      "name": "faq-alternate/source-tree-2026-12-03.json",
+      "sha256": "7b2ebe0f9a21ae9c2ee40e0633dbfc00e37cb11a732e59d73ab298826de7ee61"
+    },
+    {
+      "name": "faq-alternate/node-to-code-2026-12-03.json",
+      "sha256": "e4f3b63762e65e7d45f653e4a45148cae861869bb2a99260773972827c79fcb7"
+    },
+    {
+      "name": "faq-alternate/layers-crosscheck-2026-12-03.json",
+      "sha256": "bfd83040add4646f22483dad3d66e383996a518a1844cd05f3ddcb0f7d6ecf2c"
+    },
+    {
+      "name": "faq-alternate/baseline-2026-12-03.html",
+      "sha256": "73277cd67c4b968e3bffbdf0f30ca10f86fdc80f57d511f32abbf6bc3aafb8e5"
+    },
+    {
+      "name": "faq-alternate/dev-styles-2026-12-03.css",
+      "sha256": "7c599d59e80cd8ac7099f054e95b3b476933525e65f32501c1105a9a408b5573"
+    },
+    {
+      "name": "sources-2026-12-03.json",
+      "sha256": "19ee0298f6e0601dca593198868d5ea268deb37cd886cb808cf3a6244fc19e76"
+    },
+    {
+      "name": "assets-2026-12-03.json",
+      "sha256": "85cb79fe49f42c7963771a7c9d7fbf52d8fa4e71c6cb063b18272e6225072a64"
+    },
+    {
+      "name": "selected-image-exports-2026-12-03.json",
+      "sha256": "e65b07a0062e72e9cc5069b2b273e26fbf74ff10361828b4a37d035f0820d076"
+    }
+  ]
+}

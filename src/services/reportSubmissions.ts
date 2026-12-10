@@ -213,6 +213,8 @@ export type GeneratedReport = {
     totalCost: string
     breakdown: Array<{ item: string; cost: string }>
     costBreakdown?: SimpleCostBreakdown
+    timeline?: Array<{ title: string; description: string; time?: string }>
+    preparation?: Array<{ title: string; description?: string }>
   }
   packages: Array<{
     name: string
@@ -236,6 +238,8 @@ export type GeneratedReport = {
   layoutSections?: ReportLayoutSection[]
   disclaimer: string
   generatedBy: 'llm' | 'rules'
+  freeAssessmentVersion?: 1
+  generatedAt?: string
 }
 
 export type UploadedMedicalFile = {

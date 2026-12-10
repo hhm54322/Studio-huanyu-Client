@@ -1,0 +1,106 @@
+.home-revision [data-home-outline] {
+  isolation: isolate;
+  cursor: pointer;
+  transition: translate .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s ease;
+}
+
+.home-revision [data-home-card-radius] { border-radius: 24px; }
+
+/* The card can lift without taking its resting bottom edge out of hit testing.
+   Move authored clipping to the image/content layers for the rounded corners. */
+.home-revision [data-home-card-clip] { overflow: visible !important; }
+.home-revision [data-home-card-clip="content"] > :first-child {
+  border-radius: inherit;
+  overflow: hidden !important;
+}
+.home-revision [data-home-card-clip="split"] > :first-child {
+  border-radius: 24px 24px 0 0;
+}
+.home-revision [data-home-card-clip="split"] > :last-child {
+  border-radius: 0 0 24px 24px;
+}
+
+.home-revision [data-home-outline]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px transparent;
+  pointer-events: none;
+  z-index: 1;
+  transition: box-shadow .35s ease;
+}
+
+.home-revision [data-home-media="yahoo"] { --home-hover-border: #7d2eff; }
+.home-revision [data-home-media="streetinsider"] { --home-hover-border: #a02224; }
+
+.home-revision [data-home-outline]:is(:focus-visible, :has(:focus-visible))::after {
+  box-shadow: inset 0 0 0 1px var(--home-hover-border, #2563eb);
+}
+
+@media (hover: hover) {
+  .home-revision [data-home-hover-more] {
+    opacity: 0;
+    transition: opacity .18s ease;
+  }
+
+  .home-revision [data-home-outline]:is(:hover, :focus-visible, :has(:focus-visible)) [data-home-hover-more] { opacity: 1; }
+  .home-revision [data-home-outline]:hover::after {
+    box-shadow: inset 0 0 0 1px var(--home-hover-border, #2563eb);
+  }
+  .home-revision [data-home-outline]:hover {
+    z-index: 2;
+    box-shadow: 0 18px 40px rgba(20, 49, 98, .08);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-revision [data-home-outline]:hover { translate: 0 -4px; }
+
+  .home-revision [data-home-outline]:hover::before {
+    content: "";
+    position: absolute;
+    inset: calc(100% - 2px) 0 -6px;
+  }
+
+  .home-revision [data-home-hover-summary] {
+    translate: 0 var(--home-summary-offset, 8px);
+    transition: translate .3s cubic-bezier(.22, 1, .36, 1);
+  }
+  .home-revision [data-home-hover-summary="expert"] { --home-summary-offset: 16px; }
+  .home-revision [data-home-outline]:is(:hover, :focus-visible, :has(:focus-visible)) [data-home-hover-summary] {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-revision [data-home-outline],
+  .home-revision [data-home-outline]::after,
+  .home-revision [data-home-hover-more] { transition: none; }
+}
+
+/* Let translated action labels size the row with their arrow. The desktop
+   export's Chinese text boxes are too narrow for several translated labels. */
+.home-revision :is([data-home-hover-more], [data-home-card-cta])[data-figma-node]:not(:lang(zh)) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: visible !important;
+}
+.home-revision :is([data-home-hover-more], [data-home-card-cta])[data-figma-node]:not(:lang(zh)) > :is([data-figma-name="Paragraph"], [data-figma-name="Icon"], .home-source-node--text),
+.home-revision :is([data-home-hover-more], [data-home-card-cta])[data-figma-node]:not(:lang(zh)) [data-figma-name="Paragraph"] > .home-source-node--text {
+  position: relative !important;
+  inset: auto !important;
+}
+.home-revision :is([data-home-hover-more], [data-home-card-cta])[data-figma-node]:not(:lang(zh)) :is([data-figma-name="Paragraph"], .home-source-node--text) {
+  width: max-content !important;
+  height: auto !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+}
+.home-revision :is([data-home-hover-more], [data-home-card-cta])[data-figma-node]:not(:lang(zh)) > [data-figma-name="Icon"] { flex: none; }
+.home-revision [data-home-media] :is([data-home-hover-more], [data-home-card-cta]):not(:lang(zh)) {
+  width: max-content !important;
+  padding-inline: 24px !important;
+  gap: 8px;
+}

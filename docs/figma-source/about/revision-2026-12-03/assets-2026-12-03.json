@@ -1,0 +1,743 @@
+{
+  "assets": [
+    {
+      "nodeId": "5112:84",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-84.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "f500c8e8627641c163983a6432965be0d88bd753081197dfdd43eea9cf88b8ca"
+    },
+    {
+      "nodeId": "5112:298",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-298.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c912d6f93c173d54d7ab21934a600f9853b0c24427e7174bc0acf6c62785b69f"
+    },
+    {
+      "nodeId": "5112:314",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-314.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c912d6f93c173d54d7ab21934a600f9853b0c24427e7174bc0acf6c62785b69f"
+    },
+    {
+      "nodeId": "5112:330",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-330.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c912d6f93c173d54d7ab21934a600f9853b0c24427e7174bc0acf6c62785b69f"
+    },
+    {
+      "nodeId": "5112:346",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-346.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c912d6f93c173d54d7ab21934a600f9853b0c24427e7174bc0acf6c62785b69f"
+    },
+    {
+      "nodeId": "5112:362",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-362.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c912d6f93c173d54d7ab21934a600f9853b0c24427e7174bc0acf6c62785b69f"
+    },
+    {
+      "nodeId": "5112:378",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-378.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c912d6f93c173d54d7ab21934a600f9853b0c24427e7174bc0acf6c62785b69f"
+    },
+    {
+      "nodeId": "5112:400",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-400.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "262be92ba4551ba38f4436b36c318b89189cb0c27634ae3fdaa153d4c3c15d4e"
+    },
+    {
+      "nodeId": "5112:487",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-487.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "2919e998d9012a391e44bb2bcf7b57a2fd7acb78b817a39ad109b017be77f712"
+    },
+    {
+      "nodeId": "5112:573",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-573.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c877f6ca0b6a27e39955b0745b16fd324d069bd5b6ce060a04a0dd87bfa406f6"
+    },
+    {
+      "nodeId": "5112:586",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-586.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c877f6ca0b6a27e39955b0745b16fd324d069bd5b6ce060a04a0dd87bfa406f6"
+    },
+    {
+      "nodeId": "5112:599",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-599.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c877f6ca0b6a27e39955b0745b16fd324d069bd5b6ce060a04a0dd87bfa406f6"
+    },
+    {
+      "nodeId": "5112:612",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-612.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c877f6ca0b6a27e39955b0745b16fd324d069bd5b6ce060a04a0dd87bfa406f6"
+    },
+    {
+      "nodeId": "5112:625",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-625.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c877f6ca0b6a27e39955b0745b16fd324d069bd5b6ce060a04a0dd87bfa406f6"
+    },
+    {
+      "nodeId": "5112:638",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-638.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c877f6ca0b6a27e39955b0745b16fd324d069bd5b6ce060a04a0dd87bfa406f6"
+    },
+    {
+      "nodeId": "5112:651",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-651.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c877f6ca0b6a27e39955b0745b16fd324d069bd5b6ce060a04a0dd87bfa406f6"
+    },
+    {
+      "nodeId": "5112:664",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-664.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c877f6ca0b6a27e39955b0745b16fd324d069bd5b6ce060a04a0dd87bfa406f6"
+    },
+    {
+      "nodeId": "5112:692",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-692.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "b6effd50a94be4b7a854ba2961f79957b333c809ee012e958f546c3b6642ec6d"
+    },
+    {
+      "nodeId": "5112:711",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-711.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "662d8448e89f80259a212d51da4124c1945e71092f2147da7cf0d7f3ed4f10b0"
+    },
+    {
+      "nodeId": "5112:728",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-728.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "fbaf1403b52598ed35c8c2d79032132fe1565bf048f4f5d6147ebec8d6ed6c92"
+    },
+    {
+      "nodeId": "5112:734",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-734.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "9e090549e9345304363faf2ccb9301ad6ce012f5838c108d44bbec2219ac364a"
+    },
+    {
+      "nodeId": "5112:749",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-749.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "066d78a7437a98b7f8b47f3fffbfa8e4e0e7ace34b6246238b6b9903c76d710c"
+    },
+    {
+      "nodeId": "5112:918",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-918.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "6c5e91ef33d0da91979ca4800eb6ac9810c734507893371d0d33427b7db34682"
+    },
+    {
+      "nodeId": "5112:978",
+      "name": "Vector 10",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-978.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "999233710d1d2925aa2ad8f56b24625f536af9b9c8a63ed4b844ff6a2160ffe2"
+    },
+    {
+      "nodeId": "5112:983",
+      "name": "Vector 10",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-983.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "999233710d1d2925aa2ad8f56b24625f536af9b9c8a63ed4b844ff6a2160ffe2"
+    },
+    {
+      "nodeId": "5112:988",
+      "name": "Vector 10",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-988.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "999233710d1d2925aa2ad8f56b24625f536af9b9c8a63ed4b844ff6a2160ffe2"
+    },
+    {
+      "nodeId": "5112:993",
+      "name": "Vector 10",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-993.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "999233710d1d2925aa2ad8f56b24625f536af9b9c8a63ed4b844ff6a2160ffe2"
+    },
+    {
+      "nodeId": "5112:1001",
+      "name": "Vector 10",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1001.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "1b6e609fa5f971003b730b71a37626a4631cdc713966b02ed5d8ed5110aff37d"
+    },
+    {
+      "nodeId": "5112:1005",
+      "name": "Vector 10",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1005.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "1b6e609fa5f971003b730b71a37626a4631cdc713966b02ed5d8ed5110aff37d"
+    },
+    {
+      "nodeId": "5112:1009",
+      "name": "Vector 10",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1009.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "1b6e609fa5f971003b730b71a37626a4631cdc713966b02ed5d8ed5110aff37d"
+    },
+    {
+      "nodeId": "5112:1013",
+      "name": "Vector 10",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1013.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "1b6e609fa5f971003b730b71a37626a4631cdc713966b02ed5d8ed5110aff37d"
+    },
+    {
+      "nodeId": "5112:1031",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1031.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "27ddff5417892955b505a7c3ab818df8f0ca1685927ccb41b94bfc217fbf5da7"
+    },
+    {
+      "nodeId": "5112:1231",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1231.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "b40f7c49c5a425d0d50badd3f932ba0ca629d1ce7c4594a1fa9dd04e92445d71"
+    },
+    {
+      "nodeId": "5112:1247",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1247.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "b40f7c49c5a425d0d50badd3f932ba0ca629d1ce7c4594a1fa9dd04e92445d71"
+    },
+    {
+      "nodeId": "5112:1361",
+      "name": "Group 641",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1361.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "11dab43e556778d5ff4f745000b77373c542e7c273f5c8be32afa71edbcdd335"
+    },
+    {
+      "nodeId": "5112:1365",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1365.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "7c562b7bcf20652a57ae36e12b3886e7ee7cfc0f732bbdfacc9a0ea868a78654"
+    },
+    {
+      "nodeId": "5112:1384",
+      "name": "Group 641",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1384.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "e15e7daf7f75f44da59a2c92967f3ec112ccb619a7ec795e47e1fc2c842d46ca"
+    },
+    {
+      "nodeId": "5112:1388",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1388.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "7c562b7bcf20652a57ae36e12b3886e7ee7cfc0f732bbdfacc9a0ea868a78654"
+    },
+    {
+      "nodeId": "5112:1407",
+      "name": "Group 641",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1407.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "9f57a4ac7d40969e11c14b8167ef25721c294c49045c1d7cb87fb982463aebcf"
+    },
+    {
+      "nodeId": "5112:1411",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1411.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "7c562b7bcf20652a57ae36e12b3886e7ee7cfc0f732bbdfacc9a0ea868a78654"
+    },
+    {
+      "nodeId": "5112:1427",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1427.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "caccd91c149e6ecbb82ebe8bc67e7e8c9e9950c8922f5b2b80852ed9615afa75"
+    },
+    {
+      "nodeId": "5112:1430",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1430.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "36ffb8976ae009415c7ecff5a9a57c3ad83737aa413b3a9c8eba74ed0d589d5b"
+    },
+    {
+      "nodeId": "5112:1442",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1442.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "27ddff5417892955b505a7c3ab818df8f0ca1685927ccb41b94bfc217fbf5da7"
+    },
+    {
+      "nodeId": "5112:1447",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1447.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "401fb2ee4caf1f9a5a018cc8ea284c841997a9ba48dfdf9ecfa436fff2e9bc90"
+    },
+    {
+      "nodeId": "5112:1452",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1452.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "430a079f4dca4da56235052cb28d9512d6c6bdce6ef740ab2f6b10d011f583d7"
+    },
+    {
+      "nodeId": "5112:1457",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1457.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "4d961db1d8eb5189bc2cd9588c0ebe12bb8b448680f4384451a11954fde3de36"
+    },
+    {
+      "nodeId": "5112:1462",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1462.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "fd674c9b056f04aa0d2374d1a6539e845ce5eb069fffc900842801eb5350e14b"
+    },
+    {
+      "nodeId": "5112:1467",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1467.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "58dd258eb879ef20a841dac8fda8e2cabfa14ff011a78d9bab43ee70bafc0bcf"
+    },
+    {
+      "nodeId": "5112:1487",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1487.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "1f329c4a89da67011c4ca9cc25a3776b434fe80f07a0c54162e175020a0382b8"
+    },
+    {
+      "nodeId": "5112:1500",
+      "name": "Vector",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1500.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c9ba8bc939fb4e34afae3538a4e85b916d63de40edb6821262f7d8c4b7690209"
+    },
+    {
+      "nodeId": "5112:1506",
+      "name": "Vector",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1506.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "c9ba8bc939fb4e34afae3538a4e85b916d63de40edb6821262f7d8c4b7690209"
+    },
+    {
+      "nodeId": "5112:1515",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1515.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "b0bb70cf2cda1573e59137e077380641cbe249c94cc55e368dcd74bc05c9447d"
+    },
+    {
+      "nodeId": "5112:1564",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1564.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "d2f99d99492dd87aefe4e5540066cad7926d365aff90b880e2145b531a91a710"
+    },
+    {
+      "nodeId": "5112:1570",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1570.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "76bca062b6f888dc2da7125f1b0b275f765218db6ee610e0964edff06c261e29"
+    },
+    {
+      "nodeId": "5112:1583",
+      "name": "Group 638",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5112-1583.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "b5bea7600b2bb57e1af76d6d985833967388ac9ad13d675b3a63b6fc844b9386"
+    },
+    {
+      "nodeId": "5112:92",
+      "imageHash": "49ddb68a5490e0df3552e03dfaf7961620f53f94",
+      "paintOpacity": 1,
+      "originalSHA256": "65b472863c4492673b29abdb62b40bca054ba9a2f665ea92548dd582068b7407",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-49ddb68a5490e0df3552e03dfaf7961620f53f94.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:102",
+      "imageHash": "1a5e26257610304bda6297b5d40021df76a53dc0",
+      "paintOpacity": 1,
+      "originalSHA256": "ee518efc21b0c5630eaea61b877bd29f3798707eadc7b84752d7471a7b3ce086",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-1a5e26257610304bda6297b5d40021df76a53dc0.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:115",
+      "imageHash": "34a4475b759c69f50bdd71afc1ca7710683d547a",
+      "paintOpacity": 1,
+      "originalSHA256": "926db468d22e21144e0fb921634cf50535ab17e224713d771a2f93046de5b2f3",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-34a4475b759c69f50bdd71afc1ca7710683d547a.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:125",
+      "imageHash": "34a4475b759c69f50bdd71afc1ca7710683d547a",
+      "paintOpacity": 1,
+      "originalSHA256": "926db468d22e21144e0fb921634cf50535ab17e224713d771a2f93046de5b2f3",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-34a4475b759c69f50bdd71afc1ca7710683d547a.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:288",
+      "imageHash": "ed6ba22717665bedbeb1dff3617ea79cd40a6940",
+      "paintOpacity": 1,
+      "originalSHA256": "0e70e085a9e836a765daffe95520abddc7596375d9cdfdf605e40d7c63999e76",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-ed6ba22717665bedbeb1dff3617ea79cd40a6940.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:304",
+      "imageHash": "6c1a2014bd2ede7d430eb1f93c6c246a4d268858",
+      "paintOpacity": 1,
+      "originalSHA256": "e25903667cc53d2969ea1559d28abd868d352da699f669e6007558d892745307",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-6c1a2014bd2ede7d430eb1f93c6c246a4d268858.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:320",
+      "imageHash": "63bcb6be9878af6b7676236018dff77ebbda8cad",
+      "paintOpacity": 1,
+      "originalSHA256": "0ef7c3532ac67e5ae90b4b2ed03bff5d85ee47c68233afa35483c9622605cc93",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-63bcb6be9878af6b7676236018dff77ebbda8cad.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:336",
+      "imageHash": "9d32a08ea65d099b647ece46adb06fe8b2db6227",
+      "paintOpacity": 1,
+      "originalSHA256": "4179c3c9392e0b70c01aea5ab2bf4752ad83ba796ae973ca62f2fb6a2a7ab208",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-9d32a08ea65d099b647ece46adb06fe8b2db6227.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:352",
+      "imageHash": "c7a7dd3c97a4278b97e04f2d2bddcf15db18bcbe",
+      "paintOpacity": 1,
+      "originalSHA256": "786f5a0575e07fe66ac06dc6570147ae0546480c8a9fc84ec62c4c2208cabdda",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-c7a7dd3c97a4278b97e04f2d2bddcf15db18bcbe.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:368",
+      "imageHash": "211013123dc4ae161d98c297f27f912b6a0d3eec",
+      "paintOpacity": 1,
+      "originalSHA256": "56d4af7681e47ace6d0c14de4b4c70bdf2ca878edc4a5efcd3b7997498314a0d",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-211013123dc4ae161d98c297f27f912b6a0d3eec.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:397",
+      "imageHash": "109dd6c1401556f122cafb53624163ef981958ea",
+      "paintOpacity": 1,
+      "originalSHA256": "4711f67ed2514a35b6d9c61179df2f4b83f3c86d85a73ee325ee493d53074614",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-109dd6c1401556f122cafb53624163ef981958ea.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:484",
+      "imageHash": "0f977b81ad5e23efa343683f2530f9d6a0aaea59",
+      "paintOpacity": 0.20000000298023224,
+      "originalSHA256": "ac1b9784b92d43b1acdce6662817be053c887d106ca4770c31f85096fd6e9fef",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-0f977b81ad5e23efa343683f2530f9d6a0aaea59-alpha-20.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:513",
+      "imageHash": "1a5e26257610304bda6297b5d40021df76a53dc0",
+      "paintOpacity": 1,
+      "originalSHA256": "ee518efc21b0c5630eaea61b877bd29f3798707eadc7b84752d7471a7b3ce086",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-1a5e26257610304bda6297b5d40021df76a53dc0.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:523",
+      "imageHash": "34a4475b759c69f50bdd71afc1ca7710683d547a",
+      "paintOpacity": 1,
+      "originalSHA256": "926db468d22e21144e0fb921634cf50535ab17e224713d771a2f93046de5b2f3",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-34a4475b759c69f50bdd71afc1ca7710683d547a.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:533",
+      "imageHash": "e60e8654424c33804220c5b17d15b03a6fe5a030",
+      "paintOpacity": 1,
+      "originalSHA256": "686b08c7a89cfd0dc8ef30ec53e838257d963cfdab63f3ba0f09e9c9a746f0a6",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-e60e8654424c33804220c5b17d15b03a6fe5a030.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:543",
+      "imageHash": "49ddb68a5490e0df3552e03dfaf7961620f53f94",
+      "paintOpacity": 1,
+      "originalSHA256": "65b472863c4492673b29abdb62b40bca054ba9a2f665ea92548dd582068b7407",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-49ddb68a5490e0df3552e03dfaf7961620f53f94.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:747",
+      "imageHash": "525df2207b8f4d781e6091188addc47534ff88af",
+      "paintOpacity": 1,
+      "originalSHA256": "c3c56c09c8dbbf24db12161c185af272d3cb2b04c4b12f89a26f14f8f197c682",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-525df2207b8f4d781e6091188addc47534ff88af.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:825",
+      "imageHash": "9adb2fd70c066beef72566e828cbef60dce88c59",
+      "paintOpacity": 1,
+      "originalSHA256": "1077c5b539331b1075f63fbca7afb97b68f5f30e32d319fabef50b0e739ee4db",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-9adb2fd70c066beef72566e828cbef60dce88c59.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:834",
+      "imageHash": "4cd9a3fda5ee5f2f948fbaba83de0980d534e683",
+      "paintOpacity": 1,
+      "originalSHA256": "0fb3f213d8a8a1e9d6d15b5c14250ddee574543b0c9582c74b8a2c523fe55b8b",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-4cd9a3fda5ee5f2f948fbaba83de0980d534e683.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:843",
+      "imageHash": "c61e930231a96a9d4cb803b431d3a7d7f046001d",
+      "paintOpacity": 1,
+      "originalSHA256": "25cb71631d0f9f2340db222c55f232ffdefa947b62cf03587dbdc9c0c921a85e",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-c61e930231a96a9d4cb803b431d3a7d7f046001d.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:852",
+      "imageHash": "2286a43f25a3104dbf94c5e56f95e915a82a5d98",
+      "paintOpacity": 1,
+      "originalSHA256": "bbff6b358b13fb0de7d999b35f6c808c11fb6ba06f1481fa0da502c09549cca3",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-2286a43f25a3104dbf94c5e56f95e915a82a5d98.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1017",
+      "imageHash": "92f7998682091d280c07e4ae418edf508894282e",
+      "paintOpacity": 1,
+      "originalSHA256": "bd46e3f4f30b6c309a66aabee5c4f4427f51863d6067a0cd518e381114b6ddef",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-92f7998682091d280c07e4ae418edf508894282e.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1221",
+      "imageHash": "3303bf73c255d760d1dba8ce2292cada7c1c9c5b",
+      "paintOpacity": 1,
+      "originalSHA256": "e159f5263b81498b9548094a95c817865552710d767071aeac854437bbbed935",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-3303bf73c255d760d1dba8ce2292cada7c1c9c5b.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1227",
+      "imageHash": "65b2edcfb0710c55a19c96a11b34b1dd7b5eeacd",
+      "paintOpacity": 1,
+      "originalSHA256": "c0a3efdfb644c5be0b69ebfc3872a46d1902dee310c4dee0a9b469418bcec99b",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-65b2edcfb0710c55a19c96a11b34b1dd7b5eeacd.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1237",
+      "imageHash": "db813ec3bc915fc15aecfe943c58cf2f24e5c3fd",
+      "paintOpacity": 1,
+      "originalSHA256": "7dbaa8933d8394864ca2c1841df36de35e4a514a0b1724d0151d618c034407d5",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-db813ec3bc915fc15aecfe943c58cf2f24e5c3fd.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1243",
+      "imageHash": "bd8bb808b2b33ea9e8880cbc5ebfc8426c825108",
+      "paintOpacity": 1,
+      "originalSHA256": "8f501eaa64ddb28dfd2b55dbb57016b243cbc74522040b684d300d1225d54f29",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-bd8bb808b2b33ea9e8880cbc5ebfc8426c825108.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5113:2",
+      "imageHash": "67157c6462a1ece07ddb90bca3537424bf74f0b8",
+      "paintOpacity": 1,
+      "originalSHA256": "a3f7b43295a2a01b9376d2fd193603a2ec1bfb2155e15aa7df35046575fbf5ce",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-67157c6462a1ece07ddb90bca3537424bf74f0b8.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1374",
+      "imageHash": "d72d6437f11190790190ddbbc0cf6fa109055b71",
+      "paintOpacity": 1,
+      "originalSHA256": "04b9e58d27669496e962255c13b9e863455d2fbedc6fdff76b6d456f734e73e5",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-d72d6437f11190790190ddbbc0cf6fa109055b71.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1397",
+      "imageHash": "73a7fe8b5d41d685b7f35cf25f5ff2ae6cc250a8",
+      "paintOpacity": 1,
+      "originalSHA256": "7e4d09e2123a639c33fb719792136bebec8b0da951a5ccd73983756f86b94210",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-73a7fe8b5d41d685b7f35cf25f5ff2ae6cc250a8.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1420",
+      "imageHash": "2180debd36f7224d41bd0ec7cf69540063358831",
+      "paintOpacity": 1,
+      "originalSHA256": "df7299a67328931d328289433ac6db1bef19839bf37ecbf0a355a45ecb012295",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-2180debd36f7224d41bd0ec7cf69540063358831.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1432",
+      "imageHash": "7f3f82a862ea1a09cc5f28f059c036b604b0b37f",
+      "paintOpacity": 1,
+      "originalSHA256": "fc1c6619b8cb9f0e3e6748044112d787bc35166af1740b3f90fc4898225d18e4",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-7f3f82a862ea1a09cc5f28f059c036b604b0b37f.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1472",
+      "imageHash": "3cd796b5d0d11286ac07189595145a6f01b48f7b",
+      "paintOpacity": 1,
+      "originalSHA256": "b09b85adce692f2b48926eda2cca4a5e42b84bb0e5402ea1ef4971a21773320c",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-3cd796b5d0d11286ac07189595145a6f01b48f7b.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1483",
+      "imageHash": "9c73f8b064565537be5561d372ba438e6695deb7",
+      "paintOpacity": 1,
+      "originalSHA256": "874c249fb499f733f98a4b5e7318d086fb9e6ea9da3755945633edcf36ecba85",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-9c73f8b064565537be5561d372ba438e6695deb7.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1528",
+      "imageHash": "8cbd72fb03caad2111e0e59df2f0cce28091b445",
+      "paintOpacity": 1,
+      "originalSHA256": "8b7c4ccf106f2aa8aea48570204b43350856e2bda373b102db79ca7633a5e370",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-8cbd72fb03caad2111e0e59df2f0cce28091b445.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1600",
+      "imageHash": "f7d68def78444c5df68d5e3eeba4b0a87aba8fbe",
+      "paintOpacity": 1,
+      "originalSHA256": "17c2c764bce33725942cdb9ca195b64cc09199b40ce1bc046f7b5fe056ba3820",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-f7d68def78444c5df68d5e3eeba4b0a87aba8fbe.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1601",
+      "imageHash": "9d371872524b50d6ff6b5a2dcb3e7df88047a80e",
+      "paintOpacity": 1,
+      "originalSHA256": "4ec47c77c8f4f926491d941cdec940ee728c53eabc4b8ec6e2015b3a1293dd82",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-9d371872524b50d6ff6b5a2dcb3e7df88047a80e.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5112:1602",
+      "imageHash": "9783f7005c08a46ff9e08d24227071719e4d120f",
+      "paintOpacity": 1,
+      "originalSHA256": "694c6701131afa4651133749c41d21f1eda021beb9cbaab06190d47fc2515c56",
+      "contentCache": null,
+      "projectPath": "/public/images/figma/about-2026-12-03/image-9783f7005c08a46ff9e08d24227071719e4d120f.webp",
+      "source": "SHA1-verified original Figma image; WebP quality 90; 2048px cap; exact native image-fill alpha; Dev Mode crop retained"
+    },
+    {
+      "nodeId": "5113:153",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5113-153.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "948f464e2987bda8fdb44e4fed7263569932d840ddbdc34506f0b12d1d48bcc3"
+    },
+    {
+      "nodeId": "5113:162",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5113-162.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "68470ef41a151a3cbeba97c19ec4181f4a136d322e63b2ae613ce6058c7c48a8"
+    },
+    {
+      "nodeId": "5113:166",
+      "name": "Icon",
+      "projectPath": "/public/images/figma/about-2026-12-03/node-5113-166.svg",
+      "source": "Selected Figma Dev Mode SVG",
+      "sha256": "7ad308dc52990c2739cf587eca929ef4750b0ea8d051e20e9a4194e5a3cc7356"
+    }
+  ]
+}

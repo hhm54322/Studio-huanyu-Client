@@ -1,3 +1,15 @@
+## 2026-12-03 视频替换与两处删除
+
+- 本次专项已验证。五语 × 320/390/430/768/1440 共 25 组检查，影片均解码播放、无播放器错误、视频保持 16:9 且未超出视口，参数表和字幕 DOM 均为零。截图与 `layout-checks.json` 位于 `artifacts/implant-video-20261203/`。新版封面与影片同源。H.264 网络优化后资源约 6.24 MiB，保留 1080p 和音轨，点击后才加载。
+- 最终官方导出 `/Users/hhm/Downloads/寰宇云医 (68).fig`，时间 `2026-12-03T08:19:59.598Z`，SHA-256 `6d8ebb3a4fecd1ecb7c626452d10bfb37410c838e0e9c5b28f66e49a2be3701b`。最终比较 `source-final.json` 继续以实际实现的 11 月 23 日基线核对，任务期间比较 `source-during-task.json` 检查本轮是否又有设计编辑。当前视频布局已应用新增删除后的尺寸与坐标。
+- 类型检查、五语审计和直接 Vite 生产构建通过。内置浏览器验证生产包桌面及 390px 手机播放正常，截图 `production-desktop.png`、`production-mobile.png`。`build:app` 重复全站图片优化耗时，本次停止该重复任务，使用直接生产构建核验。全站 Figma 审计仍报告历史页面源锁和证据未通过，本页历史状态保持 implementation，本次专项不将全站状态提升为 verified。
+
+- 用户截图对应 `/dental/implants`。用户指定以 RAR 内影片替换左侧视频，删除下方字幕展开块及右侧四行参数表，保留右侧标题和说明。
+- 本轮连接证据 `artifacts/implant-video-20261203/connection.json`，当前官方导出 `/Users/hhm/Downloads/寰宇云医 (67).fig`，导出时间 `2026-12-03T08:13:21.035Z`，SHA-256 `b7c9abf1ced2a31a5eb55752b3083fd283eb32491ff994689df85139602c11d1`。与实现基线 `artifacts/figma-final-20261123/final.fig` 的全节点、资产、依赖和同名候选比较见 `source-before.json`。
+- 当前 Design 已删除 `4542:3767–3779` 参数表。视频行 `4542:3758` 高 329.171875，间距 28，外包 `4542:3757` 高 377.171875，含上间距 48。右栏 `4542:3759` 高 254、Y 37.5859375，播放器 `4542:3780` Y 0、585.1953125 × 329.171875、圆角 24。父级 `4542:3603/3602` 高 2075.171875，分区 `4542:3601` 高 2267.171875。对应 `DentalImplantView` 克隆源参数更新，历史源保留。原稿其余新增属于共享导航和页脚，本轮复用已有公共组件。
+- 视频原件来自 `12.3-主页视频动画.rar` 内同名 MP4，1920 × 1080、30 fps、17.88 秒、HEVC/AAC。网页版本采用 H.264/AAC MP4 并启用网络快速播放，封面取自新影片第 1 秒。资源路径 `public/videos/dental/implant-animation-2026-12-03.mp4` 与同名 `.webp`，播放器继续点击播放、保留原生控制和移动端行内播放。
+- `4542:3757/3758/3759/3780` 对应 `DentalImplantView` 的源节点参数，`4542:3781–3788` 对应 `ImplantFilm` 的影片、封面、播放键、时长与品牌。字幕为原运行时扩展，此次完整删除。页内其余文案沿用现有版本。
+
 # 种植牙详情页
 
 - 2026-11-24 多语排版专项：当前会话 `figma-connect.mjs` 验证 IAB 2 / tab 6，前后导出 `(34).fig`、`(35).fig`；最新 SHA-256 `35bb7e9d6daa1cecc8ffee8ea4398fb80e927af16d520bcc622be474850f13b0`。与实际实施源 `artifacts/figma-final-20261123/final.fig` 对比 `artifacts/figma-source-gate/implant-delivery-lang-20261124.json`：正文根因新页脚而 changed，滚动态 `4542:5156` 和 FAQ 辅助稿 `4542:6662` unchanged，不自动认定全页设计通过。

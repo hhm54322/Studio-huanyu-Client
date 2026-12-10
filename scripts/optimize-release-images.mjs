@@ -16,6 +16,8 @@ async function files(directory) {
 const records = []
 // One decoder at a time keeps large source exports from exhausting memory.
 for (const file of await files(root)) {
+  // Preserve the report's small text across its full scrollable image.
+  if (path.basename(file) === 'report-preview-a479277c.webp') continue
   const original = await readFile(file)
   const metadata = await sharp(original).metadata()
   if (metadata.pages > 1 || /partners-(track|matrix)\.webp$/.test(file)) continue

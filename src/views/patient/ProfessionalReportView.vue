@@ -47,6 +47,7 @@ import {
   type ProfessionalReportPayload,
   type ReportLayoutBlock,
 } from '@/services/reportSubmissions'
+import { takeAboutAssessmentDraft } from '@/utils/aboutAssessmentDraft'
 import { useAppVersion } from '@/composables/useAppVersion'
 
 const { locale } = useI18n()
@@ -113,6 +114,13 @@ const form = reactive({
 
 const selectedRegions = ref(['north_america', 'europe', 'southeast_asia', 'japan_korea'])
 const files = ref<UploadedFile[]>([])
+const aboutDraft = takeAboutAssessmentDraft()
+if (aboutDraft) {
+  form.fullName = aboutDraft.name
+  if (aboutDraft.contact.includes('@')) form.email = aboutDraft.contact
+  else form.phone = aboutDraft.contact
+  files.value = aboutDraft.files.slice(0, 20).map(file => ({ id: crypto.randomUUID(), file }))
+}
 const generating = ref(false)
 const errorMessage = ref('')
 const errorTone = ref<'error' | 'warning'>('error')
@@ -265,7 +273,7 @@ const expectedTreatmentTimeOptions = [
 
 const phoneRegex = /^\+?[0-9][0-9\s\-()]{6,19}$/
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const fromFreeReport = computed(() => Boolean(sourceSubmissionNo.value && !sourceLoadFailed.value))
+const fromFreeReport = computed(() => Boolean(sourceSubmissionNo.value && sourceLoadMessage.value && !sourceLoadFailed.value))
 const careNeedLabel = computed(() => {
   const option = careNeedOptions.find((item) => item.value === form.careNeed)
   if (form.careNeed === 'other' && form.careNeedOther.trim()) return `其他：${form.careNeedOther.trim()}`
@@ -299,7 +307,7 @@ const validationErrors = computed(() => {
 const canSubmit = computed(() => validationErrors.value.length === 0 && !generating.value)
 const sourceFileSummary = computed(() => {
   if (!sourceSubmissionNo.value) return ''
-  return sourceLoadMessage.value || `已沿用简易报告 ${sourceSubmissionNo.value} 的基础信息，请上传病历、检查单、影像报告或图片生成专业报告。`
+  return sourceLoadMessage.value || '正在读取简易报告资料。'
 })
 
 const addFiles = (fileList: FileList | null) => {
@@ -470,6 +478,10 @@ const loadExistingReport = async () => {
   generating.value = true
   try {
     const response = await getProfessionalReportSubmission(querySubmissionNo)
+    if (response.status !== 'generated' || !response.report) {
+      errorMessage.value = '这份专业报告尚未生成，请稍后打开原链接重试。'
+      return
+    }
     const normalizedReport = normalizeProfessionalReport(response.report)
     report.value = normalizedReport
     activeTab.value = normalizedReport.tabs?.[0]?.key || 'records'
@@ -748,7 +760,7 @@ const scrollToSection = (key: string) => {
               >
                 <div class="mb-1 flex items-center gap-2 font-semibold text-teal-300">
                   <FileSearch class="h-4 w-4" />
-                  已沿用简易报告基础信息
+                  {{ fromFreeReport ? '已沿用简易报告基础信息' : '简易报告资料' }}
                 </div>
                 <p>{{ sourceFileSummary }}</p>
                 <p class="mt-1 text-teal-200/70">请在此上传医疗资料，系统会基于新上传资料进行识别和专业分析。</p>

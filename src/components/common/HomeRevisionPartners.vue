@@ -14,6 +14,13 @@ let observer: IntersectionObserver | undefined
 let motionQuery: MediaQueryList | undefined
 const track = data.root.children.find(node => node.id === '4930:5029')!.children[0]!
 const repeated = sourceAtOrigin(track)
+const logoCards = Object.fromEntries(track.children
+  .filter(node => node.css.includes('background:#ffffff') && node.height === 100)
+  .map(node => [node.id, { 'data-home-outline': true }]))
+const partnerAttributes = {
+  ...logoCards,
+  '4930:5029': { tabindex: '0', role: 'region', 'aria-label': '合作伙伴' },
+}
 const trackStyle = {
   '--track-width': `${track.width + 24}px`,
   '--repeat-start': `${track.x + track.width + 24}px`,
@@ -39,11 +46,11 @@ onBeforeUnmount(() => {
   <div ref="host" class="revised-partners" :class="{ 'is-paused': !visible || paused }" :style="trackStyle"
     :tabindex="reduceMotion ? undefined : 0" :aria-label="reduceMotion ? undefined : tx('合作伙伴，悬停或聚焦暂停滚动')">
     <HomeRevisionSection :source="data.root" :height="788" :actions="{}" :tags="{'4930:5026':'h2'}"
-      :attributes="reduceMotion ? { '4930:5029': { tabindex: '0', role: 'region', 'aria-label': '合作伙伴' } } : undefined"
+      :attributes="reduceMotion ? partnerAttributes : logoCards"
       :fixed-roots="['4930:5030']">
       <template #after="{ node }">
-        <div v-if="node.id === '4930:5029'" class="revised-partners__repeat" aria-hidden="true" inert>
-          <HomeSourceNode :node="repeated" root replica defer-images />
+        <div v-if="node.id === '4930:5029'" class="revised-partners__repeat" aria-hidden="true">
+          <HomeSourceNode :node="repeated" :attributes="logoCards" root replica defer-images />
         </div>
       </template>
     </HomeRevisionSection>
@@ -53,7 +60,7 @@ onBeforeUnmount(() => {
 .revised-partners { position:relative; }
 .revised-partners :deep([data-figma-node="4930:5029"]) { overflow:hidden!important; }
 .revised-partners :deep([data-figma-node="4930:5030"]),.revised-partners__repeat { animation:partners-loop 120s linear infinite; }
-.revised-partners__repeat { position:absolute;left:var(--repeat-start);top:0;pointer-events:none; }
+.revised-partners__repeat { position:absolute;left:var(--repeat-start);top:0; }
 .revised-partners :deep([data-figma-node="4930:5161"]),
 .revised-partners :deep([data-figma-node="4930:5162"]) { pointer-events:none;z-index:2; }
 .revised-partners:is(:hover,:focus-within,.is-paused) :deep([data-figma-node="4930:5030"]),

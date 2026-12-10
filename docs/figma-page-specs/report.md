@@ -1,5 +1,15 @@
 # 海外就医可行性评估报告
 
+## 2026-12-08 免费报告结果稿
+
+- IAB 2 / Figma tab 17 已读取 Design、Layers 与 Inspect。当前源为「修改 / 免费报告」`5249:54`，1440×9582.90625。实施源 SHA-256 为 `e0694c7e95d79813cae0efe4a2642b2a52a9c432fde2a52f52759efc013f79f1`，交付前正式导出为 `30e2c8270bf2f1cddd417a68c975ccdb50d4334cb20d83f29ea6a3d77120ef83`。比较覆盖 1,022 个节点和同名候选，结构、属性和已解析依赖一致。录入 `2:1905` 及旧结果 `45:8457`、`47:12118` 的比较通过。源比较、节点参数和代码映射位于 `artifacts/report-home-20261208/report-before-implementation.json`、`report-before-delivery.json`、`report-native-properties.json` 和 `report-node-mapping.json`。
+- 结果主体 `5249:100` 使用 #F8FAFC、1120px 居中内容、24px 纵向间隔。顶部摘要 `5249:151` 使用 32px 内边距、20px 间隔、24px 圆角、白至 #FDF9F7 渐变；其余面板使用白、#E6ECF2 / #FFEDD5 边线、24px 圆角和 32px 内边距。字号层级为 24、20、16、14、12px。两列费用卡间隔 16px，三列医院卡间隔 13.5px，套餐卡间隔 24px。
+- 结果状态由 `FreeReportResult.vue` 负责。顶部与摘要对应 101、151；费用为 195、200、245、396，治疗为 485、490、538，审核和就诊准备为 574、578、591、623，升级及服务为 664、669、729、763、942，家属和声明为 964、983。设计稿中的肺癌案例、示范医院、评分、价格和审核者由实际报告内容、已有服务档位及真实审核状态接替，数据不足时展示相应状态。
+- `5249:942` 的 1120×332 合成填充从该图层下载，使用 `public/images/figma/free-report-2026-12-08/mdt-5249-942.webp`。图稿含不可下载的隐藏填充和示例专家头像，后者只出现在样例，未用来标记真实审核人。宽度随设备变化，文案和数据行自然增高。FAQ 及医院项采用默认收起的独立手风琴组。
+- `generatedAt`、`plan.timeline` 和 `plan.preparation` 由新版结果提供，旧报告通过既有 `date`、`layoutSections` 等字段兼容。预算三类分项按区间加总，缺项标为待核实并保留已知小计。暂缺同口径数据的雷达图、节省率、预后数据和专家审核信息以说明状态呈现。服务价格及权益取现行配置。五语公共文案走 i18n，表单提交保留实际语种，已有报告正文保留生成时的文案。
+- 在 IAB 比对 `free-report-figma-full.png` 和 `free-report-final-zh-1440.png`、`free-report-final-pt-390.png`。五语在 1440、390、320px 均检查 20 个板块、默认折叠和页面横向溢出。另覆盖 FAQ 切换、医院及来源展开、返回、旧报告、未生成提示、升级编号和专业报告示例。PDF 按钮复用浏览器打印，IAB 未验证另存文件。牙科和非牙科模拟与实配模型的合成牙科病例均通过，实配模型返回三项时间线、四项准备资料，耗时约 30 秒。上述文件与布局结果均位于 `artifacts/report-home-20261208/`。
+- 全站 Figma 审计仍报告历史页面证据过期及来源锁差异。新版三条原始图片填充哈希无法从官方副本独立复核，其中可见的 MDT 区采用上述官方图层导出，示例审核者头像仅供设计比对。基于目前可用数据核对布局，报告长度按实际分项、内容和展开状态变化。
+
 - Route: `/report`
 - Figma frames: `免费报告-输入信息`, `免费报告`, `免费报告-展开`, `付费报告`
 - Node IDs: `2:1905`, `45:8457`, `47:12118`, `43:6175`
@@ -11,7 +21,7 @@
 - Source extraction run: 2026-09-24, Dev Mode through `browser-client` and the `iab` Figma design tab
 - Desktop frames: `1440 x 2925`, `1440 x 8351.584`, `1440 x 4488.563`, `1440 x 2426`
 - Mobile frame: no separate authored frame; responsive implementation verified at a real `390px` CSS viewport
-- Status: verified
+- Status: implementation — 2026-12-08 新版已在本地接入并通过布局及生成回归，原始填充完整性和全站 Figma 审计仍有待验证项。
 
 ## Layer Mapping
 

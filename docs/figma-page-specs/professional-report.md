@@ -5,7 +5,7 @@
 - Node ID: unresolved because no source frame exists
 - Desktop QA viewport: `1440px`
 - Mobile QA viewport: a real `390px` CSS viewport
-- Status: not in current Figma scope; navigation disabled
+- Status: existing intake and report viewer restored as a functional route on 2026-12-01. Dedicated Figma design verification is pending a source frame.
 
 ## Figma Source Audit
 

@@ -3,18 +3,27 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, r
 import { useRoute } from 'vue-router'
 import HomeProcessRail from '@/components/common/HomeProcessRail.vue'
 import HomeRevisionSection from '@/components/common/HomeRevisionSection.vue'
+import HomeRevisionHero from '@/components/common/HomeRevisionHero.vue'
+import '@/assets/styles/home-card-motion.css'
 import HomeSourceNode, { type HomeSourceNodeData } from '@/components/common/HomeSourceNode.vue'
 import { homeSourceDialog } from '@/components/common/homeSourceDialog'
 import { homeExpertDialog } from '@/components/common/homeExpertDialog'
-import { homeJourneyStages, homeRevisionActions, homeRevisionAttributes } from '@/data/homeRevision'
-import hero from '../../../docs/figma-source/home/revision-2026-11-30/4930-2935.json'
+import {
+  homeDepartmentHeadingIds,
+  homeJourneyStages,
+  homeRevisionActions,
+  homeRevisionAttributes,
+} from '@/data/homeRevision'
 import assistant from '../../../docs/figma-source/home/revision-2026-11-30/4930-5333.json'
 
 const HomePatientStories = defineAsyncComponent(() => import('@/components/common/HomePatientStories.vue'))
 const HomeStrengthSection = defineAsyncComponent(() => import('@/components/common/HomeRevisionStrength.vue'))
 const HomePartnersSection = defineAsyncComponent(() => import('@/components/common/HomeRevisionPartners.vue'))
+const HomeCareSection = defineAsyncComponent(() => import('@/components/common/HomeCareSection.vue'))
+const HomeTrustSection = defineAsyncComponent(() => import('@/components/common/HomeTrustSection.vue'))
 const route = useRoute()
 const page = ref<HTMLElement>()
+const activeDepartment = ref<string | null>(null)
 const desktop = window.matchMedia('(min-width: 701px)')
 const wide = ref(desktop.matches)
 const updateWidth = () => { wide.value = desktop.matches }
@@ -26,10 +35,9 @@ const imports = import.meta.glob<Module>('../../../docs/figma-source/home/revisi
 const sourceForSection = (id: number) => imports[`../../../docs/figma-source/home/revision-2026-11-30/4930-${id}.json`]
 const sections = [
   { id:3610, height:692, anchor:'home-assessment' },
-  { id:3644, height:886, anchor:'home-trust' },
+  { id:3644, height:1118, anchor:'home-trust' },
   { id:4024, height:938, anchor:'home-media' },
   { id:4250, height:984 },
-  { id:4350, height:716, anchor:'patient-story' },
   { id:4397, height:820 },
   { id:4439, height:508 },
   { id:4477, height:716, anchor:'care-section' },
@@ -41,14 +49,14 @@ const sections = [
   { id:5163, height:412, anchor:'home-cta' },
 ]
 
-const headings: Record<string, 'h1' | 'h2' | 'h3'> = { '4930:2947':'h1' }
-for (const id of [2985,3044,3258,3389,3501,3615,3647,4027,4253,4400,4443,4480,4632,4681,4724,4987,5167]) {
+const headings: Record<string, 'h1' | 'h2' | 'h3'> = {}
+for (const id of [2985,3044,3258,3389,3501,3615,3647,4027,4253,4400,4443,4632,4681,4724,4987,5167]) {
   headings[`4930:${id}`] = 'h2'
 }
 for (const id of [
   2993,3006,3019,3032,3153,3169,3185,3201,3217,3233,3270,3340,3364,3401,3452,3476,3513,3564,3588,
   3658,3673,3686,3694,3702,3719,4215,4236,4278,4289,4299,4309,4321,4332,4460,4467,4474,
-  4590,4606,4622,4642,4652,4662,4672,4690,4697,4704,4711,4733,4765,4797,4828,
+  4642,4652,4662,4672,4690,4697,4704,4711,4733,4765,4797,4828,
 ]) {
   headings[`4930:${id}`] = 'h3'
 }
@@ -111,8 +119,9 @@ onBeforeUnmount(stopAnchorRestore)
 
 <template>
   <div ref="page" class="home-revision" data-figma-node="4930:2934" @wheel.passive="stopAnchorRestore" @touchstart.passive="stopAnchorRestore">
-    <HomeRevisionSection :source="hero.root" :height="754" hero :actions="homeRevisionActions" :tags="headings" @activate="activate" />
-    <HomeRevisionSection id="home-process" :load="sourceForSection(2979)" :height="674"
+    <HomeRevisionHero @activate="activate" />
+    <HomePatientStories id="patient-story" revised />
+    <HomeRevisionSection id="home-process" :load="sourceForSection(2979)" :height="672"
       :actions="homeRevisionActions" :attributes="homeRevisionAttributes" :tags="headings" @activate="activate" />
     <div class="home-journey">
       <HomeProcessRail />
@@ -122,14 +131,24 @@ onBeforeUnmount(stopAnchorRestore)
         :actions="homeRevisionActions" :attributes="homeRevisionAttributes" :tags="headings" @activate="activate" />
     </div>
     <template v-for="section in sections" :key="section.id">
-      <HomePatientStories v-if="section.id === 4350" :id="section.anchor" revised />
+      <HomeTrustSection v-if="section.id === 3644" :id="section.anchor" />
       <HomeStrengthSection v-else-if="section.id === 4983" :id="section.anchor" />
       <HomePartnersSection v-else-if="section.id === 5023" />
+      <HomeCareSection v-else-if="section.id === 4477" :id="section.anchor" />
       <HomeRevisionSection v-else :id="section.anchor" :load="sourceForSection(section.id)" :height="section.height"
         :actions="homeRevisionActions" :attributes="homeRevisionAttributes" :tags="headings" @activate="activate">
         <template #after="{ node }">
           <img v-if="node.id === '4930:3643'" class="home-report-preview__image"
-            src="/images/figma/home-2026-11-30/report-full-a479277c.webp" alt="" width="641" height="4096" loading="lazy" />
+            src="/images/figma/home-2026-11-30/report-preview-a479277c.webp"
+            alt="" width="1282" height="8192" loading="lazy" />
+          <button
+            v-else-if="homeDepartmentHeadingIds[node.id]"
+            type="button"
+            class="home-card-trigger home-department-trigger"
+            :aria-labelledby="`home-department-${homeDepartmentHeadingIds[node.id]}`"
+            :aria-pressed="activeDepartment === node.id"
+            @click="activeDepartment = node.id"
+          />
         </template>
       </HomeRevisionSection>
     </template>
@@ -150,8 +169,36 @@ onBeforeUnmount(stopAnchorRestore)
 @media (max-width:900px) { .home-revision { -webkit-text-size-adjust:100%; text-size-adjust:100%; } }
 .home-revision :deep(section[id]) { scroll-margin-top:64px; }
 .home-journey { position:relative; }
-.home-report-preview__image {
-  display:block; width:100%; height:auto; aspect-ratio:596 / 4287.70055; max-width:none;
+.home-report-preview__image { display:block; width:100%; height:auto; aspect-ratio:596 / 4287.70055; max-width:none; }
+.home-card-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.home-card-trigger:focus-visible { outline: 2px solid #2563eb; outline-offset: -3px; }
+.home-revision :deep([data-home-outline]:has(> .home-department-trigger)) {
+  transition: background-color .25s ease, translate .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s ease;
+}
+.home-revision :deep([data-home-outline]:has(> .home-department-trigger[aria-pressed='true'])) {
+  background-color: #eaf1ff !important;
+  box-shadow: 0 18px 40px rgb(20 49 98 / 8%);
+  z-index: 2;
+}
+.home-revision :deep([data-home-outline]:has(> .home-department-trigger[aria-pressed='true'])::after) {
+  box-shadow: inset 0 0 0 1px #2563eb;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-revision :deep([data-home-outline]:has(> .home-department-trigger[aria-pressed='true'])) {
+    translate: 0 -4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-revision :deep([data-home-outline]:has(> .home-department-trigger)) { transition: none; }
 }
 @media (max-width:900px) { .home-journey :deep(section[id]) { scroll-margin-top:120px; } }
 @media (max-width:700px) { .home-journey :deep(section[id]) { scroll-margin-top:108px; } }

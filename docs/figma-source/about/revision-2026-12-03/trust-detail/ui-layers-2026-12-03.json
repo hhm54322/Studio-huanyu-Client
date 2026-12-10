@@ -1,0 +1,477 @@
+{
+  "sourceFrame": "5113:66",
+  "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-66&m=dev",
+  "extractionDate": "2026-12-03",
+  "source": "Expanded Figma Dev Mode Layers, complete parent-first UI index checked against official native export",
+  "nodes": [
+    {
+      "index": 0,
+      "level": 0,
+      "name": "02我们如何选择合作医院/专家",
+      "nodeId": "5113:66",
+      "parentNodeId": null
+    },
+    {
+      "index": 1,
+      "level": 1,
+      "name": "Container",
+      "nodeId": "5113:67",
+      "parentNodeId": "5113:66"
+    },
+    {
+      "index": 2,
+      "level": 2,
+      "name": "Heading 2",
+      "nodeId": "5113:68",
+      "parentNodeId": "5113:67"
+    },
+    {
+      "index": 3,
+      "level": 3,
+      "name": "我们如何选择合作医院/专家",
+      "nodeId": "5113:69",
+      "parentNodeId": "5113:68"
+    },
+    {
+      "index": 4,
+      "level": 2,
+      "name": "Paragraph",
+      "nodeId": "5113:70",
+      "parentNodeId": "5113:67"
+    },
+    {
+      "index": 5,
+      "level": 3,
+      "name": "筛选标准公开透明，因此我们的每一条推荐，你都能自己核对",
+      "nodeId": "5113:71",
+      "parentNodeId": "5113:70"
+    },
+    {
+      "index": 6,
+      "level": 2,
+      "name": "Container",
+      "nodeId": "5113:72",
+      "parentNodeId": "5113:67"
+    },
+    {
+      "index": 7,
+      "level": 3,
+      "name": "Container",
+      "nodeId": "5113:73",
+      "parentNodeId": "5113:72"
+    },
+    {
+      "index": 8,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:74",
+      "parentNodeId": "5113:73"
+    },
+    {
+      "index": 9,
+      "level": 5,
+      "name": "如何挑选合作医院",
+      "nodeId": "5113:75",
+      "parentNodeId": "5113:74"
+    },
+    {
+      "index": 10,
+      "level": 5,
+      "name": "筛选标准公开透明，因此我们的每一条推荐，你都能自己核对。",
+      "nodeId": "5113:76",
+      "parentNodeId": "5113:74"
+    },
+    {
+      "index": 11,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:77",
+      "parentNodeId": "5113:73"
+    },
+    {
+      "index": 12,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:78",
+      "parentNodeId": "5113:77"
+    },
+    {
+      "index": 13,
+      "level": 6,
+      "name": "01",
+      "nodeId": "5113:79",
+      "parentNodeId": "5113:78"
+    },
+    {
+      "index": 14,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:80",
+      "parentNodeId": "5113:77"
+    },
+    {
+      "index": 15,
+      "level": 6,
+      "name": "资质核验",
+      "nodeId": "5113:81",
+      "parentNodeId": "5113:80"
+    },
+    {
+      "index": 16,
+      "level": 6,
+      "name": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "nodeId": "5113:82",
+      "parentNodeId": "5113:80"
+    },
+    {
+      "index": 17,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:83",
+      "parentNodeId": "5113:73"
+    },
+    {
+      "index": 18,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:84",
+      "parentNodeId": "5113:83"
+    },
+    {
+      "index": 19,
+      "level": 6,
+      "name": "02",
+      "nodeId": "5113:85",
+      "parentNodeId": "5113:84"
+    },
+    {
+      "index": 20,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:86",
+      "parentNodeId": "5113:83"
+    },
+    {
+      "index": 21,
+      "level": 6,
+      "name": "真实接诊量",
+      "nodeId": "5113:87",
+      "parentNodeId": "5113:86"
+    },
+    {
+      "index": 22,
+      "level": 6,
+      "name": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "nodeId": "5113:88",
+      "parentNodeId": "5113:86"
+    },
+    {
+      "index": 23,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:89",
+      "parentNodeId": "5113:73"
+    },
+    {
+      "index": 24,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:90",
+      "parentNodeId": "5113:89"
+    },
+    {
+      "index": 25,
+      "level": 6,
+      "name": "03",
+      "nodeId": "5113:91",
+      "parentNodeId": "5113:90"
+    },
+    {
+      "index": 26,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:92",
+      "parentNodeId": "5113:89"
+    },
+    {
+      "index": 27,
+      "level": 6,
+      "name": "同类病例经验",
+      "nodeId": "5113:93",
+      "parentNodeId": "5113:92"
+    },
+    {
+      "index": 28,
+      "level": 6,
+      "name": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "nodeId": "5113:94",
+      "parentNodeId": "5113:92"
+    },
+    {
+      "index": 29,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:95",
+      "parentNodeId": "5113:73"
+    },
+    {
+      "index": 30,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:96",
+      "parentNodeId": "5113:95"
+    },
+    {
+      "index": 31,
+      "level": 6,
+      "name": "04",
+      "nodeId": "5113:97",
+      "parentNodeId": "5113:96"
+    },
+    {
+      "index": 32,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:98",
+      "parentNodeId": "5113:95"
+    },
+    {
+      "index": 33,
+      "level": 6,
+      "name": "并发症处理",
+      "nodeId": "5113:99",
+      "parentNodeId": "5113:98"
+    },
+    {
+      "index": 34,
+      "level": 6,
+      "name": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "nodeId": "5113:100",
+      "parentNodeId": "5113:98"
+    },
+    {
+      "index": 35,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:101",
+      "parentNodeId": "5113:73"
+    },
+    {
+      "index": 36,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:102",
+      "parentNodeId": "5113:101"
+    },
+    {
+      "index": 37,
+      "level": 6,
+      "name": "04",
+      "nodeId": "5113:103",
+      "parentNodeId": "5113:102"
+    },
+    {
+      "index": 38,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:104",
+      "parentNodeId": "5113:101"
+    },
+    {
+      "index": 39,
+      "level": 6,
+      "name": "患者反馈",
+      "nodeId": "5113:105",
+      "parentNodeId": "5113:104"
+    },
+    {
+      "index": 40,
+      "level": 6,
+      "name": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "nodeId": "5113:106",
+      "parentNodeId": "5113:104"
+    },
+    {
+      "index": 41,
+      "level": 3,
+      "name": "Container",
+      "nodeId": "5113:107",
+      "parentNodeId": "5113:72"
+    },
+    {
+      "index": 42,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:108",
+      "parentNodeId": "5113:107"
+    },
+    {
+      "index": 43,
+      "level": 5,
+      "name": "如何选择合作医院",
+      "nodeId": "5113:109",
+      "parentNodeId": "5113:108"
+    },
+    {
+      "index": 44,
+      "level": 5,
+      "name": "我们不仅会选择权威的专家，也需要查验这...",
+      "nodeId": "5113:110",
+      "parentNodeId": "5113:108"
+    },
+    {
+      "index": 45,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:111",
+      "parentNodeId": "5113:107"
+    },
+    {
+      "index": 46,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:112",
+      "parentNodeId": "5113:111"
+    },
+    {
+      "index": 47,
+      "level": 6,
+      "name": "01",
+      "nodeId": "5113:113",
+      "parentNodeId": "5113:112"
+    },
+    {
+      "index": 48,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:114",
+      "parentNodeId": "5113:111"
+    },
+    {
+      "index": 49,
+      "level": 6,
+      "name": "逐项核验医院与医生资质",
+      "nodeId": "5113:115",
+      "parentNodeId": "5113:114"
+    },
+    {
+      "index": 50,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:116",
+      "parentNodeId": "5113:107"
+    },
+    {
+      "index": 51,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:117",
+      "parentNodeId": "5113:116"
+    },
+    {
+      "index": 52,
+      "level": 6,
+      "name": "02",
+      "nodeId": "5113:118",
+      "parentNodeId": "5113:117"
+    },
+    {
+      "index": 53,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:119",
+      "parentNodeId": "5113:116"
+    },
+    {
+      "index": 54,
+      "level": 6,
+      "name": "价格与资质，先核实再公开",
+      "nodeId": "5113:120",
+      "parentNodeId": "5113:119"
+    },
+    {
+      "index": 55,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:121",
+      "parentNodeId": "5113:107"
+    },
+    {
+      "index": 56,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:122",
+      "parentNodeId": "5113:121"
+    },
+    {
+      "index": 57,
+      "level": 6,
+      "name": "03",
+      "nodeId": "5113:123",
+      "parentNodeId": "5113:122"
+    },
+    {
+      "index": 58,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:124",
+      "parentNodeId": "5113:121"
+    },
+    {
+      "index": 59,
+      "level": 6,
+      "name": "治疗后继续回访，动态淘汰",
+      "nodeId": "5113:125",
+      "parentNodeId": "5113:124"
+    },
+    {
+      "index": 60,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:126",
+      "parentNodeId": "5113:107"
+    },
+    {
+      "index": 61,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:127",
+      "parentNodeId": "5113:126"
+    },
+    {
+      "index": 62,
+      "level": 6,
+      "name": "04",
+      "nodeId": "5113:128",
+      "parentNodeId": "5113:127"
+    },
+    {
+      "index": 63,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:129",
+      "parentNodeId": "5113:126"
+    },
+    {
+      "index": 64,
+      "level": 6,
+      "name": "只展示可验证的评价",
+      "nodeId": "5113:130",
+      "parentNodeId": "5113:129"
+    },
+    {
+      "index": 65,
+      "level": 1,
+      "name": "Frame 757",
+      "nodeId": "5113:131",
+      "parentNodeId": "5113:66"
+    },
+    {
+      "index": 66,
+      "level": 2,
+      "name": "鼠标悬浮切换【如何选择医生/专家】",
+      "nodeId": "5113:132",
+      "parentNodeId": "5113:131"
+    }
+  ]
+}

@@ -1,0 +1,369 @@
+{
+  "sourceFrame": "5113:39",
+  "sourceSHA256": "65fa7e4cb8ac1dbc7a942e1603cb5b83bd737ff85fedebd70cf13f858485b564",
+  "root": {
+    "id": "5113:39",
+    "name": "Container",
+    "type": "FRAME",
+    "width": 1216,
+    "height": 448,
+    "x": 12475,
+    "y": 10563,
+    "visible": true,
+    "css": "display: flex;\nwidth: 1216px;\nflex-direction: column;\nalign-items: center;\ngap: 12px;\nposition:relative;left:0px;top:0px;right:auto;bottom:auto;width:1216px;height:448px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;",
+    "layoutCss": "display: flex;\nwidth: 1216px;\nflex-direction: column;\nalign-items: center;\ngap: 12px;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:100%;",
+    "text": "",
+    "children": [
+      {
+        "id": "5113:40",
+        "name": "Details",
+        "type": "FRAME",
+        "width": 1216,
+        "height": 150,
+        "x": 0,
+        "y": 0,
+        "visible": true,
+        "css": "display: flex;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;\nborder-radius: 14px;\nbackground: color(srgb 1 1 1);\nposition:absolute;left:0px;top:0px;right:auto;bottom:auto;width:1216px;height:150px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;overflow:hidden;",
+        "layoutCss": "display: flex;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;\nborder-radius: 14px;\nbackground: color(srgb 1 1 1);\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:100%;overflow:hidden;",
+        "text": "",
+        "children": [
+          {
+            "id": "5113:41",
+            "name": "Summary",
+            "type": "FRAME",
+            "width": 1216,
+            "height": 62,
+            "x": 0,
+            "y": 0,
+            "visible": true,
+            "css": "display: flex;\nheight: 62px;\npadding: 18px 22px;\njustify-content: space-between;\nalign-items: center;\nalign-self: stretch;\nborder-bottom: 1px solid #F5F6F7;\nposition:absolute;left:0px;top:0px;right:auto;bottom:auto;width:1216px;height:62px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;",
+            "layoutCss": "display: flex;\nheight: 62px;\npadding: 18px 22px;\njustify-content: space-between;\nalign-items: center;\nalign-self: stretch;\nborder-bottom: 1px solid #F5F6F7;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:100%;",
+            "text": "",
+            "children": [
+              {
+                "id": "5113:42",
+                "name": "How much does a dental implant cost in China compa",
+                "type": "TEXT",
+                "width": 224,
+                "height": 26,
+                "x": 22,
+                "y": 17.5,
+                "visible": true,
+                "css": "color: color(srgb 0.0745 0.1255 0.1647);\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */\nposition:absolute;left:22px;top:17.5px;right:auto;bottom:auto;width:224px;height:26px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;white-space:pre;overflow-wrap:normal;",
+                "layoutCss": "color: color(srgb 0.0745 0.1255 0.1647);\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:224px;height:26px;white-space:pre;",
+                "text": "寰宇云医是真实合规的平台吗？",
+                "children": []
+              },
+              {
+                "id": "5113:43",
+                "name": "Text",
+                "type": "FRAME",
+                "width": 13.578125,
+                "height": 22.390625,
+                "x": 1180.421875,
+                "y": 19.3046875,
+                "visible": true,
+                "css": "display: flex;\nwidth: 13.578px;\nheight: 22.391px;\nflex-direction: column;\nalign-items: flex-start;\nposition:absolute;left:1180.42188px;top:19.30469px;right:auto;bottom:auto;width:13.57813px;height:22.39063px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;",
+                "layoutCss": "display: flex;\nwidth: 13.578px;\nheight: 22.391px;\nflex-direction: column;\nalign-items: flex-start;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;",
+                "text": "",
+                "children": [
+                  {
+                    "id": "5113:44",
+                    "name": "−",
+                    "type": "TEXT",
+                    "width": 14,
+                    "height": 23,
+                    "x": 0,
+                    "y": 0,
+                    "visible": true,
+                    "css": "color: #2563EB;\nfont-family:\"SF Pro\",-apple-system,BlinkMacSystemFont,sans-serif;\nfont-size: 22.4px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 22.4px; /* 100% */\nletter-spacing: -0.197px;\nposition:absolute;left:0px;top:0px;right:auto;bottom:auto;width:14px;height:23px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;white-space:pre;overflow-wrap:normal;",
+                    "layoutCss": "color: #2563EB;\nfont-family:\"SF Pro\",-apple-system,BlinkMacSystemFont,sans-serif;\nfont-size: 22.4px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 22.4px; /* 100% */\nletter-spacing: -0.197px;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:14px;height:23px;white-space:pre;",
+                    "text": "−",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5113:45",
+            "name": "Paragraph",
+            "type": "FRAME",
+            "width": 1216,
+            "height": 88,
+            "x": 0,
+            "y": 62,
+            "visible": true,
+            "css": "display: flex;\npadding: 16px 22px 20px 22px;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;\nposition:absolute;left:0px;top:62px;right:auto;bottom:auto;width:1216px;height:88px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;",
+            "layoutCss": "display: flex;\npadding: 16px 22px 20px 22px;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:100%;",
+            "text": "",
+            "children": [
+              {
+                "id": "5113:46",
+                "name": "For a comparable scope, a single implant with abut",
+                "type": "TEXT",
+                "width": 1172,
+                "height": 52,
+                "x": 22,
+                "y": 16,
+                "visible": true,
+                "css": "align-self: stretch;\ncolor: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 26px; /* 162.5% */\nposition:absolute;left:22px;top:16px;right:auto;bottom:auto;width:1172px;height:52px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;white-space:pre-wrap;overflow-wrap:normal;",
+                "layoutCss": "align-self: stretch;\ncolor: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 26px; /* 162.5% */\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:100%;height:52px;white-space:pre-wrap;",
+                "text": "是。运营总部在上海、在香港设注册主体并成立跨境医疗与长寿协会；合作医院须持有效《医疗机构执业许可证》，执业医师资质可通过卫健委与香港医务委员会官方渠道核验。数据治理由香港大学数据资产教授领衔。",
+                "textLines": [
+                  {
+                    "runs": [
+                      {
+                        "text": "是。运营总部在上海、在香港设注册主体并成立跨境医疗与长寿协会；合作医院须持有效《医疗机构执业许可证》，执业医师资质可通过卫健委与香港医务委员会官方",
+                        "css": ""
+                      }
+                    ],
+                    "baseline": 18.760000000000005,
+                    "css": "display:block;position:absolute;left:0px;top:0px;width:1168px;height:26px;line-height:26px;white-space:pre;text-align:left;"
+                  },
+                  {
+                    "runs": [
+                      {
+                        "text": "渠道核验。数据治理由香港大学数据资产教授领衔。",
+                        "css": ""
+                      }
+                    ],
+                    "baseline": 18.760000228881836,
+                    "css": "display:block;position:absolute;left:0px;top:26px;width:368px;height:26px;line-height:26px;white-space:pre;text-align:left;"
+                  }
+                ],
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "5113:47",
+        "name": "Details",
+        "type": "FRAME",
+        "width": 1216,
+        "height": 150,
+        "x": 0,
+        "y": 162,
+        "visible": true,
+        "css": "display: flex;\nwidth: 1216px;\nflex-direction: column;\nalign-items: flex-start;\nborder-radius: 14px;\nbackground: color(srgb 1 1 1);\nposition:absolute;left:0px;top:162px;right:auto;bottom:auto;width:1216px;height:150px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;overflow:hidden;",
+        "layoutCss": "display: flex;\nwidth: 1216px;\nflex-direction: column;\nalign-items: flex-start;\nborder-radius: 14px;\nbackground: color(srgb 1 1 1);\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;overflow:hidden;",
+        "text": "",
+        "children": [
+          {
+            "id": "5113:48",
+            "name": "Summary",
+            "type": "FRAME",
+            "width": 1216,
+            "height": 62,
+            "x": 0,
+            "y": 0,
+            "visible": true,
+            "css": "display: flex;\nheight: 62px;\npadding: 18px 22px;\njustify-content: space-between;\nalign-items: center;\nalign-self: stretch;\nborder-bottom: 1px solid #F5F6F7;\nposition:absolute;left:0px;top:0px;right:auto;bottom:auto;width:1216px;height:62px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;",
+            "layoutCss": "display: flex;\nheight: 62px;\npadding: 18px 22px;\njustify-content: space-between;\nalign-items: center;\nalign-self: stretch;\nborder-bottom: 1px solid #F5F6F7;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:100%;",
+            "text": "",
+            "children": [
+              {
+                "id": "5113:49",
+                "name": "How much does a dental implant cost in China compa",
+                "type": "TEXT",
+                "width": 336,
+                "height": 26,
+                "x": 22,
+                "y": 17.5,
+                "visible": true,
+                "css": "color: color(srgb 0.0745 0.1255 0.1647);\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */\nposition:absolute;left:22px;top:17.5px;right:auto;bottom:auto;width:336px;height:26px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;white-space:pre;overflow-wrap:normal;",
+                "layoutCss": "color: color(srgb 0.0745 0.1255 0.1647);\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:336px;height:26px;white-space:pre;",
+                "text": "你们的方案覆盖哪些环节，和中介有什么不同？",
+                "children": []
+              },
+              {
+                "id": "5113:50",
+                "name": "Text",
+                "type": "FRAME",
+                "width": 13.578125,
+                "height": 22.390625,
+                "x": 1180.421875,
+                "y": 19.3046875,
+                "visible": true,
+                "css": "display: flex;\nwidth: 13.578px;\nheight: 22.391px;\nflex-direction: column;\nalign-items: flex-start;\nposition:absolute;left:1180.42188px;top:19.30469px;right:auto;bottom:auto;width:13.57813px;height:22.39063px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;",
+                "layoutCss": "display: flex;\nwidth: 13.578px;\nheight: 22.391px;\nflex-direction: column;\nalign-items: flex-start;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;",
+                "text": "",
+                "children": [
+                  {
+                    "id": "5113:51",
+                    "name": "−",
+                    "type": "TEXT",
+                    "width": 14,
+                    "height": 23,
+                    "x": 0,
+                    "y": 0,
+                    "visible": true,
+                    "css": "color: #2563EB;\nfont-family:\"SF Pro\",-apple-system,BlinkMacSystemFont,sans-serif;\nfont-size: 22.4px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 22.4px; /* 100% */\nletter-spacing: -0.197px;\nposition:absolute;left:0px;top:0px;right:auto;bottom:auto;width:14px;height:23px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;white-space:pre;overflow-wrap:normal;",
+                    "layoutCss": "color: #2563EB;\nfont-family:\"SF Pro\",-apple-system,BlinkMacSystemFont,sans-serif;\nfont-size: 22.4px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 22.4px; /* 100% */\nletter-spacing: -0.197px;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:14px;height:23px;white-space:pre;",
+                    "text": "−",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5113:52",
+            "name": "Paragraph",
+            "type": "FRAME",
+            "width": 1216,
+            "height": 88,
+            "x": 0,
+            "y": 62,
+            "visible": true,
+            "css": "display: flex;\npadding: 16px 22px 20px 22px;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;\nposition:absolute;left:0px;top:62px;right:auto;bottom:auto;width:1216px;height:88px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;",
+            "layoutCss": "display: flex;\npadding: 16px 22px 20px 22px;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:100%;",
+            "text": "",
+            "children": [
+              {
+                "id": "5113:53",
+                "name": "For a comparable scope, a single implant with abut",
+                "type": "TEXT",
+                "width": 1172,
+                "height": 52,
+                "x": 22,
+                "y": 16,
+                "visible": true,
+                "css": "align-self: stretch;\ncolor: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 26px; /* 162.5% */\nposition:absolute;left:22px;top:16px;right:auto;bottom:auto;width:1172px;height:52px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;white-space:pre-wrap;overflow-wrap:normal;",
+                "layoutCss": "align-self: stretch;\ncolor: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 26px; /* 162.5% */\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:100%;height:52px;white-space:pre-wrap;",
+                "text": "覆盖从病历评估、医生匹配、单一细项报价、保险直赔，到签证行程、落地陪诊与回国后 24 小时院后协助的全流程。我们不按返佣推荐医院，也不承诺治愈或成功率——把依据列出来让你自己核验。",
+                "textLines": [
+                  {
+                    "runs": [
+                      {
+                        "text": "覆盖从病历评估、医生匹配、单一细项报价、保险直赔，到签证行程、落地陪诊与回国后 24 小时院后协助的全流程。我们不按返佣推荐医院，也不承诺治愈或成功率",
+                        "css": ""
+                      }
+                    ],
+                    "baseline": 18.760000000000005,
+                    "css": "display:block;position:absolute;left:0px;top:0px;width:1165.84375px;height:26px;line-height:26px;white-space:pre;text-align:left;"
+                  },
+                  {
+                    "runs": [
+                      {
+                        "text": "——把依据列出来让你自己核验。",
+                        "css": ""
+                      }
+                    ],
+                    "baseline": 18.760000228881836,
+                    "css": "display:block;position:absolute;left:0px;top:26px;width:240px;height:26px;line-height:26px;white-space:pre;text-align:left;"
+                  }
+                ],
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "5113:54",
+        "name": "Details",
+        "type": "FRAME",
+        "width": 1216,
+        "height": 124,
+        "x": 0,
+        "y": 324,
+        "visible": true,
+        "css": "display: flex;\nwidth: 1216px;\nflex-direction: column;\nalign-items: flex-start;\nborder-radius: 14px;\nbackground: color(srgb 1 1 1);\nposition:absolute;left:0px;top:324px;right:auto;bottom:auto;width:1216px;height:124px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;overflow:hidden;",
+        "layoutCss": "display: flex;\nwidth: 1216px;\nflex-direction: column;\nalign-items: flex-start;\nborder-radius: 14px;\nbackground: color(srgb 1 1 1);\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;overflow:hidden;",
+        "text": "",
+        "children": [
+          {
+            "id": "5113:55",
+            "name": "Summary",
+            "type": "FRAME",
+            "width": 1216,
+            "height": 62,
+            "x": 0,
+            "y": 0,
+            "visible": true,
+            "css": "display: flex;\nheight: 62px;\npadding: 18px 22px;\njustify-content: space-between;\nalign-items: center;\nalign-self: stretch;\nborder-bottom: 1px solid #F5F6F7;\nposition:absolute;left:0px;top:0px;right:auto;bottom:auto;width:1216px;height:62px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;",
+            "layoutCss": "display: flex;\nheight: 62px;\npadding: 18px 22px;\njustify-content: space-between;\nalign-items: center;\nalign-self: stretch;\nborder-bottom: 1px solid #F5F6F7;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:100%;",
+            "text": "",
+            "children": [
+              {
+                "id": "5113:56",
+                "name": "How much does a dental implant cost in China compa",
+                "type": "TEXT",
+                "width": 277,
+                "height": 26,
+                "x": 22,
+                "y": 17.5,
+                "visible": true,
+                "css": "color: color(srgb 0.0745 0.1255 0.1647);\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */\nposition:absolute;left:22px;top:17.5px;right:auto;bottom:auto;width:277px;height:26px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;white-space:pre;overflow-wrap:normal;",
+                "layoutCss": "color: color(srgb 0.0745 0.1255 0.1647);\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:277px;height:26px;white-space:pre;",
+                "text": "AI 给出的结论可信吗？谁做最终决定？",
+                "children": []
+              },
+              {
+                "id": "5113:57",
+                "name": "Text",
+                "type": "FRAME",
+                "width": 13.578125,
+                "height": 22.390625,
+                "x": 1180.421875,
+                "y": 19.3046875,
+                "visible": true,
+                "css": "display: flex;\nwidth: 13.578px;\nheight: 22.391px;\nflex-direction: column;\nalign-items: flex-start;\nposition:absolute;left:1180.42188px;top:19.30469px;right:auto;bottom:auto;width:13.57813px;height:22.39063px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;",
+                "layoutCss": "display: flex;\nwidth: 13.578px;\nheight: 22.391px;\nflex-direction: column;\nalign-items: flex-start;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;",
+                "text": "",
+                "children": [
+                  {
+                    "id": "5113:58",
+                    "name": "−",
+                    "type": "TEXT",
+                    "width": 14,
+                    "height": 23,
+                    "x": 0,
+                    "y": 0,
+                    "visible": true,
+                    "css": "color: #2563EB;\nfont-family:\"SF Pro\",-apple-system,BlinkMacSystemFont,sans-serif;\nfont-size: 22.4px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 22.4px; /* 100% */\nletter-spacing: -0.197px;\nposition:absolute;left:0px;top:0px;right:auto;bottom:auto;width:14px;height:23px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;white-space:pre;overflow-wrap:normal;",
+                    "layoutCss": "color: #2563EB;\nfont-family:\"SF Pro\",-apple-system,BlinkMacSystemFont,sans-serif;\nfont-size: 22.4px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 22.4px; /* 100% */\nletter-spacing: -0.197px;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:14px;height:23px;white-space:pre;",
+                    "text": "−",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5113:59",
+            "name": "Paragraph",
+            "type": "FRAME",
+            "width": 1216,
+            "height": 62,
+            "x": 0,
+            "y": 62,
+            "visible": true,
+            "css": "display: flex;\npadding: 16px 22px 20px 22px;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;\nposition:absolute;left:0px;top:62px;right:auto;bottom:auto;width:1216px;height:62px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;",
+            "layoutCss": "display: flex;\npadding: 16px 22px 20px 22px;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:100%;",
+            "text": "",
+            "children": [
+              {
+                "id": "5113:60",
+                "name": "For a comparable scope, a single implant with abut",
+                "type": "TEXT",
+                "width": 1172,
+                "height": 26,
+                "x": 22,
+                "y": 16,
+                "visible": true,
+                "css": "align-self: stretch;\ncolor: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 26px; /* 162.5% */\nposition:absolute;left:22px;top:16px;right:auto;bottom:auto;width:1172px;height:26px;min-width:0;max-width:none;min-height:0;max-height:none;padding:0;margin:0;box-sizing:border-box;display:block;flex:none;transform:none;white-space:pre;overflow-wrap:normal;",
+                "layoutCss": "align-self: stretch;\ncolor: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 26px; /* 162.5% */\nbox-sizing:border-box;margin:0;min-width:0;flex-shrink:0;position:relative;width:100%;height:26px;white-space:pre;",
+                "text": "AI 只做病历标准化解读、费用测算与方案对比，每一份报告都由执业医师双重核验；诊断、处方与手术始终由实体医院的注册医师完成，平台不越界。",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -72,11 +72,12 @@ async function main() {
     result.afterRestart = await settle(page)
     assert.equal(result.afterRestart.transferredAssets, 0, 'Browser restart lost immutable resource reuse')
     result.afterRestart.serverRequests = await requests()
-    // CacheStorage is intentionally just one build-time anonymous shell.
+    // CacheStorage contains only build-time anonymous shells for pages/languages
+    // actually visited. Private report URLs never enter this cache.
     result.storage = await page.evaluate(async () => Promise.all((await caches.keys()).filter(name => name.startsWith('huanyu-')).map(async name => ({ name, urls: (await (await caches.open(name)).keys()).map(request => request.url) }))))
     assert.equal(result.storage.length, 1)
-    assert.equal(result.storage[0].urls.length, 1)
-    assert.match(new URL(result.storage[0].urls[0]).pathname, /^\/patient-shell\/[a-f0-9]{24}\.html$/)
+    assert.ok(result.storage[0].urls.length >= 1)
+    for (const url of result.storage[0].urls) assert.match(new URL(url).pathname, /^\/patient-shell\/[a-f0-9]{24}\.html$/)
     await context.setOffline(true)
     await page.goto(base, { waitUntil: 'load' })
     await page.locator('.home-source-hero').waitFor({ state: 'visible' })

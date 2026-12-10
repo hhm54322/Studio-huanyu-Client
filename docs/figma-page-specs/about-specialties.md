@@ -9,7 +9,7 @@
 - Source extraction run: 2026-10-29, parent-first live Layers and selected Dev Mode CSS for all three source frames
 - Desktop frame: 896×338 / 896×290 / 896×290
 - Mobile frame: deferred by user
-- Status: verified (desktop only; mobile deferred by user)
+- Status: not in current Figma scope; navigation disabled
 - Desktop only; mobile implementation is deferred by the user.
 - Current official source: `/Users/hhm/Downloads/寰宇云医 (9).fig`, SHA-256 `b81bbd3eb95eb33a7a2db2d313f7f6e326e24ce2ad5a1c6c5e82d618308d081e`.
 - Source directory: `docs/figma-source/about/specialties-revision-2026-10-29/`.
@@ -74,3 +74,7 @@ Cards open their corresponding detail on click, Enter or Space. Escape, close an
 - Mobile geometry: deferred by user; no mobile implementation in this batch
 - Verification run: 2026-10-29; nMAE 0.1418% / 0.1437% / 0.1100%, pixelmatch 0.0021% / 0.0013% / 0.0009%; all 89 owners present exactly once, all 9 SVG hashes verified, 1024/1440/1920px dialog keyboard/focus/scroll behavior passed
 - Remaining differences: none
+
+## Current source replacement
+
+The finalized About frame `5112:71` supersedes the old specialty-card and dialog entrances. Historical extraction above remains archived. The current page is audited by `scripts/audit-about-current.mjs`.

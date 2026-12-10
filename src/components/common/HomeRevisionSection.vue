@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import HomeSourceNode, { type HomeSourceAction, type HomeSourceNodeData } from './HomeSourceNode.vue'
 import { adaptHomeRevisionToMobile } from '@/utils/adaptHomeRevisionToMobile'
 import { useSiteCopy } from '@/i18n/siteCopy'
@@ -8,6 +8,7 @@ import { scheduleHomeSourceMount } from '@/utils/homeSourceMount'
 const props = defineProps<{
   source?: HomeSourceNodeData
   load?: () => Promise<{ default: { root: HomeSourceNodeData } }>
+  autoLayoutDefaults?: boolean
   height: number
   hero?: boolean
   actions: Record<string, HomeSourceAction>
@@ -16,11 +17,13 @@ const props = defineProps<{
   texts?: Record<string, string>
   hidden?: string[]
   fixedRoots?: string[]
+  styles?: Record<string, string>
 }>()
 const emit = defineEmits<{ activate: [action: string, event: MouseEvent] }>()
 const { tx } = useSiteCopy()
 const section = ref<HTMLElement | null>(null)
 const desktop = shallowRef(props.source)
+watch(() => props.source, source => { if (source) { desktop.value=source;translatedHeight.value=0 } })
 const width = ref(typeof window === 'undefined' ? 1440 : window.innerWidth)
 const mobile = computed(() => width.value <= 900)
 const scale = computed(() => Math.min(1, width.value / 1440))
@@ -73,17 +76,17 @@ const node = computed(() => {
     if (backdrop && block) {
       return {
         ...desktop.value,
-        layoutCss: 'position:relative;width:100%;height:auto;overflow:hidden;',
+        layoutCss: 'position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:100%;height:auto;overflow:hidden;',
         children: [
           { ...backdrop, layoutCss: 'position:absolute;inset:0;width:100%;height:100%;overflow:hidden;', children: backdrop.children.map(image => ({
             ...image, layoutCss: `${image.css};position:absolute;inset:0;width:100%;height:100%;`,
           })) },
-          { ...adaptHomeRevisionToMobile(block), layoutCss: 'position:relative;display:flex;flex-direction:column;gap:18px;width:100%;height:auto;padding:68px 22px 38px;' },
+          { ...adaptHomeRevisionToMobile(block), layoutCss: 'position:relative;display:flex;flex-direction:column;justify-content:center;gap:18px;width:100%;min-width:0;min-height:390px;padding:36px 22px 64px;' },
         ],
       }
     }
   }
-  const adapted = adaptHomeRevisionToMobile(desktop.value, new Set(props.fixedRoots))
+  const adapted = adaptHomeRevisionToMobile(desktop.value, new Set(props.fixedRoots), false, props.autoLayoutDefaults)
   return { ...adapted, layoutCss: `${adapted.layoutCss};position:relative;width:100%;height:auto;padding:44px 20px;` }
 })
 const baselineNodes = computed(() => {
@@ -95,23 +98,26 @@ const baselineNodes = computed(() => {
   if (desktop.value && !mobile.value) collect(desktop.value)
   return ids
 })
-const styles = computed(() => {
-  if (mobileAssetStyles.value) return mobileAssetStyles.value
-  if (!props.hero || width.value <= 1440) return
+const sourceStyles = computed(() => {
+  const styles: Record<string, string> = { ...mobileAssetStyles.value, ...props.styles }
+  if (!props.hero || width.value <= 1440 || !desktop.value) return styles
   const extra = width.value - 1440
-  return {
-    '4930:2935': `width:${width.value}px;transform:translateX(${-extra / 2}px);`,
-    '4930:2936': `width:${width.value}px;`,
-    '4930:2937': `width:${width.value}px;`,
-    '4930:2938': `width:${width.value}px;`,
-    '4930:2939': `width:${width.value}px;`,
-    '4930:2940': `left:${80 + extra / 2}px;`,
+  const root = desktop.value
+  const shell = root.children[0]
+  const scene = shell?.children[0]
+  const [backdrop, copy] = scene?.children ?? []
+  for (const layer of [root, shell, scene, backdrop, ...(backdrop?.children ?? [])]) {
+    if (!layer) continue
+    styles[layer.id] = `width:${layer.width * width.value / 1440}px;${styles[layer.id] ?? ''}`
   }
+  styles[root.id] += `transform:translateX(${-extra / 2}px);`
+  if (copy) styles[copy.id] = `left:${copy.x + extra / 2}px;${styles[copy.id] ?? ''}`
+  return styles
 })
 const background = computed(() => desktop.value?.css.match(/(?:^|;)background:(#[\da-f]+);/i)?.[1] || '#fff')
 const reservedHeight = computed(() => {
   if (mobile.value) return !node.value ? Math.round(props.height * .65) + 'px' : undefined
-  return Math.max(props.height, translatedHeight.value) * scale.value + 'px'
+  return (props.hero ? props.height : Math.max(props.height, translatedHeight.value)) * scale.value + 'px'
 })
 </script>
 
@@ -119,7 +125,7 @@ const reservedHeight = computed(() => {
   <section ref="section" class="home-revision-section" :class="{ 'is-mobile': mobile, 'is-hero': hero }"
     :style="{ height: reservedHeight, background, '--source-mosaic-height': Math.max(0,width - 40) * 387 / 1216 + 'px' }" :aria-busy="!node && !failed">
     <div v-if="node" class="section-canvas" :style="mobile ? undefined : { transform: `translateX(-50%) scale(${scale})` }">
-      <HomeSourceNode :node="node" :actions="actions" :tags="tags" :attributes="attributes" :styles="styles" :texts="texts" :hidden="hidden" :fixed-roots="fixedRoots"
+      <HomeSourceNode :node="node" :actions="actions" :tags="tags" :attributes="attributes" :styles="sourceStyles" :texts="texts" :hidden="hidden" :fixed-roots="fixedRoots"
         root :fluid="mobile" :baseline-nodes="baselineNodes" :defer-images="!hero" @layout="translatedHeight = $event" @activate="(action, event) => emit('activate', action, event)">
         <template #after="slotProps"><slot name="after" v-bind="slotProps" /></template>
       </HomeSourceNode>
@@ -132,14 +138,8 @@ const reservedHeight = computed(() => {
 .home-revision-section { position:relative;width:100%;min-width:0;overflow:clip;scroll-margin-top:64px; }
 .section-canvas { position:absolute;left:50%;top:0;width:1440px;transform-origin:top center;-webkit-font-smoothing:antialiased; }
 .is-mobile .section-canvas { position:relative;left:0;width:100%; }
+.is-hero.is-mobile .section-canvas { display:grid; grid-template-columns:minmax(0,1fr); height:100%; }
 .section-retry { position:absolute;top:40%;left:50%;transform:translateX(-50%);color:#2563eb;text-decoration:underline; }
-.section-canvas :deep([data-home-outline]) { isolation:isolate; }
-.section-canvas :deep(:is(a,button)[data-home-outline]) { cursor:pointer; }
-.section-canvas :deep([data-home-outline]::after) { content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px transparent;pointer-events:none;z-index:1;transition:box-shadow .18s ease; }
-.section-canvas :deep([data-home-outline]:is(:hover,:focus-visible,:has(:focus-visible))::after) { box-shadow:inset 0 0 0 1px #2563eb; }
-.section-canvas :deep([data-home-hover-more]) { opacity:0;transition:opacity .18s ease; }
-.section-canvas :deep([data-home-outline]:is(:hover,:focus-visible,:has(:focus-visible)) [data-home-hover-more]) { opacity:1; }
-.section-canvas :deep([data-home-media]:focus-within) { outline:2px solid currentColor;outline-offset:2px; }
 .section-canvas :deep([data-home-certificate]) { display:flex;width:max-content!important;max-width:100%;align-items:center;gap:4px; }
 .section-canvas :deep([data-home-certificate] > [data-figma-node]),
 .section-canvas :deep([data-home-certificate] [data-figma-node="4930:3663"]) { position:relative!important;inset:auto!important; }
@@ -147,8 +147,6 @@ const reservedHeight = computed(() => {
 .section-canvas :deep([data-home-certificate] [data-figma-node="4930:3662"]),
 .section-canvas :deep([data-home-certificate] [data-figma-node="4930:3663"]) { width:auto!important;height:auto!important; }
 .section-canvas :deep([data-home-certificate]:is(:hover,:focus-visible)) { text-decoration:underline!important; }
-.is-mobile :deep([data-figma-node="4930:2939"]) { background-size:100% 100%,cover,100% 100%!important;background-position:center,65% center,center!important; }
-.is-mobile :deep([data-figma-node="4930:2938"]::after) { content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(245,249,255,.88),rgba(245,249,255,.60));pointer-events:none; }
 .is-mobile :deep([data-figma-node="4930:2946"]) { padding:0!important;row-gap:12px!important; }
 .is-mobile :deep([data-figma-node="4930:2947"]) { text-wrap:balance; }
 .is-hero.is-mobile :deep([data-figma-node="4930:2940"]) { min-height:390px;justify-content:center; }
@@ -156,12 +154,23 @@ const reservedHeight = computed(() => {
 .is-mobile :deep([data-figma-node="4930:2950"]) { flex-direction:row!important;flex-wrap:wrap; }
 .is-mobile :deep([data-figma-node="4930:2950"] > *) { margin:0!important; }
 .is-mobile :deep([data-figma-node="4930:2938"] > *) { position:absolute!important;width:100%!important;height:100%!important; }
-.is-mobile :deep([data-home-outline][data-figma-name="Article"]) { overflow:hidden; }
+.is-hero.is-mobile :deep([data-figma-name="Image"]::after) { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(245,249,255,.9),rgba(245,249,255,.68)); pointer-events:none; }
+.is-hero.is-mobile :deep([data-figma-name="Image"] > *) { background-size:cover!important; background-position:65% center!important; }
+.is-hero.is-mobile :deep([data-figma-node="4930:2939"]) { background-size:100% 100%,cover,100% 100%!important; background-position:center,65% center,center!important; }
+.is-hero.is-mobile :deep(:is([data-figma-node="4930:2941"],[data-figma-node="5278:1098"],[data-figma-node="5278:1133"],[data-figma-node="5278:1166"],[data-figma-node="5278:1106"])) { width:fit-content; }
+.is-hero.is-mobile :deep(:is([data-figma-node="4930:2941"],[data-figma-node="5278:1099"],[data-figma-node="5278:1133"],[data-figma-node="5278:1166"])) { flex-direction:row!important; align-items:center!important; gap:4px!important; }
+.is-hero.is-mobile :deep(:is([data-figma-node="4930:2942"],[data-figma-node="5278:1100"],[data-figma-node="5278:1134"],[data-figma-node="5278:1167"])) { flex:0 0 14px; width:14px!important; height:14px!important; }
+.is-hero.is-mobile :deep([data-figma-node="5278:1196"]) { font-size:clamp(24px,6.4vw,36px)!important; line-height:1.18!important; }
+.is-hero.is-mobile :deep([data-figma-node="5278:1197"]) { gap:14px!important; width:100%!important; top:auto!important; }
+.is-hero.is-mobile :deep([data-figma-node="5278:1194"]) { top:auto!important; }
+.is-hero.is-mobile :deep(:is([data-figma-node="5278:1205"],[data-figma-node="5278:1212"],[data-figma-node="5278:1219"])) { top:auto!important; }
+.is-hero.is-mobile :deep(:is([data-figma-node="5278:1199"],[data-figma-node="5278:1206"],[data-figma-node="5278:1213"],[data-figma-node="5278:1220"])) { width:100%!important; }
+.is-hero.is-mobile :deep(:is([data-figma-node="5278:1203"],[data-figma-node="5278:1210"],[data-figma-node="5278:1217"],[data-figma-node="5278:1224"])) { font-size:16px!important; }
+.is-hero.is-mobile :deep(:is([data-figma-node="5278:1204"],[data-figma-node="5278:1211"],[data-figma-node="5278:1218"],[data-figma-node="5278:1225"])) { font-size:14px!important; line-height:1.4!important; }
 .is-mobile :deep([data-home-card-copy]) { padding:18px!important; }
 .is-mobile :deep([data-home-card-cta]) { justify-content:flex-start;height:auto!important;min-height:20px; }
 .is-mobile :deep([data-home-card-cta] .home-source-node--text) { white-space:normal;overflow-wrap:normal!important; }
 .is-mobile :deep([data-figma-name="Icon"] img:not([src])) { visibility:hidden; }
-.is-mobile :deep([data-home-media]) { overflow:hidden; }
 .section-canvas :deep([data-home-report-preview]) {
   height:500px!important; overflow:hidden auto!important; scrollbar-width:none; background:#fff;
 }
@@ -192,6 +201,4 @@ const reservedHeight = computed(() => {
   )) { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px!important; }
   .is-mobile :deep([data-home-card-cta]) { padding-inline:0!important; }
 }
-@media (hover:none) { .section-canvas :deep([data-home-hover-more]) { opacity:1; } }
-@media (prefers-reduced-motion:reduce) { .section-canvas :deep([data-home-outline]::after),.section-canvas :deep([data-home-hover-more]) { transition:none; } }
 </style>

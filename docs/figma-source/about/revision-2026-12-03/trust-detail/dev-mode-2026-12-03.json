@@ -1,0 +1,1870 @@
+{
+  "sourceFrame": "5113:66",
+  "extractionDate": "2026-12-03",
+  "source": "Figma Dev Mode UI; each node selected by Layers ID and CSS copied from right panel",
+  "nodes": [
+    {
+      "index": 0,
+      "level": 0,
+      "name": "02我们如何选择合作医院/专家",
+      "nodeId": "5113:66",
+      "parentNodeId": null,
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:01.486Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 1440px;\npadding: 96px 0;\nflex-direction: column;\nalign-items: center;",
+        "background: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top padding: 96",
+        "Copy bottom padding: 96",
+        "Copy width: 1440",
+        "Copy height: 980",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy z6ytgaxhvnpyw.ok.kimi.link: Auto (Mode 1)",
+        "Copy #FFFFFF",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #DD6B20",
+        "Copy #4B5563"
+      ],
+      "selectedName": "02我们如何选择合作医院/专家",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-66&m=dev"
+    },
+    {
+      "index": 1,
+      "level": 1,
+      "name": "Container",
+      "nodeId": "5113:67",
+      "parentNodeId": "5113:66",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:01.871Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 1216px;\nmax-width: 1280px;\nflex-direction: column;\nalign-items: flex-start;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 96",
+        "Copy parent bottom padding: 96",
+        "Copy width: 1216",
+        "Copy height: 980",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy z6ytgaxhvnpyw.ok.kimi.link: Auto (Mode 1)",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #4B5563",
+        "Copy #DD6B20"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-67&m=dev"
+    },
+    {
+      "index": 2,
+      "level": 2,
+      "name": "Heading 2",
+      "nodeId": "5113:68",
+      "parentNodeId": "5113:67",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:02.214Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: center;\nalign-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy width: 1216",
+        "Copy height: 40",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A"
+      ],
+      "selectedName": "Heading 2",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-68&m=dev"
+    },
+    {
+      "index": 3,
+      "level": 3,
+      "name": "我们如何选择合作医院/专家",
+      "nodeId": "5113:69",
+      "parentNodeId": "5113:68",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:02.621Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\ntext-align: center;\nfont-family: \"PingFang SC\";\nfont-size: 40px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 40px; /* 100% */\nletter-spacing: 0.396px;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "我们如何选择合作医院/专家",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-69&m=dev"
+    },
+    {
+      "index": 4,
+      "level": 2,
+      "name": "Paragraph",
+      "nodeId": "5113:70",
+      "parentNodeId": "5113:67",
+      "implemented": false,
+      "reason": "Figma hidden node; original visibility retained",
+      "code": [],
+      "copyFields": []
+    },
+    {
+      "index": 5,
+      "level": 3,
+      "name": "筛选标准公开透明，因此我们的每一条推荐，你都能自己核对",
+      "nodeId": "5113:71",
+      "parentNodeId": "5113:70",
+      "implemented": false,
+      "reason": "Figma hidden node; original visibility retained",
+      "code": [],
+      "copyFields": []
+    },
+    {
+      "index": 6,
+      "level": 2,
+      "name": "Container",
+      "nodeId": "5113:72",
+      "parentNodeId": "5113:67",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:03.012Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: inline-grid;\nwidth: 1216px;\npadding-top: 48px;\nrow-gap: 24px;\ncolumn-gap: 24px;\ngrid-template-rows: repeat(1,fit-content(100%));\ngrid-template-columns: minmax(0,1fr) minmax(0,2fr);"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top padding: 48",
+        "Copy width: 1216",
+        "Copy height: 892",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #4B5563",
+        "Copy #DD6B20"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-72&m=dev"
+    },
+    {
+      "index": 7,
+      "level": 3,
+      "name": "Container",
+      "nodeId": "5113:73",
+      "parentNodeId": "5113:72",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:03.397Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\npadding: 40px;\nflex-direction: column;\nalign-items: flex-start;\ngap: 20px;\ngrid-row: 1 / span 1;\ngrid-column: 2 / span 1;\njustify-self: stretch;",
+        "border-radius: 32px;\nbackground: rgba(221, 107, 32, 0.05);"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 48",
+        "Copy distance to left container edge: 421",
+        "Copy top right border radius: 32",
+        "Copy bottom right border radius: 32",
+        "Copy bottom left border radius: 32",
+        "Copy top left border radius: 32",
+        "Copy top padding: 40",
+        "Copy right padding: 40",
+        "Copy bottom padding: 40",
+        "Copy left padding: 40",
+        "Copy width: 715",
+        "Copy height: 812",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #DD6B20 · 5%",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #4B5563",
+        "Copy #DD6B20"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-73&m=dev"
+    },
+    {
+      "index": 8,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:74",
+      "parentNodeId": "5113:73",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:03.756Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\ngap: 12px;\nalign-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 40",
+        "Copy parent right padding: 40",
+        "Copy bottom gap: 20",
+        "Copy parent left padding: 40",
+        "Copy width: 715",
+        "Copy height: 62",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A",
+        "Copy #6B7280"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-74&m=dev"
+    },
+    {
+      "index": 9,
+      "level": 5,
+      "name": "如何挑选合作医院",
+      "nodeId": "5113:75",
+      "parentNodeId": "5113:74",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:04.128Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\nfont-family: \"PingFang SC\";\nfont-size: 24px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 108.333% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "如何挑选合作医院",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-75&m=dev"
+    },
+    {
+      "index": 10,
+      "level": 5,
+      "name": "筛选标准公开透明，因此我们的每一条推荐，你都能自己核对。",
+      "nodeId": "5113:76",
+      "parentNodeId": "5113:74",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:04.471Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #6B7280;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 24px; /* 150% */",
+        "opacity: 0.7;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #6B7280",
+        "Copy"
+      ],
+      "selectedName": "筛选标准公开透明，因此我们的每一条推荐，你都能自己核对。",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-76&m=dev"
+    },
+    {
+      "index": 11,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:77",
+      "parentNodeId": "5113:73",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:04.872Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: inline-grid;\npadding: 24px;\nrow-gap: 24px;\ncolumn-gap: 24px;\nalign-self: stretch;\ngrid-template-rows: repeat(1,fit-content(100%));\ngrid-template-columns: fit-content(100%) minmax(0,1fr);",
+        "border-radius: 24px;\nbackground: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 20",
+        "Copy parent right padding: 40",
+        "Copy bottom gap: 20",
+        "Copy parent left padding: 40",
+        "Copy top right border radius: 24",
+        "Copy bottom right border radius: 24",
+        "Copy bottom left border radius: 24",
+        "Copy top left border radius: 24",
+        "Copy top padding: 24",
+        "Copy right padding: 24",
+        "Copy bottom padding: 24",
+        "Copy left padding: 24",
+        "Copy width: 667",
+        "Copy height: 82",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #4B5563",
+        "Copy #DD6B20"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-77&m=dev"
+    },
+    {
+      "index": 12,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:78",
+      "parentNodeId": "5113:77",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:05.211Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 56px;\nheight: 56px;\njustify-content: center;\nalign-items: center;\ngrid-row: 1 / span 1;\ngrid-column: 1 / span 1;\njustify-self: start;",
+        "border-radius: 9999px;\nbackground: #DD6B20;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 37",
+        "Copy distance to right container edge: 635",
+        "Copy distance to bottom container edge: 37",
+        "Copy distance to left container edge: 24",
+        "Copy top right border radius: 9999",
+        "Copy bottom right border radius: 9999",
+        "Copy bottom left border radius: 9999",
+        "Copy top left border radius: 9999",
+        "Copy width: 56",
+        "Copy height: 56",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #DD6B20",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-78&m=dev"
+    },
+    {
+      "index": 13,
+      "level": 6,
+      "name": "01",
+      "nodeId": "5113:79",
+      "parentNodeId": "5113:78",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:05.608Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 1 1 1);\nfont-family: Roboto;\nfont-size: 20px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 20px; /* 100% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy font size: 20px",
+        "Copy line height: 20px",
+        "Copy Typography, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy"
+      ],
+      "selectedName": "01",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-79&m=dev"
+    },
+    {
+      "index": 14,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:80",
+      "parentNodeId": "5113:77",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:05.878Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\ngap: 8px;\ngrid-row: 1 / span 1;\ngrid-column: 2 / span 1;\njustify-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 24",
+        "Copy distance to right container edge: 24",
+        "Copy distance to bottom container edge: 24",
+        "Copy distance to left container edge: 104",
+        "Copy width: 587",
+        "Copy height: 82",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A",
+        "Copy #4B5563"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-80&m=dev"
+    },
+    {
+      "index": 15,
+      "level": 6,
+      "name": "资质核验",
+      "nodeId": "5113:81",
+      "parentNodeId": "5113:80",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:06.451Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "资质核验",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-81&m=dev"
+    },
+    {
+      "index": 16,
+      "level": 6,
+      "name": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "nodeId": "5113:82",
+      "parentNodeId": "5113:80",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:06.786Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;",
+        "color: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 14px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 24px; /* 171.429% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #4B5563",
+        "Copy"
+      ],
+      "selectedName": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-82&m=dev"
+    },
+    {
+      "index": 17,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:83",
+      "parentNodeId": "5113:73",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:07.516Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: inline-grid;\npadding: 24px;\nrow-gap: 24px;\ncolumn-gap: 24px;\nalign-self: stretch;\ngrid-template-rows: repeat(1,fit-content(100%));\ngrid-template-columns: fit-content(100%) minmax(0,1fr);",
+        "border-radius: 24px;\nbackground: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 20",
+        "Copy parent right padding: 40",
+        "Copy bottom gap: 20",
+        "Copy parent left padding: 40",
+        "Copy top right border radius: 24",
+        "Copy bottom right border radius: 24",
+        "Copy bottom left border radius: 24",
+        "Copy top left border radius: 24",
+        "Copy top padding: 24",
+        "Copy right padding: 24",
+        "Copy bottom padding: 24",
+        "Copy left padding: 24",
+        "Copy width: 667",
+        "Copy height: 82",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #4B5563",
+        "Copy #DD6B20"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-83&m=dev"
+    },
+    {
+      "index": 18,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:84",
+      "parentNodeId": "5113:83",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:07.864Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 56px;\nheight: 56px;\njustify-content: center;\nalign-items: center;\ngrid-row: 1 / span 1;\ngrid-column: 1 / span 1;\njustify-self: start;",
+        "border-radius: 9999px;\nbackground: #DD6B20;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 37",
+        "Copy distance to right container edge: 635",
+        "Copy distance to bottom container edge: 37",
+        "Copy distance to left container edge: 24",
+        "Copy top right border radius: 9999",
+        "Copy bottom right border radius: 9999",
+        "Copy bottom left border radius: 9999",
+        "Copy top left border radius: 9999",
+        "Copy width: 56",
+        "Copy height: 56",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #DD6B20",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-84&m=dev"
+    },
+    {
+      "index": 19,
+      "level": 6,
+      "name": "02",
+      "nodeId": "5113:85",
+      "parentNodeId": "5113:84",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:08.222Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 1 1 1);\nfont-family: Roboto;\nfont-size: 20px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 20px; /* 100% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy font size: 20px",
+        "Copy line height: 20px",
+        "Copy Typography, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy"
+      ],
+      "selectedName": "02",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-85&m=dev"
+    },
+    {
+      "index": 20,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:86",
+      "parentNodeId": "5113:83",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:08.960Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\ngap: 8px;\ngrid-row: 1 / span 1;\ngrid-column: 2 / span 1;\njustify-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 24",
+        "Copy distance to right container edge: 24",
+        "Copy distance to bottom container edge: 24",
+        "Copy distance to left container edge: 104",
+        "Copy width: 587",
+        "Copy height: 82",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A",
+        "Copy #4B5563"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-86&m=dev"
+    },
+    {
+      "index": 21,
+      "level": 6,
+      "name": "真实接诊量",
+      "nodeId": "5113:87",
+      "parentNodeId": "5113:86",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:09.293Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "真实接诊量",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-87&m=dev"
+    },
+    {
+      "index": 22,
+      "level": 6,
+      "name": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "nodeId": "5113:88",
+      "parentNodeId": "5113:86",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:10.026Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;",
+        "color: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 14px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 24px; /* 171.429% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #4B5563",
+        "Copy"
+      ],
+      "selectedName": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-88&m=dev"
+    },
+    {
+      "index": 23,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:89",
+      "parentNodeId": "5113:73",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:10.584Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: inline-grid;\npadding: 24px;\nrow-gap: 24px;\ncolumn-gap: 24px;\nalign-self: stretch;\ngrid-template-rows: repeat(1,fit-content(100%));\ngrid-template-columns: fit-content(100%) minmax(0,1fr);",
+        "border-radius: 24px;\nbackground: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 20",
+        "Copy parent right padding: 40",
+        "Copy bottom gap: 20",
+        "Copy parent left padding: 40",
+        "Copy top right border radius: 24",
+        "Copy bottom right border radius: 24",
+        "Copy bottom left border radius: 24",
+        "Copy top left border radius: 24",
+        "Copy top padding: 24",
+        "Copy right padding: 24",
+        "Copy bottom padding: 24",
+        "Copy left padding: 24",
+        "Copy width: 667",
+        "Copy height: 82",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #4B5563",
+        "Copy #DD6B20"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-89&m=dev"
+    },
+    {
+      "index": 24,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:90",
+      "parentNodeId": "5113:89",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:10.962Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 56px;\nheight: 56px;\njustify-content: center;\nalign-items: center;\ngrid-row: 1 / span 1;\ngrid-column: 1 / span 1;\njustify-self: start;",
+        "border-radius: 9999px;\nbackground: #DD6B20;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 37",
+        "Copy distance to right container edge: 635",
+        "Copy distance to bottom container edge: 37",
+        "Copy distance to left container edge: 24",
+        "Copy top right border radius: 9999",
+        "Copy bottom right border radius: 9999",
+        "Copy bottom left border radius: 9999",
+        "Copy top left border radius: 9999",
+        "Copy width: 56",
+        "Copy height: 56",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #DD6B20",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-90&m=dev"
+    },
+    {
+      "index": 25,
+      "level": 6,
+      "name": "03",
+      "nodeId": "5113:91",
+      "parentNodeId": "5113:90",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:11.726Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 1 1 1);\nfont-family: Roboto;\nfont-size: 20px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 20px; /* 100% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy font size: 20px",
+        "Copy line height: 20px",
+        "Copy Typography, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy"
+      ],
+      "selectedName": "03",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-91&m=dev"
+    },
+    {
+      "index": 26,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:92",
+      "parentNodeId": "5113:89",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:12.063Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\ngap: 8px;\ngrid-row: 1 / span 1;\ngrid-column: 2 / span 1;\njustify-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 24",
+        "Copy distance to right container edge: 24",
+        "Copy distance to bottom container edge: 24",
+        "Copy distance to left container edge: 104",
+        "Copy width: 587",
+        "Copy height: 82",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A",
+        "Copy #4B5563"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-92&m=dev"
+    },
+    {
+      "index": 27,
+      "level": 6,
+      "name": "同类病例经验",
+      "nodeId": "5113:93",
+      "parentNodeId": "5113:92",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:12.422Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "同类病例经验",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-93&m=dev"
+    },
+    {
+      "index": 28,
+      "level": 6,
+      "name": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "nodeId": "5113:94",
+      "parentNodeId": "5113:92",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:13.162Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;",
+        "color: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 14px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 24px; /* 171.429% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #4B5563",
+        "Copy"
+      ],
+      "selectedName": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-94&m=dev"
+    },
+    {
+      "index": 29,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:95",
+      "parentNodeId": "5113:73",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:13.719Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: inline-grid;\npadding: 24px;\nrow-gap: 24px;\ncolumn-gap: 24px;\nalign-self: stretch;\ngrid-template-rows: repeat(1,fit-content(100%));\ngrid-template-columns: fit-content(100%) minmax(0,1fr);",
+        "border-radius: 24px;\nbackground: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 20",
+        "Copy parent right padding: 40",
+        "Copy bottom gap: 20",
+        "Copy parent left padding: 40",
+        "Copy top right border radius: 24",
+        "Copy bottom right border radius: 24",
+        "Copy bottom left border radius: 24",
+        "Copy top left border radius: 24",
+        "Copy top padding: 24",
+        "Copy right padding: 24",
+        "Copy bottom padding: 24",
+        "Copy left padding: 24",
+        "Copy width: 667",
+        "Copy height: 82",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #4B5563",
+        "Copy #DD6B20"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-95&m=dev"
+    },
+    {
+      "index": 30,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:96",
+      "parentNodeId": "5113:95",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:14.077Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 56px;\nheight: 56px;\njustify-content: center;\nalign-items: center;\ngrid-row: 1 / span 1;\ngrid-column: 1 / span 1;\njustify-self: start;",
+        "border-radius: 9999px;\nbackground: #DD6B20;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 37",
+        "Copy distance to right container edge: 635",
+        "Copy distance to bottom container edge: 37",
+        "Copy distance to left container edge: 24",
+        "Copy top right border radius: 9999",
+        "Copy bottom right border radius: 9999",
+        "Copy bottom left border radius: 9999",
+        "Copy top left border radius: 9999",
+        "Copy width: 56",
+        "Copy height: 56",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #DD6B20",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-96&m=dev"
+    },
+    {
+      "index": 31,
+      "level": 6,
+      "name": "04",
+      "nodeId": "5113:97",
+      "parentNodeId": "5113:96",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:14.883Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 1 1 1);\nfont-family: Roboto;\nfont-size: 20px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 20px; /* 100% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy font size: 20px",
+        "Copy line height: 20px",
+        "Copy Typography, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy"
+      ],
+      "selectedName": "04",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-97&m=dev"
+    },
+    {
+      "index": 32,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:98",
+      "parentNodeId": "5113:95",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:15.225Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\ngap: 8px;\ngrid-row: 1 / span 1;\ngrid-column: 2 / span 1;\njustify-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 24",
+        "Copy distance to right container edge: 24",
+        "Copy distance to bottom container edge: 24",
+        "Copy distance to left container edge: 104",
+        "Copy width: 587",
+        "Copy height: 82",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A",
+        "Copy #4B5563"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-98&m=dev"
+    },
+    {
+      "index": 33,
+      "level": 6,
+      "name": "并发症处理",
+      "nodeId": "5113:99",
+      "parentNodeId": "5113:98",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:16.003Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "并发症处理",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-99&m=dev"
+    },
+    {
+      "index": 34,
+      "level": 6,
+      "name": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "nodeId": "5113:100",
+      "parentNodeId": "5113:98",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:16.322Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;",
+        "color: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 14px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 24px; /* 171.429% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #4B5563",
+        "Copy"
+      ],
+      "selectedName": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-100&m=dev"
+    },
+    {
+      "index": 35,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:101",
+      "parentNodeId": "5113:73",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:16.870Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: inline-grid;\npadding: 24px;\nrow-gap: 24px;\ncolumn-gap: 24px;\nalign-self: stretch;\ngrid-template-rows: repeat(1,fit-content(100%));\ngrid-template-columns: fit-content(100%) minmax(0,1fr);",
+        "border-radius: 24px;\nbackground: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 20",
+        "Copy parent right padding: 40",
+        "Copy parent bottom padding: 40",
+        "Copy parent left padding: 40",
+        "Copy top right border radius: 24",
+        "Copy bottom right border radius: 24",
+        "Copy bottom left border radius: 24",
+        "Copy top left border radius: 24",
+        "Copy top padding: 24",
+        "Copy right padding: 24",
+        "Copy bottom padding: 24",
+        "Copy left padding: 24",
+        "Copy width: 667",
+        "Copy height: 82",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #4B5563",
+        "Copy #DD6B20"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-101&m=dev"
+    },
+    {
+      "index": 36,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:102",
+      "parentNodeId": "5113:101",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:17.641Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 56px;\nheight: 56px;\njustify-content: center;\nalign-items: center;\ngrid-row: 1 / span 1;\ngrid-column: 1 / span 1;\njustify-self: start;",
+        "border-radius: 9999px;\nbackground: #DD6B20;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 37",
+        "Copy distance to right container edge: 635",
+        "Copy distance to bottom container edge: 37",
+        "Copy distance to left container edge: 24",
+        "Copy top right border radius: 9999",
+        "Copy bottom right border radius: 9999",
+        "Copy bottom left border radius: 9999",
+        "Copy top left border radius: 9999",
+        "Copy width: 56",
+        "Copy height: 56",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #DD6B20",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-102&m=dev"
+    },
+    {
+      "index": 37,
+      "level": 6,
+      "name": "04",
+      "nodeId": "5113:103",
+      "parentNodeId": "5113:102",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:17.971Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 1 1 1);\nfont-family: Roboto;\nfont-size: 20px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 20px; /* 100% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy font size: 20px",
+        "Copy line height: 20px",
+        "Copy Typography, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy"
+      ],
+      "selectedName": "04",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-103&m=dev"
+    },
+    {
+      "index": 38,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:104",
+      "parentNodeId": "5113:101",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:18.297Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\ngap: 8px;\ngrid-row: 1 / span 1;\ngrid-column: 2 / span 1;\njustify-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 24",
+        "Copy distance to right container edge: 24",
+        "Copy distance to bottom container edge: 24",
+        "Copy distance to left container edge: 104",
+        "Copy width: 587",
+        "Copy height: 82",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A",
+        "Copy #4B5563"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-104&m=dev"
+    },
+    {
+      "index": 39,
+      "level": 6,
+      "name": "患者反馈",
+      "nodeId": "5113:105",
+      "parentNodeId": "5113:104",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:19.150Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "患者反馈",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-105&m=dev"
+    },
+    {
+      "index": 40,
+      "level": 6,
+      "name": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "nodeId": "5113:106",
+      "parentNodeId": "5113:104",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:19.471Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;",
+        "color: #4B5563;\nfont-family: \"PingFang SC\";\nfont-size: 14px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 24px; /* 171.429% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #4B5563",
+        "Copy"
+      ],
+      "selectedName": "请写信给我们的护理团队——会有真人阅读、回复并采取相应行动。患者的反馈决定哪些诊所能继续留在 Boo",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-106&m=dev"
+    },
+    {
+      "index": 41,
+      "level": 3,
+      "name": "Container",
+      "nodeId": "5113:107",
+      "parentNodeId": "5113:72",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:20.274Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\npadding: 40px;\nflex-direction: column;\nalign-items: flex-start;\ngap: 20px;\nalign-self: stretch;\ngrid-row: 1 / span 1;\ngrid-column: 1 / span 1;\njustify-self: stretch;",
+        "border-radius: 32px;\nbackground: rgba(37, 99, 235, 0.05);"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 48",
+        "Copy distance to right container edge: 819",
+        "Copy top right border radius: 32",
+        "Copy bottom right border radius: 32",
+        "Copy bottom left border radius: 32",
+        "Copy top left border radius: 32",
+        "Copy top padding: 40",
+        "Copy right padding: 40",
+        "Copy bottom padding: 40",
+        "Copy left padding: 40",
+        "Copy width: 317",
+        "Copy height: 812",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #2563EB · 5%",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #2563EB",
+        "Copy #6B7280"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-107&m=dev"
+    },
+    {
+      "index": 42,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:108",
+      "parentNodeId": "5113:107",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:20.630Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\ngap: 12px;\nalign-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 40",
+        "Copy parent right padding: 40",
+        "Copy bottom gap: 20",
+        "Copy parent left padding: 40",
+        "Copy width: 317",
+        "Copy height: 62",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A",
+        "Copy #6B7280"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-108&m=dev"
+    },
+    {
+      "index": 43,
+      "level": 5,
+      "name": "如何选择合作医院",
+      "nodeId": "5113:109",
+      "parentNodeId": "5113:108",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:21.057Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\nfont-family: \"PingFang SC\";\nfont-size: 24px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 108.333% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "如何选择合作医院",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-109&m=dev"
+    },
+    {
+      "index": 44,
+      "level": 5,
+      "name": "我们不仅会选择权威的专家，也需要查验这...",
+      "nodeId": "5113:110",
+      "parentNodeId": "5113:108",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:21.825Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #6B7280;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 24px; /* 150% */",
+        "opacity: 0.7;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #6B7280",
+        "Copy"
+      ],
+      "selectedName": "我们不仅会选择权威的专家，也需要查验这...",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-110&m=dev"
+    },
+    {
+      "index": 45,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:111",
+      "parentNodeId": "5113:107",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:22.371Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\npadding: 24px;\nalign-items: flex-start;\ngap: 20px;\nalign-self: stretch;",
+        "border-radius: 24px;\nbackground: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 20",
+        "Copy parent right padding: 40",
+        "Copy bottom gap: 20",
+        "Copy parent left padding: 40",
+        "Copy top right border radius: 24",
+        "Copy bottom right border radius: 24",
+        "Copy bottom left border radius: 24",
+        "Copy top left border radius: 24",
+        "Copy top padding: 24",
+        "Copy right padding: 24",
+        "Copy bottom padding: 24",
+        "Copy left padding: 24",
+        "Copy width: 269",
+        "Copy height: 32",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-111&m=dev"
+    },
+    {
+      "index": 46,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:112",
+      "parentNodeId": "5113:111",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:22.711Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 32px;\nheight: 32px;\njustify-content: center;\nalign-items: center;\naspect-ratio: 1/1;",
+        "border-radius: 9999px;\nbackground: #2563EB;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 24",
+        "Copy right gap: 20",
+        "Copy parent bottom padding: 24",
+        "Copy parent left padding: 24",
+        "Copy top right border radius: 9999",
+        "Copy bottom right border radius: 9999",
+        "Copy bottom left border radius: 9999",
+        "Copy top left border radius: 9999",
+        "Copy width: 32",
+        "Copy height: 32",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #2563EB",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-112&m=dev"
+    },
+    {
+      "index": 47,
+      "level": 6,
+      "name": "01",
+      "nodeId": "5113:113",
+      "parentNodeId": "5113:112",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:23.486Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 1 1 1);\nfont-family: Roboto;\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 16px; /* 100% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy font size: 16px",
+        "Copy line height: 16px",
+        "Copy Typography, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy"
+      ],
+      "selectedName": "01",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-113&m=dev"
+    },
+    {
+      "index": 48,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:114",
+      "parentNodeId": "5113:111",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:23.827Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\ngap: 8px;\nflex: 1 0 0;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 24",
+        "Copy parent right padding: 24",
+        "Copy parent bottom padding: 24",
+        "Copy left gap: 20",
+        "Copy width: 217",
+        "Copy height: 26",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-114&m=dev"
+    },
+    {
+      "index": 49,
+      "level": 6,
+      "name": "逐项核验医院与医生资质",
+      "nodeId": "5113:115",
+      "parentNodeId": "5113:114",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:24.165Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "逐项核验医院与医生资质",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-115&m=dev"
+    },
+    {
+      "index": 50,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:116",
+      "parentNodeId": "5113:107",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:24.962Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\npadding: 24px;\nalign-items: flex-start;\ngap: 20px;\nalign-self: stretch;",
+        "border-radius: 24px;\nbackground: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 20",
+        "Copy parent right padding: 40",
+        "Copy bottom gap: 20",
+        "Copy parent left padding: 40",
+        "Copy top right border radius: 24",
+        "Copy bottom right border radius: 24",
+        "Copy bottom left border radius: 24",
+        "Copy top left border radius: 24",
+        "Copy top padding: 24",
+        "Copy right padding: 24",
+        "Copy bottom padding: 24",
+        "Copy left padding: 24",
+        "Copy width: 269",
+        "Copy height: 32",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-116&m=dev"
+    },
+    {
+      "index": 51,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:117",
+      "parentNodeId": "5113:116",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:25.298Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 32px;\nheight: 32px;\njustify-content: center;\nalign-items: center;\naspect-ratio: 1/1;",
+        "border-radius: 9999px;\nbackground: #2563EB;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 24",
+        "Copy right gap: 20",
+        "Copy parent bottom padding: 24",
+        "Copy parent left padding: 24",
+        "Copy top right border radius: 9999",
+        "Copy bottom right border radius: 9999",
+        "Copy bottom left border radius: 9999",
+        "Copy top left border radius: 9999",
+        "Copy width: 32",
+        "Copy height: 32",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #2563EB",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-117&m=dev"
+    },
+    {
+      "index": 52,
+      "level": 6,
+      "name": "02",
+      "nodeId": "5113:118",
+      "parentNodeId": "5113:117",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:26.076Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 1 1 1);\nfont-family: Roboto;\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 16px; /* 100% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy font size: 16px",
+        "Copy line height: 16px",
+        "Copy Typography, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy"
+      ],
+      "selectedName": "02",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-118&m=dev"
+    },
+    {
+      "index": 53,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:119",
+      "parentNodeId": "5113:116",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:26.431Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\ngap: 8px;\nflex: 1 0 0;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 24",
+        "Copy parent right padding: 24",
+        "Copy parent bottom padding: 24",
+        "Copy left gap: 20",
+        "Copy width: 217",
+        "Copy height: 26",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-119&m=dev"
+    },
+    {
+      "index": 54,
+      "level": 6,
+      "name": "价格与资质，先核实再公开",
+      "nodeId": "5113:120",
+      "parentNodeId": "5113:119",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:26.773Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "价格与资质，先核实再公开",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-120&m=dev"
+    },
+    {
+      "index": 55,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:121",
+      "parentNodeId": "5113:107",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:27.525Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\npadding: 24px;\nalign-items: flex-start;\ngap: 20px;\nalign-self: stretch;",
+        "border-radius: 24px;\nbackground: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 20",
+        "Copy parent right padding: 40",
+        "Copy bottom gap: 20",
+        "Copy parent left padding: 40",
+        "Copy top right border radius: 24",
+        "Copy bottom right border radius: 24",
+        "Copy bottom left border radius: 24",
+        "Copy top left border radius: 24",
+        "Copy top padding: 24",
+        "Copy right padding: 24",
+        "Copy bottom padding: 24",
+        "Copy left padding: 24",
+        "Copy width: 269",
+        "Copy height: 32",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-121&m=dev"
+    },
+    {
+      "index": 56,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:122",
+      "parentNodeId": "5113:121",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:27.857Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 32px;\nheight: 32px;\njustify-content: center;\nalign-items: center;\naspect-ratio: 1/1;",
+        "border-radius: 9999px;\nbackground: #2563EB;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 24",
+        "Copy right gap: 20",
+        "Copy parent bottom padding: 24",
+        "Copy parent left padding: 24",
+        "Copy top right border radius: 9999",
+        "Copy bottom right border radius: 9999",
+        "Copy bottom left border radius: 9999",
+        "Copy top left border radius: 9999",
+        "Copy width: 32",
+        "Copy height: 32",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #2563EB",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-122&m=dev"
+    },
+    {
+      "index": 57,
+      "level": 6,
+      "name": "03",
+      "nodeId": "5113:123",
+      "parentNodeId": "5113:122",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:28.220Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 1 1 1);\nfont-family: Roboto;\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 16px; /* 100% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy font size: 16px",
+        "Copy line height: 16px",
+        "Copy Typography, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy"
+      ],
+      "selectedName": "03",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-123&m=dev"
+    },
+    {
+      "index": 58,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:124",
+      "parentNodeId": "5113:121",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:28.963Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\ngap: 8px;\nflex: 1 0 0;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 24",
+        "Copy parent right padding: 24",
+        "Copy parent bottom padding: 24",
+        "Copy left gap: 20",
+        "Copy width: 217",
+        "Copy height: 26",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-124&m=dev"
+    },
+    {
+      "index": 59,
+      "level": 6,
+      "name": "治疗后继续回访，动态淘汰",
+      "nodeId": "5113:125",
+      "parentNodeId": "5113:124",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:29.300Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "治疗后继续回访，动态淘汰",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-125&m=dev"
+    },
+    {
+      "index": 60,
+      "level": 4,
+      "name": "Container",
+      "nodeId": "5113:126",
+      "parentNodeId": "5113:107",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:30.013Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\npadding: 24px;\nalign-items: flex-start;\ngap: 20px;\nalign-self: stretch;",
+        "border-radius: 24px;\nbackground: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 20",
+        "Copy parent right padding: 40",
+        "Copy parent bottom padding: 40",
+        "Copy parent left padding: 40",
+        "Copy top right border radius: 24",
+        "Copy bottom right border radius: 24",
+        "Copy bottom left border radius: 24",
+        "Copy top left border radius: 24",
+        "Copy top padding: 24",
+        "Copy right padding: 24",
+        "Copy bottom padding: 24",
+        "Copy left padding: 24",
+        "Copy width: 269",
+        "Copy height: 32",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #FFFFFF",
+        "Copy #13202A",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-126&m=dev"
+    },
+    {
+      "index": 61,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:127",
+      "parentNodeId": "5113:126",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:30.350Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 32px;\nheight: 32px;\njustify-content: center;\nalign-items: center;\naspect-ratio: 1/1;",
+        "border-radius: 9999px;\nbackground: #2563EB;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 24",
+        "Copy right gap: 20",
+        "Copy parent bottom padding: 24",
+        "Copy parent left padding: 24",
+        "Copy top right border radius: 9999",
+        "Copy bottom right border radius: 9999",
+        "Copy bottom left border radius: 9999",
+        "Copy top left border radius: 9999",
+        "Copy width: 32",
+        "Copy height: 32",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #2563EB",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-127&m=dev"
+    },
+    {
+      "index": 62,
+      "level": 6,
+      "name": "04",
+      "nodeId": "5113:128",
+      "parentNodeId": "5113:127",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:30.689Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: color(srgb 1 1 1);\nfont-family: Roboto;\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 16px; /* 100% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy font size: 16px",
+        "Copy line height: 16px",
+        "Copy Typography, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy"
+      ],
+      "selectedName": "04",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-128&m=dev"
+    },
+    {
+      "index": 63,
+      "level": 5,
+      "name": "Container",
+      "nodeId": "5113:129",
+      "parentNodeId": "5113:126",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:31.408Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\ngap: 8px;\nflex: 1 0 0;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 24",
+        "Copy parent right padding: 24",
+        "Copy parent bottom padding: 24",
+        "Copy left gap: 20",
+        "Copy width: 217",
+        "Copy height: 26",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #13202A"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-129&m=dev"
+    },
+    {
+      "index": 64,
+      "level": 6,
+      "name": "只展示可验证的评价",
+      "nodeId": "5113:130",
+      "parentNodeId": "5113:129",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:31.800Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #13202A;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 162.5% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #13202A",
+        "Copy"
+      ],
+      "selectedName": "只展示可验证的评价",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-130&m=dev"
+    },
+    {
+      "index": 65,
+      "level": 1,
+      "name": "Frame 757",
+      "nodeId": "5113:131",
+      "parentNodeId": "5113:66",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:32.170Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\npadding: 12px;\njustify-content: center;\nalign-items: center;\ngap: 10px;",
+        "position: absolute;\nleft: 108px;\ntop: 24px;",
+        "background: #DD6B20;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 24",
+        "Copy distance to right container edge: 912",
+        "Copy distance to bottom container edge: 1098",
+        "Copy distance to left container edge: 108",
+        "Copy top padding: 12",
+        "Copy right padding: 12",
+        "Copy bottom padding: 12",
+        "Copy left padding: 12",
+        "Copy width: 396",
+        "Copy height: 26",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Position, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #DD6B20",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Frame 757",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-131&m=dev"
+    },
+    {
+      "index": 66,
+      "level": 2,
+      "name": "鼠标悬浮切换【如何选择医生/专家】",
+      "nodeId": "5113:132",
+      "parentNodeId": "5113:131",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:47:32.912Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #FFF;\nfont-family: \"PingFang SC\";\nfont-size: 24px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 26px; /* 108.333% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy"
+      ],
+      "selectedName": "鼠标悬浮切换【如何选择医生/专家】",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-132&m=dev"
+    }
+  ]
+}

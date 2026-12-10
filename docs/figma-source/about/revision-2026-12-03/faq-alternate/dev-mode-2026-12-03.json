@@ -1,0 +1,1065 @@
+{
+  "sourceFrame": "5113:133",
+  "extractionDate": "2026-12-03",
+  "source": "Figma Dev Mode UI; each node selected by Layers ID and CSS copied from right panel",
+  "nodes": [
+    {
+      "index": 0,
+      "level": 0,
+      "name": "与国际保险...压力-开始评估",
+      "nodeId": "5113:133",
+      "parentNodeId": null,
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:03.079Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 1440px;\nheight: 754px;",
+        "background: oklch(98.2% 0.008 239deg);"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy width: 1440",
+        "Copy height: 754",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #F4FAFE",
+        "Copy #08253A",
+        "Copy #2563EB",
+        "Copy #9CA3AF",
+        "Copy #FCFEFF"
+      ],
+      "selectedName": "与国际保险...压力-开始评估",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-133&m=dev"
+    },
+    {
+      "index": 1,
+      "level": 1,
+      "name": "Container",
+      "nodeId": "5113:134",
+      "parentNodeId": "5113:133",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:03.428Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 1440px;\nheight: 754px;",
+        "background: rgba(0, 0, 0, 0.50);"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy width: 1440",
+        "Copy height: 754",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #000000 · 50%"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-134&m=dev"
+    },
+    {
+      "index": 2,
+      "level": 1,
+      "name": "Dialog",
+      "nodeId": "5113:135",
+      "parentNodeId": "5113:133",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:03.817Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: inline-grid;\nheight: 551px;\nmax-height: 678.6px;\npadding: 32px;\nrow-gap: 22px;\ncolumn-gap: 22px;\ngrid-template-rows: repeat(2,fit-content(100%));\ngrid-template-columns: repeat(1,fit-content(100%));",
+        "border-radius: 20px;\nbackground: #FFF;\nbox-shadow: 0 10px 15px -3px color(srgb 0 0 0 / 0.1), 0 4px 6px -4px color(srgb 0 0 0 / 0.1);"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 102",
+        "Copy distance to right container edge: 382",
+        "Copy distance to bottom container edge: 102",
+        "Copy distance to left container edge: 380",
+        "Copy top border: 1",
+        "Copy top right border radius: 20",
+        "Copy right border: 1",
+        "Copy bottom right border radius: 20",
+        "Copy bottom border: 1",
+        "Copy bottom left border radius: 20",
+        "Copy left border: 1",
+        "Copy top left border radius: 20",
+        "Copy top padding: 32",
+        "Copy right padding: 32",
+        "Copy bottom padding: 32",
+        "Copy left padding: 32",
+        "Copy width: 612",
+        "Copy height: 485",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #08253A",
+        "Copy #2563EB",
+        "Copy #9CA3AF",
+        "Copy #FCFEFF"
+      ],
+      "selectedName": "Dialog",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-135&m=dev"
+    },
+    {
+      "index": 3,
+      "level": 2,
+      "name": "Container",
+      "nodeId": "5113:136",
+      "parentNodeId": "5113:135",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:04.088Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 614px;\nflex-direction: column;\nalign-items: flex-start;\ngap: 8px;\ngrid-row: 1 / span 1;\ngrid-column: 1 / span 1;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 32",
+        "Copy distance to right container edge: 32",
+        "Copy distance to bottom container edge: 463",
+        "Copy distance to left container edge: 32",
+        "Copy width: 614",
+        "Copy height: 56",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #08253A",
+        "Copy #9CA3AF"
+      ],
+      "selectedName": "Container",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-136&m=dev"
+    },
+    {
+      "index": 4,
+      "level": 3,
+      "name": "Heading 2",
+      "nodeId": "5113:137",
+      "parentNodeId": "5113:136",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:04.602Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\npadding-right: 36px;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy bottom gap: 8",
+        "Copy right padding: 36",
+        "Copy width: 578",
+        "Copy height: 24",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #08253A"
+      ],
+      "selectedName": "Heading 2",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-137&m=dev"
+    },
+    {
+      "index": 5,
+      "level": 4,
+      "name": "免费远程二次评估",
+      "nodeId": "5113:138",
+      "parentNodeId": "5113:137",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:04.934Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: oklch(25.5% 0.052 244deg);\nfont-family: \"PingFang SC\";\nfont-size: 24px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 24px; /* 100% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #08253A",
+        "Copy"
+      ],
+      "selectedName": "免费远程二次评估",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-138&m=dev"
+    },
+    {
+      "index": 6,
+      "level": 3,
+      "name": "Paragraph",
+      "nodeId": "5113:139",
+      "parentNodeId": "5113:136",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:05.207Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;\nalign-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy top gap: 8",
+        "Copy width: 614",
+        "Copy height: 24",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #9CA3AF"
+      ],
+      "selectedName": "Paragraph",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-139&m=dev"
+    },
+    {
+      "index": 7,
+      "level": 4,
+      "name": "上传病历，3 分钟拿到 AI 评估报告，并由医学医生复核。不收费，也不急于让你做决定。",
+      "nodeId": "5113:140",
+      "parentNodeId": "5113:139",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:05.742Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #9CA3AF;\nfont-family: \"PingFang SC\";\nfont-size: 14px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 24px; /* 171.429% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #9CA3AF",
+        "Copy"
+      ],
+      "selectedName": "上传病历，3 分钟拿到 AI 评估报告，并由医学医生复核。不收费，也不急于让你做决定。",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-140&m=dev"
+    },
+    {
+      "index": 8,
+      "level": 2,
+      "name": "Form",
+      "nodeId": "5113:141",
+      "parentNodeId": "5113:135",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:06.093Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: grid;\nwidth: 614px;\nheight: 354.5px;\nrow-gap: 16px;\ncolumn-gap: 16px;\ngrid-template-rows: repeat(4,fit-content(100%));\ngrid-template-columns: repeat(1,fit-content(100%));\ngrid-row: 2 / span 1;\ngrid-column: 1 / span 1;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 110",
+        "Copy distance to right container edge: 32",
+        "Copy distance to bottom container edge: 86.5",
+        "Copy distance to left container edge: 32",
+        "Copy width: 614",
+        "Copy height: 355",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #2563EB",
+        "Copy #08253A",
+        "Copy #FCFEFF",
+        "Copy #9CA3AF"
+      ],
+      "selectedName": "Form",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-141&m=dev"
+    },
+    {
+      "index": 9,
+      "level": 3,
+      "name": "Label",
+      "nodeId": "5113:142",
+      "parentNodeId": "5113:141",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:06.416Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: inline-grid;\nheight: 83.5px;\nrow-gap: 7px;\ncolumn-gap: 7px;\ngrid-template-rows: 24.50px 52px;\ngrid-template-columns: 614px;\ngrid-row: 1 / span 1;\ngrid-column: 1 / span 1;\njustify-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to bottom container edge: 271",
+        "Copy width: 614",
+        "Copy height: 83.5",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #08253A",
+        "Copy #9CA3AF",
+        "Copy #D1D5DC",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Label",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-142&m=dev"
+    },
+    {
+      "index": 10,
+      "level": 4,
+      "name": "称呼",
+      "nodeId": "5113:143",
+      "parentNodeId": "5113:142",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:06.759Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;\ngrid-row: 1 / span 1;\ngrid-column: 1 / span 1;\njustify-self: stretch;",
+        "color: oklch(25.5% 0.052 244deg);\nfont-family: \"PingFang SC\";\nfont-size: 14px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 24.5px; /* 175% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #08253A",
+        "Copy"
+      ],
+      "selectedName": "称呼",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-143&m=dev"
+    },
+    {
+      "index": 11,
+      "level": 4,
+      "name": "Text Input",
+      "nodeId": "5113:144",
+      "parentNodeId": "5113:142",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:07.119Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 614px;\nmin-height: 50px;\npadding: 11px 13px;\nflex-direction: column;\njustify-content: center;\nalign-items: flex-start;\nalign-self: stretch;\ngrid-row: 2 / span 1;\ngrid-column: 1 / span 1;\njustify-self: start;",
+        "border-radius: 14px;\nborder: 1px solid #D1D5DC;\nbackground: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 31.5",
+        "Copy top border: 1",
+        "Copy top right border radius: 14",
+        "Copy right border: 1",
+        "Copy bottom right border radius: 14",
+        "Copy bottom border: 1",
+        "Copy bottom left border radius: 14",
+        "Copy left border: 1",
+        "Copy top left border radius: 14",
+        "Copy top padding: 11",
+        "Copy right padding: 13",
+        "Copy bottom padding: 11",
+        "Copy left padding: 13",
+        "Copy width: 586",
+        "Copy height: 28",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #D1D5DC",
+        "Copy #9CA3AF"
+      ],
+      "selectedName": "Text Input",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-144&m=dev"
+    },
+    {
+      "index": 12,
+      "level": 5,
+      "name": "请输入您的称呼",
+      "nodeId": "5113:145",
+      "parentNodeId": "5113:144",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:07.479Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;",
+        "color: #9CA3AF;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 16px; /* 100% */\nletter-spacing: -0.15px;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #9CA3AF",
+        "Copy"
+      ],
+      "selectedName": "请输入您的称呼",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-145&m=dev"
+    },
+    {
+      "index": 13,
+      "level": 3,
+      "name": "Label",
+      "nodeId": "5113:146",
+      "parentNodeId": "5113:141",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:07.834Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: inline-grid;\nheight: 83.5px;\nrow-gap: 7px;\ncolumn-gap: 7px;\ngrid-template-rows: 24.50px 52px;\ngrid-template-columns: 614px;\ngrid-row: 2 / span 1;\ngrid-column: 1 / span 1;\njustify-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 99.5",
+        "Copy distance to bottom container edge: 172",
+        "Copy width: 614",
+        "Copy height: 83.5",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #08253A",
+        "Copy #9CA3AF",
+        "Copy #D1D5DC",
+        "Copy #FFFFFF"
+      ],
+      "selectedName": "Label",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-146&m=dev"
+    },
+    {
+      "index": 14,
+      "level": 4,
+      "name": "联系方式",
+      "nodeId": "5113:147",
+      "parentNodeId": "5113:146",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:08.159Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;\ngrid-row: 1 / span 1;\ngrid-column: 1 / span 1;\njustify-self: stretch;",
+        "color: oklch(25.5% 0.052 244deg);\nfont-family: \"PingFang SC\";\nfont-size: 14px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 24.5px; /* 175% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #08253A",
+        "Copy"
+      ],
+      "selectedName": "联系方式",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-147&m=dev"
+    },
+    {
+      "index": 15,
+      "level": 4,
+      "name": "Text Input",
+      "nodeId": "5113:148",
+      "parentNodeId": "5113:146",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:08.479Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 614px;\nmin-height: 50px;\npadding: 11px 13px;\nflex-direction: column;\njustify-content: center;\nalign-items: flex-start;\nalign-self: stretch;\ngrid-row: 2 / span 1;\ngrid-column: 1 / span 1;\njustify-self: start;",
+        "border-radius: 14px;\nborder: 1px solid #D1D5DC;\nbackground: #FFF;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 31.5",
+        "Copy top border: 1",
+        "Copy top right border radius: 14",
+        "Copy right border: 1",
+        "Copy bottom right border radius: 14",
+        "Copy bottom border: 1",
+        "Copy bottom left border radius: 14",
+        "Copy left border: 1",
+        "Copy top left border radius: 14",
+        "Copy top padding: 11",
+        "Copy right padding: 13",
+        "Copy bottom padding: 11",
+        "Copy left padding: 13",
+        "Copy width: 586",
+        "Copy height: 28",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #FFFFFF",
+        "Copy #D1D5DC",
+        "Copy #9CA3AF"
+      ],
+      "selectedName": "Text Input",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-148&m=dev"
+    },
+    {
+      "index": 16,
+      "level": 5,
+      "name": "邮箱或电话号码",
+      "nodeId": "5113:149",
+      "parentNodeId": "5113:148",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:08.806Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;",
+        "color: #9CA3AF;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 400;\nline-height: 16px; /* 100% */\nletter-spacing: -0.15px;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #9CA3AF",
+        "Copy"
+      ],
+      "selectedName": "邮箱或电话号码",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-149&m=dev"
+    },
+    {
+      "index": 17,
+      "level": 3,
+      "name": "Label",
+      "nodeId": "5113:150",
+      "parentNodeId": "5113:141",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:09.690Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: inline-grid;\nheight: 87.5px;\nrow-gap: 7px;\ncolumn-gap: 7px;\ngrid-template-rows: 24.50px 56px;\ngrid-template-columns: 614px;\ngrid-row: 3 / span 1;\ngrid-column: 1 / span 1;\njustify-self: stretch;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 199",
+        "Copy distance to bottom container edge: 68",
+        "Copy width: 614",
+        "Copy height: 87.5",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #2563EB",
+        "Copy #08253A",
+        "Copy #2563EB · 50%",
+        "Copy #2563EB · 5%"
+      ],
+      "selectedName": "Label",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-150&m=dev"
+    },
+    {
+      "index": 18,
+      "level": 4,
+      "name": "病历文件",
+      "nodeId": "5113:151",
+      "parentNodeId": "5113:150",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:10.117Z",
+      "settleWaitMs": 160,
+      "code": [
+        "align-self: stretch;\ngrid-row: 1 / span 1;\ngrid-column: 1 / span 1;\njustify-self: stretch;",
+        "color: oklch(25.5% 0.052 244deg);\nfont-family: \"PingFang SC\";\nfont-size: 14px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 24.5px; /* 175% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Layout, press shift to copy all code",
+        "Copy Typography, press shift to copy all code",
+        "Copy #08253A",
+        "Copy"
+      ],
+      "selectedName": "病历文件",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-151&m=dev"
+    },
+    {
+      "index": 19,
+      "level": 4,
+      "name": "Text",
+      "nodeId": "5113:152",
+      "parentNodeId": "5113:150",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:10.462Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nmin-height: 56px;\npadding: 12px 14px;\nalign-items: center;\ngap: 10px;\nalign-self: stretch;\ngrid-row: 2 / span 1;\ngrid-column: 1 / span 1;\njustify-self: stretch;",
+        "border-radius: 14px;\nborder: 1px dashed rgba(37, 99, 235, 0.50);\nbackground: rgba(37, 99, 235, 0.05);"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 31.5",
+        "Copy top border: 1",
+        "Copy top right border radius: 14",
+        "Copy right border: 1",
+        "Copy bottom right border radius: 14",
+        "Copy bottom border: 1",
+        "Copy bottom left border radius: 14",
+        "Copy left border: 1",
+        "Copy top left border radius: 14",
+        "Copy top padding: 12",
+        "Copy right padding: 14",
+        "Copy bottom padding: 12",
+        "Copy left padding: 14",
+        "Copy width: 584",
+        "Copy height: 30",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #2563EB · 5%",
+        "Copy #2563EB · 50%",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-152&m=dev"
+    },
+    {
+      "index": 20,
+      "level": 5,
+      "name": "Icon",
+      "nodeId": "5113:153",
+      "parentNodeId": "5113:152",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:11.274Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 18px;\nheight: 18px;",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\">\n<path d=\"M9 2.25V11.25\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2563EB\"/>\n<path d=\"M12.75 6L9 2.25L5.25 6\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2563EB\"/>\n<path d=\"M15.75 11.25V14.25C15.75 14.6478 15.592 15.0294 15.3107 15.3107C15.0294 15.592 14.6478 15.75 14.25 15.75H3.75C3.35218 15.75 2.97064 15.592 2.68934 15.3107C2.40804 15.0294 2.25 14.6478 2.25 14.25V11.25\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2563EB\"/>\n</svg>"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 12",
+        "Copy right gap: 10",
+        "Copy parent bottom padding: 12",
+        "Copy parent left padding: 14",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy SVG, press shift to copy all code",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Icon",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-153&m=dev"
+    },
+    {
+      "index": 21,
+      "level": 6,
+      "name": "Vector",
+      "nodeId": "5113:154",
+      "parentNodeId": "5113:153",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:11.607Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 0;\nheight: 9px;",
+        "stroke-width: 1.5px;\nstroke: #2563EB;",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"2\" height=\"11\" viewBox=\"0 0 2 11\" fill=\"none\">\n<path d=\"M0.75 0.75V9.75\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2563EB\"/>\n</svg>"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 2.25",
+        "Copy distance to right container edge: 9",
+        "Copy distance to bottom container edge: 6.75",
+        "Copy distance to left container edge: 9",
+        "Copy top border: 1.5",
+        "Copy right border: 1.5",
+        "Copy bottom border: 1.5",
+        "Copy left border: 1.5",
+        "Copy width: 0",
+        "Copy height: 9",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy SVG, press shift to copy all code",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Vector",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-154&m=dev"
+    },
+    {
+      "index": 22,
+      "level": 6,
+      "name": "Vector",
+      "nodeId": "5113:155",
+      "parentNodeId": "5113:153",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:12.357Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 7.5px;\nheight: 3.75px;",
+        "stroke-width: 1.5px;\nstroke: #2563EB;",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"9\" height=\"6\" viewBox=\"0 0 9 6\" fill=\"none\">\n<path d=\"M8.25 4.5L4.5 0.75L0.75 4.5\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2563EB\"/>\n</svg>"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 2.25",
+        "Copy distance to right container edge: 5.25",
+        "Copy distance to bottom container edge: 12",
+        "Copy distance to left container edge: 5.25",
+        "Copy top border: 1.5",
+        "Copy right border: 1.5",
+        "Copy bottom border: 1.5",
+        "Copy left border: 1.5",
+        "Copy width: 7.5",
+        "Copy height: 3.75",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy SVG, press shift to copy all code",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Vector",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-155&m=dev"
+    },
+    {
+      "index": 23,
+      "level": 6,
+      "name": "Vector",
+      "nodeId": "5113:156",
+      "parentNodeId": "5113:153",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:12.865Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 13.5px;\nheight: 4.5px;",
+        "stroke-width: 1.5px;\nstroke: #2563EB;",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"6\" viewBox=\"0 0 15 6\" fill=\"none\">\n<path d=\"M14.25 0.75V3.75C14.25 4.14782 14.092 4.52936 13.8107 4.81066C13.5294 5.09196 13.1478 5.25 12.75 5.25H2.25C1.85218 5.25 1.47064 5.09196 1.18934 4.81066C0.908035 4.52936 0.75 4.14782 0.75 3.75V0.75\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#2563EB\"/>\n</svg>"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 11.3",
+        "Copy distance to right container edge: 2.25",
+        "Copy distance to bottom container edge: 2.25",
+        "Copy distance to left container edge: 2.25",
+        "Copy top border: 1.5",
+        "Copy right border: 1.5",
+        "Copy bottom border: 1.5",
+        "Copy left border: 1.5",
+        "Copy width: 13.5",
+        "Copy height: 4.5",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy SVG, press shift to copy all code",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Vector",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-156&m=dev"
+    },
+    {
+      "index": 24,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:157",
+      "parentNodeId": "5113:152",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:13.195Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nflex-direction: column;\nalign-items: flex-start;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 12",
+        "Copy parent right padding: 14",
+        "Copy parent bottom padding: 12",
+        "Copy left gap: 10",
+        "Copy width: 184",
+        "Copy height: 24",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Text",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-157&m=dev"
+    },
+    {
+      "index": 25,
+      "level": 6,
+      "name": "选择 PDF、Word 或图片文件",
+      "nodeId": "5113:158",
+      "parentNodeId": "5113:157",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:13.957Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: #2563EB;\nfont-family: \"PingFang SC\";\nfont-size: 14px;\nfont-style: normal;\nfont-weight: 500;\nline-height: 24px; /* 171.429% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #2563EB",
+        "Copy"
+      ],
+      "selectedName": "选择 PDF、Word 或图片文件",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-158&m=dev"
+    },
+    {
+      "index": 26,
+      "level": 3,
+      "name": "Frame 643",
+      "nodeId": "5113:159",
+      "parentNodeId": "5113:141",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:14.487Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 614px;\npadding-top: 48px;\nflex-direction: column;\nalign-items: flex-start;\ngap: 10px;\ngrid-row: 4 / span 1;\ngrid-column: 1 / span 1;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 303",
+        "Copy distance to bottom container edge: -48",
+        "Copy top padding: 48",
+        "Copy width: 614",
+        "Copy height: 52",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy #FCFEFF",
+        "Copy #2563EB"
+      ],
+      "selectedName": "Frame 643",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-159&m=dev"
+    },
+    {
+      "index": 27,
+      "level": 4,
+      "name": "Button",
+      "nodeId": "5113:160",
+      "parentNodeId": "5113:159",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:14.838Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nheight: 52px;\nmin-height: 52px;\npadding: 14px 22px;\njustify-content: center;\nalign-items: center;\ngap: 9px;\nalign-self: stretch;",
+        "border-radius: 14px;\nbackground: #2563EB;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 48",
+        "Copy top border: 1",
+        "Copy top right border radius: 14",
+        "Copy right border: 1",
+        "Copy bottom right border radius: 14",
+        "Copy bottom border: 1",
+        "Copy bottom left border radius: 14",
+        "Copy left border: 1",
+        "Copy top left border radius: 14",
+        "Copy top padding: 14",
+        "Copy right padding: 22",
+        "Copy bottom padding: 14",
+        "Copy left padding: 22",
+        "Copy width: 568",
+        "Copy height: 22",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #2563EB",
+        "Copy #FCFEFF"
+      ],
+      "selectedName": "Button",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-160&m=dev"
+    },
+    {
+      "index": 28,
+      "level": 5,
+      "name": "开始评估",
+      "nodeId": "5113:161",
+      "parentNodeId": "5113:160",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:15.758Z",
+      "settleWaitMs": 160,
+      "code": [
+        "color: oklch(99.5% 0.003 239deg);\ntext-align: center;\nfont-family: \"PingFang SC\";\nfont-size: 16px;\nfont-style: normal;\nfont-weight: 600;\nline-height: 16px; /* 100% */"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy Typography, press shift to copy all code",
+        "Copy #FCFEFF",
+        "Copy"
+      ],
+      "selectedName": "开始评估",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-161&m=dev"
+    },
+    {
+      "index": 29,
+      "level": 5,
+      "name": "Icon",
+      "nodeId": "5113:162",
+      "parentNodeId": "5113:160",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:16.220Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 18px;\nheight: 18px;",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\">\n<path d=\"M3.75 9H14.25\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#FCFEFF\"/>\n<path d=\"M9 3.75L14.25 9L9 14.25\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#FCFEFF\"/>\n</svg>"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy parent top padding: 14",
+        "Copy parent right padding: 22",
+        "Copy parent bottom padding: 14",
+        "Copy left gap: 9",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy SVG, press shift to copy all code",
+        "Copy #FCFEFF"
+      ],
+      "selectedName": "Icon",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-162&m=dev"
+    },
+    {
+      "index": 30,
+      "level": 6,
+      "name": "Vector",
+      "nodeId": "5113:163",
+      "parentNodeId": "5113:162",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:16.648Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 10.5px;\nheight: 0;",
+        "stroke-width: 1.5px;\nstroke: #FCFEFF;",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"2\" viewBox=\"0 0 12 2\" fill=\"none\">\n<path d=\"M0.75 0.75H11.25\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#FCFEFF\"/>\n</svg>"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 9",
+        "Copy distance to right container edge: 3.75",
+        "Copy distance to bottom container edge: 9",
+        "Copy distance to left container edge: 3.75",
+        "Copy top border: 1.5",
+        "Copy right border: 1.5",
+        "Copy bottom border: 1.5",
+        "Copy left border: 1.5",
+        "Copy width: 10.5",
+        "Copy height: 0",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy SVG, press shift to copy all code",
+        "Copy #FCFEFF"
+      ],
+      "selectedName": "Vector",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-163&m=dev"
+    },
+    {
+      "index": 31,
+      "level": 6,
+      "name": "Vector",
+      "nodeId": "5113:164",
+      "parentNodeId": "5113:162",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:17.543Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 5.25px;\nheight: 10.5px;",
+        "stroke-width: 1.5px;\nstroke: #FCFEFF;",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"7\" height=\"12\" viewBox=\"0 0 7 12\" fill=\"none\">\n<path d=\"M0.75 0.75L6 6L0.75 11.25\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#FCFEFF\"/>\n</svg>"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 3.75",
+        "Copy distance to right container edge: 3.75",
+        "Copy distance to bottom container edge: 3.75",
+        "Copy distance to left container edge: 9",
+        "Copy top border: 1.5",
+        "Copy right border: 1.5",
+        "Copy bottom border: 1.5",
+        "Copy left border: 1.5",
+        "Copy width: 5.25",
+        "Copy height: 10.5",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy SVG, press shift to copy all code",
+        "Copy #FCFEFF"
+      ],
+      "selectedName": "Vector",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-164&m=dev"
+    },
+    {
+      "index": 32,
+      "level": 2,
+      "name": "Button",
+      "nodeId": "5113:165",
+      "parentNodeId": "5113:135",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:17.932Z",
+      "settleWaitMs": 160,
+      "code": [
+        "display: flex;\nwidth: 44px;\nheight: 44px;\njustify-content: center;\nalign-items: center;",
+        "position: absolute;\nright: 15px;\ntop: 17.055px;",
+        "border-radius: 8px;\nopacity: 0.7;"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 17.1",
+        "Copy distance to right container edge: 15",
+        "Copy distance to bottom container edge: 490",
+        "Copy distance to left container edge: 619",
+        "Copy top right border radius: 8",
+        "Copy bottom right border radius: 8",
+        "Copy bottom left border radius: 8",
+        "Copy top left border radius: 8",
+        "Copy width: 44",
+        "Copy height: 44",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Position, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy #08253A"
+      ],
+      "selectedName": "Button",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-165&m=dev"
+    },
+    {
+      "index": 33,
+      "level": 3,
+      "name": "Icon",
+      "nodeId": "5113:166",
+      "parentNodeId": "5113:165",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:18.916Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 16px;\nheight: 16px;\nflex-shrink: 0;",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\">\n<path d=\"M12 4L4 12\" stroke-width=\"1.33333\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#08253A\"/>\n<path d=\"M4 4L12 12\" stroke-width=\"1.33333\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#08253A\"/>\n</svg>"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy SVG, press shift to copy all code",
+        "Copy #08253A"
+      ],
+      "selectedName": "Icon",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-166&m=dev"
+    },
+    {
+      "index": 34,
+      "level": 4,
+      "name": "Vector",
+      "nodeId": "5113:167",
+      "parentNodeId": "5113:166",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:19.299Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 8px;\nheight: 8px;",
+        "stroke-width: 1.333px;\nstroke: #08253A;",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\" viewBox=\"0 0 10 10\" fill=\"none\">\n<path d=\"M8.66699 0.666992L0.666992 8.66699\" stroke-width=\"1.33333\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#08253A\"/>\n</svg>"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 4",
+        "Copy distance to right container edge: 4",
+        "Copy distance to bottom container edge: 4",
+        "Copy distance to left container edge: 4",
+        "Copy top border: 1.33",
+        "Copy right border: 1.33",
+        "Copy bottom border: 1.33",
+        "Copy left border: 1.33",
+        "Copy width: 8",
+        "Copy height: 8",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy SVG, press shift to copy all code",
+        "Copy #08253A"
+      ],
+      "selectedName": "Vector",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-167&m=dev"
+    },
+    {
+      "index": 35,
+      "level": 4,
+      "name": "Vector",
+      "nodeId": "5113:168",
+      "parentNodeId": "5113:166",
+      "implemented": true,
+      "selectedAt": "2026-12-03T06:48:19.702Z",
+      "settleWaitMs": 160,
+      "code": [
+        "width: 8px;\nheight: 8px;",
+        "stroke-width: 1.333px;\nstroke: #08253A;",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\" viewBox=\"0 0 10 10\" fill=\"none\">\n<path d=\"M0.666992 0.666992L8.66699 8.66699\" stroke-width=\"1.33333\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#08253A\"/>\n</svg>"
+      ],
+      "copyFields": [
+        "Copy URL for selected layer",
+        "Copy distance to top container edge: 4",
+        "Copy distance to right container edge: 4",
+        "Copy distance to bottom container edge: 4",
+        "Copy distance to left container edge: 4",
+        "Copy top border: 1.33",
+        "Copy right border: 1.33",
+        "Copy bottom border: 1.33",
+        "Copy left border: 1.33",
+        "Copy width: 8",
+        "Copy height: 8",
+        "Copy box-sizing: border-box",
+        "Copy Layout, press shift to copy all code",
+        "Copy Style, press shift to copy all code",
+        "Copy SVG, press shift to copy all code",
+        "Copy #08253A"
+      ],
+      "selectedName": "Vector",
+      "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-168&m=dev"
+    }
+  ]
+}

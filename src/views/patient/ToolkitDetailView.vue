@@ -23,7 +23,6 @@ watch(() => route.query.article, value => {
   // Unknown article keys must not silently display an unrelated article.
   if (value && (typeof value !== 'string' || !toolkitArticles[value])) void router.replace({ path: route.path })
 }, { immediate: true })
-watch([article, locale], ([key]) => { document.title = `${tx(key ? toolkitArticles[key]!.title : '病历翻译与整理工具')} | ${tx('寰宇云医')}` }, { immediate: true })
 const viewportWidth = ref(typeof window === 'undefined' ? 1440 : window.innerWidth)
 const mobileArticle = computed(() => {
   if (!article.value) return null

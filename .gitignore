@@ -66,6 +66,7 @@ node_modules/
 !/docs/figma-source/home/chart-spec-2026-10-19.json
 !/docs/figma-source/home/chart-spec-mobile-2026-10-19.json
 !/docs/figma-source/home/revision-2026-11-30/*.json
+!/docs/figma-source/home/revision-2026-12-08/*.json
 !/docs/figma-source/home/experts/dialog-sources-2026-10-19.json
 !/docs/figma-source/home/hero-01/source-tree-2026-10-19.json
 !/docs/figma-source/home/hero-02/source-tree-2026-10-19.json
@@ -227,6 +228,8 @@ node_modules/
 /public/static-assets/
 /scripts/public-asset-cache.d.ts
 /scripts/patient-cache-plugin.d.ts
+/scripts/patient-seo-plugin.d.ts
+/src/seo/metadata.d.ts
 /scripts/packed-home-source.d.ts
 /src/i18n/patientCopyScopes.d.ts
 
@@ -255,3 +258,6 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# About-page native source and verified per-node handoff, 2026-12-03.
+!/docs/figma-source/about/revision-2026-12-03/**

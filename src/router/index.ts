@@ -1,13 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { watch } from 'vue'
-import i18n from '@/i18n'
 import { translateSiteCopy } from '@/i18n/siteCopy'
+import i18n from '@/i18n'
 import { patientCopyScope } from '@/i18n/patientCopyScopes'
 import { resolveLocale, savedLocale } from '@/i18n/languages'
 import { useAppStore } from '@/stores/app'
 import { pendingPatientDesignRoutes } from '@/data/patientEntryAvailability'
 import { guideKeys } from '@/data/guideRoutes'
 import { onlyLanguageChanged } from './languageScroll'
+import { applyPageSeo } from '@/seo/apply'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -235,13 +236,7 @@ router.onError((error, to) => {
 })
 
 router.afterEach((_to, _from, failure) => {
-  if (!failure && ['patient-guide', 'patient-toolkit-detail', 'patient-dental-implant', 'patient-news'].includes(String(_to.name))) {
-    let canonical = document.querySelector<HTMLLinkElement>('link[rel=canonical]')
-    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical) }
-    canonical.href = `https://www.huanyumedical.com${_to.path}`
-  } else if (!failure) {
-    document.querySelector('link[rel=canonical]')?.remove()
-  }
+  if (!failure && _to.meta.side !== 'hospital') applyPageSeo(_to.fullPath, i18n.global.locale.value)
   if (!failure && document.documentElement.dataset.huanyuAppReady === 'true') window.__huanyuPatientLoad?.ready()
 })
 
@@ -253,22 +248,27 @@ router.beforeEach(async (to) => {
   // the shell in its loading-error state.
   if (pendingPatientDesignRoutes.has(to.path)) {
     if (to.path === '/visa') return { path: '/guides/visa', replace: true }
-    return { path: to.path === '/professional-report' ? '/report' : '/diseases-technologies', replace: true }
+    return { path: '/diseases-technologies', replace: true }
   }
   if (to.meta.side !== 'hospital') {
     const language = resolveLocale(to.query.lang) || resolveLocale(i18n.global.locale.value) || savedLocale()
+    if (!resolveLocale(to.query.lang) && language !== 'zh') {
+      return { path: to.path, query: { ...to.query, lang: language }, hash: to.hash }
+    }
     if (!await useAppStore().setLocale(language, patientCopyScope(to.path))) {
       throw new Error('Patient language resource failed')
     }
   }
   const title = to.meta.title as string | undefined
-  document.title = title ? `${to.meta.side==='hospital'?title:translateSiteCopy(title)} - ${to.meta.side==='hospital'?'寰宇云医':translateSiteCopy('寰宇云医')}` : translateSiteCopy('寰宇云医')
+  if (to.meta.side === 'hospital') {
+    applyPageSeo(to.fullPath)
+    document.title = title ? `${title} - ${translateSiteCopy('寰宇云医')}` : translateSiteCopy('寰宇云医')
+  }
 })
 watch(i18n.global.locale,()=>{
   const route=router.currentRoute.value
   if(route.meta.side==='hospital')return
-  const title=route.meta.title as string|undefined
-  document.title=title?`${translateSiteCopy(title)} - ${translateSiteCopy('寰宇云医')}`:translateSiteCopy('寰宇云医')
+  applyPageSeo(route.fullPath, i18n.global.locale.value)
 })
 
 export default router

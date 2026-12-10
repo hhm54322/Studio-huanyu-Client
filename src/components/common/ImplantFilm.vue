@@ -6,7 +6,7 @@ import { implantMediaCopy } from '@/i18n/implantMedia'
 defineProps<{ poster: string; playIcon: string; duration: string; logo: string }>()
 const { locale } = useSiteCopy()
 const copy = computed(() => implantMediaCopy[locale.value])
-const media = '/images/figma/dental-implants-2026-11-23/media'
+const videoUrl = '/videos/dental/implant-animation-2026-12-03.mp4'
 const enabled = ref(false)
 const player = ref<HTMLVideoElement>()
 async function play() {
@@ -21,9 +21,8 @@ async function play() {
   <div class="implant-film" data-figma-node="4542:3780">
     <video v-if="enabled" ref="player" controls playsinline tabindex="0" preload="none"
       :poster="poster" :aria-label="copy.film" data-figma-node="4542:3781">
-      <source :src="`${media}/implant-journey-v3.webm`" type="video/webm" />
-      <source :src="`${media}/implant-journey-v3.mp4`" type="video/mp4" />
-      <a :href="`${media}/implant-journey-v3.mp4`">{{ copy.film }}</a>
+      <source :src="videoUrl" type="video/mp4" />
+      <a :href="videoUrl">{{ copy.film }}</a>
     </video>
     <div v-else class="implant-film__poster" data-figma-node="4542:3781">
       <img :src="poster" width="585" height="329" alt="" loading="lazy" />

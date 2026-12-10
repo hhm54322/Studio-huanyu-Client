@@ -3,6 +3,13 @@ import { access, readFile, stat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 
+// The finalized 5112:71 replacement has no old specialty-dialog entrances.
+// Its native hidden nodes remain covered by the current source audit.
+if ((await readFile(join(process.cwd(),'docs/figma-page-specs/about.md'),'utf8')).includes('5112:71')) {
+  console.log('Historical About specialty dialogs archived; current source coverage is checked by audit-about-current.mjs.')
+  process.exit(0)
+}
+
 const root = process.cwd()
 const date = '2026-10-29'
 const source = join(root, `docs/figma-source/about/specialties-revision-${date}`)

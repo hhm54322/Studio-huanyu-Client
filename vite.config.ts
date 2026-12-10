@@ -12,6 +12,7 @@ import { patientCachePlugin } from './scripts/patient-cache-plugin'
 import { patientLocalePlugin } from './scripts/patient-locale-plugin.mjs'
 import { patientCopyViews } from './src/i18n/patientCopyScopes'
 import { guideKeys, guidePath } from './src/data/guideRoutes'
+import { patientSeoPlugin } from './scripts/patient-seo-plugin'
 
 const assetCache = publicAssetCache(fileURLToPath(new URL('./public', import.meta.url)))
 
@@ -200,6 +201,7 @@ export default defineConfig({
     packedHomeSourcePlugin(assetCache.rewrite),
     patientEntryPreloadPlugin(),
     assetCache.plugin,
+    patientSeoPlugin(),
     patientCachePlugin(),
     vue(),
     tailwindcss(),

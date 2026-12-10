@@ -1,0 +1,332 @@
+{
+  "sourceFrame": "5113:133",
+  "sourceUrl": "https://www.figma.com/design/s6gMozOqPBJFujindYruwb/%E5%AF%B0%E5%AE%87%E4%BA%91%E5%8C%BB?node-id=5113-133&m=dev",
+  "extractionDate": "2026-12-03",
+  "source": "Expanded Figma Dev Mode Layers, complete parent-first UI index checked against official native export",
+  "nodes": [
+    {
+      "index": 0,
+      "level": 0,
+      "name": "与国际保险...压力-开始评估",
+      "nodeId": "5113:133",
+      "parentNodeId": null,
+      "id": "5113:133",
+      "siblingOrder": 0
+    },
+    {
+      "index": 1,
+      "level": 1,
+      "name": "Container",
+      "nodeId": "5113:134",
+      "parentNodeId": "5113:133",
+      "id": "5113:134",
+      "siblingOrder": 0
+    },
+    {
+      "index": 2,
+      "level": 1,
+      "name": "Dialog",
+      "nodeId": "5113:135",
+      "parentNodeId": "5113:133",
+      "id": "5113:135",
+      "siblingOrder": 1
+    },
+    {
+      "index": 3,
+      "level": 2,
+      "name": "Container",
+      "nodeId": "5113:136",
+      "parentNodeId": "5113:135",
+      "id": "5113:136",
+      "siblingOrder": 0
+    },
+    {
+      "index": 4,
+      "level": 3,
+      "name": "Heading 2",
+      "nodeId": "5113:137",
+      "parentNodeId": "5113:136",
+      "id": "5113:137",
+      "siblingOrder": 0
+    },
+    {
+      "index": 5,
+      "level": 4,
+      "name": "免费远程二次评估",
+      "nodeId": "5113:138",
+      "parentNodeId": "5113:137",
+      "id": "5113:138",
+      "siblingOrder": 0
+    },
+    {
+      "index": 6,
+      "level": 3,
+      "name": "Paragraph",
+      "nodeId": "5113:139",
+      "parentNodeId": "5113:136",
+      "id": "5113:139",
+      "siblingOrder": 1
+    },
+    {
+      "index": 7,
+      "level": 4,
+      "name": "上传病历，3 分钟拿到 AI 评估报告，并由医学医生复核。不收费，也不急于让你做决定。",
+      "nodeId": "5113:140",
+      "parentNodeId": "5113:139",
+      "id": "5113:140",
+      "siblingOrder": 0
+    },
+    {
+      "index": 8,
+      "level": 2,
+      "name": "Form",
+      "nodeId": "5113:141",
+      "parentNodeId": "5113:135",
+      "id": "5113:141",
+      "siblingOrder": 1
+    },
+    {
+      "index": 9,
+      "level": 3,
+      "name": "Label",
+      "nodeId": "5113:142",
+      "parentNodeId": "5113:141",
+      "id": "5113:142",
+      "siblingOrder": 0
+    },
+    {
+      "index": 10,
+      "level": 4,
+      "name": "称呼",
+      "nodeId": "5113:143",
+      "parentNodeId": "5113:142",
+      "id": "5113:143",
+      "siblingOrder": 0
+    },
+    {
+      "index": 11,
+      "level": 4,
+      "name": "Text Input",
+      "nodeId": "5113:144",
+      "parentNodeId": "5113:142",
+      "id": "5113:144",
+      "siblingOrder": 1
+    },
+    {
+      "index": 12,
+      "level": 5,
+      "name": "请输入您的称呼",
+      "nodeId": "5113:145",
+      "parentNodeId": "5113:144",
+      "id": "5113:145",
+      "siblingOrder": 0
+    },
+    {
+      "index": 13,
+      "level": 3,
+      "name": "Label",
+      "nodeId": "5113:146",
+      "parentNodeId": "5113:141",
+      "id": "5113:146",
+      "siblingOrder": 1
+    },
+    {
+      "index": 14,
+      "level": 4,
+      "name": "联系方式",
+      "nodeId": "5113:147",
+      "parentNodeId": "5113:146",
+      "id": "5113:147",
+      "siblingOrder": 0
+    },
+    {
+      "index": 15,
+      "level": 4,
+      "name": "Text Input",
+      "nodeId": "5113:148",
+      "parentNodeId": "5113:146",
+      "id": "5113:148",
+      "siblingOrder": 1
+    },
+    {
+      "index": 16,
+      "level": 5,
+      "name": "邮箱或电话号码",
+      "nodeId": "5113:149",
+      "parentNodeId": "5113:148",
+      "id": "5113:149",
+      "siblingOrder": 0
+    },
+    {
+      "index": 17,
+      "level": 3,
+      "name": "Label",
+      "nodeId": "5113:150",
+      "parentNodeId": "5113:141",
+      "id": "5113:150",
+      "siblingOrder": 2
+    },
+    {
+      "index": 18,
+      "level": 4,
+      "name": "病历文件",
+      "nodeId": "5113:151",
+      "parentNodeId": "5113:150",
+      "id": "5113:151",
+      "siblingOrder": 0
+    },
+    {
+      "index": 19,
+      "level": 4,
+      "name": "Text",
+      "nodeId": "5113:152",
+      "parentNodeId": "5113:150",
+      "id": "5113:152",
+      "siblingOrder": 1
+    },
+    {
+      "index": 20,
+      "level": 5,
+      "name": "Icon",
+      "nodeId": "5113:153",
+      "parentNodeId": "5113:152",
+      "id": "5113:153",
+      "siblingOrder": 0
+    },
+    {
+      "index": 21,
+      "level": 6,
+      "name": "Vector",
+      "nodeId": "5113:154",
+      "parentNodeId": "5113:153",
+      "id": "5113:154",
+      "siblingOrder": 0
+    },
+    {
+      "index": 22,
+      "level": 6,
+      "name": "Vector",
+      "nodeId": "5113:155",
+      "parentNodeId": "5113:153",
+      "id": "5113:155",
+      "siblingOrder": 1
+    },
+    {
+      "index": 23,
+      "level": 6,
+      "name": "Vector",
+      "nodeId": "5113:156",
+      "parentNodeId": "5113:153",
+      "id": "5113:156",
+      "siblingOrder": 2
+    },
+    {
+      "index": 24,
+      "level": 5,
+      "name": "Text",
+      "nodeId": "5113:157",
+      "parentNodeId": "5113:152",
+      "id": "5113:157",
+      "siblingOrder": 1
+    },
+    {
+      "index": 25,
+      "level": 6,
+      "name": "选择 PDF、Word 或图片文件",
+      "nodeId": "5113:158",
+      "parentNodeId": "5113:157",
+      "id": "5113:158",
+      "siblingOrder": 0
+    },
+    {
+      "index": 26,
+      "level": 3,
+      "name": "Frame 643",
+      "nodeId": "5113:159",
+      "parentNodeId": "5113:141",
+      "id": "5113:159",
+      "siblingOrder": 3
+    },
+    {
+      "index": 27,
+      "level": 4,
+      "name": "Button",
+      "nodeId": "5113:160",
+      "parentNodeId": "5113:159",
+      "id": "5113:160",
+      "siblingOrder": 0
+    },
+    {
+      "index": 28,
+      "level": 5,
+      "name": "开始评估",
+      "nodeId": "5113:161",
+      "parentNodeId": "5113:160",
+      "id": "5113:161",
+      "siblingOrder": 0
+    },
+    {
+      "index": 29,
+      "level": 5,
+      "name": "Icon",
+      "nodeId": "5113:162",
+      "parentNodeId": "5113:160",
+      "id": "5113:162",
+      "siblingOrder": 1
+    },
+    {
+      "index": 30,
+      "level": 6,
+      "name": "Vector",
+      "nodeId": "5113:163",
+      "parentNodeId": "5113:162",
+      "id": "5113:163",
+      "siblingOrder": 0
+    },
+    {
+      "index": 31,
+      "level": 6,
+      "name": "Vector",
+      "nodeId": "5113:164",
+      "parentNodeId": "5113:162",
+      "id": "5113:164",
+      "siblingOrder": 1
+    },
+    {
+      "index": 32,
+      "level": 2,
+      "name": "Button",
+      "nodeId": "5113:165",
+      "parentNodeId": "5113:135",
+      "id": "5113:165",
+      "siblingOrder": 2
+    },
+    {
+      "index": 33,
+      "level": 3,
+      "name": "Icon",
+      "nodeId": "5113:166",
+      "parentNodeId": "5113:165",
+      "id": "5113:166",
+      "siblingOrder": 0
+    },
+    {
+      "index": 34,
+      "level": 4,
+      "name": "Vector",
+      "nodeId": "5113:167",
+      "parentNodeId": "5113:166",
+      "id": "5113:167",
+      "siblingOrder": 0
+    },
+    {
+      "index": 35,
+      "level": 4,
+      "name": "Vector",
+      "nodeId": "5113:168",
+      "parentNodeId": "5113:166",
+      "id": "5113:168",
+      "siblingOrder": 1
+    }
+  ]
+}
