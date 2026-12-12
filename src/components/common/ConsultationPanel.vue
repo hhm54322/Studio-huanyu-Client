@@ -117,7 +117,7 @@ async function submit() {
   const values = { schemaVersion: 2 as const, name: flow.value.name.trim(), contact: normalizeConsultationPhone(flow.value.contact)!,
     country: flow.value.country, topic: flow.value.topic, reportStatus: flow.value.reportStatus, budget: flow.value.budget,
     timeWindow: flow.value.timeWindow, locale: locale.value, mode: usedGuide.value ? 'guided' as const : 'quick' as const,
-    handoffReason: directIntent.value, sourceContext: contactSource(context(usedGuide.value ? 'm08-consultation' : 'm06-consultation')) }
+    handoffReason: directIntent.value, sourceContext: contactSource(context(usedGuide.value ? 'm08-consultation' : 'm06-consultation'), { includeSearchQuery: true }) }
   const serialized = JSON.stringify(values)
   if (!requestId || serialized !== lastPayload) { requestId = crypto.randomUUID(); lastPayload = serialized }
   const payload: ConsultationPayload = { requestId, ...values, concern: summaryLines().slice(1).join('；') }

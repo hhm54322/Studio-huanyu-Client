@@ -1,21 +1,11 @@
 import { resolveLocale, type Locale } from '@/i18n/languages'
 import { resolveContactTopic, type ContactTopic } from '@/data/contactTopics'
+import { readLeadAcquisition, type LeadAcquisition } from '@/utils/leadAcquisition'
+import { readAttribution, type ContactAttribution } from '@/utils/contactAttribution'
+
+export { attributionFields, readAttribution, type ContactAttribution } from '@/utils/contactAttribution'
 
 export const contactAttributionKey = 'huanyu.contact-attribution.v1'
-export const attributionFields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'source_id'] as const
-export type ContactAttribution = Partial<Record<(typeof attributionFields)[number], string>>
-
-// Marketing identifiers only: bounded public labels, no raw URLs/query strings,
-// click IDs, personal details or control characters. A new campaign replaces
-// the entire preceding campaign, so two ads can never be accidentally merged.
-const marketingLabel = (value: unknown) => typeof value === 'string' && /^[\p{L}\p{N}_. -]{1,80}$/u.test(value.trim()) ? value.trim() : undefined
-export function readAttribution(query: Record<string, unknown>): ContactAttribution | undefined {
-  if (!attributionFields.some(key => Object.prototype.hasOwnProperty.call(query, key))) return
-  return Object.fromEntries(attributionFields.flatMap(key => {
-    const value = marketingLabel(query[key])
-    return value ? [[key, value]] : []
-  }))
-}
 export function parseStoredAttribution(value: string | null): ContactAttribution {
   try { const saved: unknown = JSON.parse(value || '{}'); return saved && typeof saved === 'object' && !Array.isArray(saved) ? readAttribution(saved as Record<string, unknown>) || {} : {} } catch { return {} }
 }
@@ -25,15 +15,27 @@ export interface WhatsAppContext {
   topic: ContactTopic
   country?: string
   page: string
+  contactPath?: string
   entry: string
   attribution: ContactAttribution
+  acquisition?: LeadAcquisition
 }
-export function contactSource(context: WhatsAppContext): string {
+export function contactSource(context: WhatsAppContext, options: { includeSearchQuery?: boolean } = {}): string {
+  const acquisition = readLeadAcquisition(context.acquisition)
+  const parameters = acquisition ? acquisition.campaign : readAttribution(context.attribution)
   return [
     'HY1', `lang=${resolveLocale(context.locale) || 'zh'}`, `topic=${resolveContactTopic(context.topic) || 'general'}`,
     `page=${context.page}`, `entry=${context.entry}`,
     ...(contactCountry(context.country) ? [`country=${contactCountry(context.country)}`] : []),
-    ...Object.entries(readAttribution(context.attribution) || {}).map(([key, value]) => `${key}=${value}`),
+    ...(acquisition ? [`channel=${acquisition.channel}`] : []),
+    ...(acquisition?.landing ? [`landing=${acquisition.landing}`] : []),
+    ...(acquisition?.landingLanguage ? [`landing_lang=${acquisition.landingLanguage}`] : []),
+    ...(acquisition?.referrer ? [`ref=${acquisition.referrer}`] : []),
+    ...(acquisition?.referrerPath ? [`ref_path=${acquisition.referrerPath}`] : []),
+    ...(acquisition?.paidPlatform ? [`ads=${acquisition.paidPlatform}`] : []),
+    ...(context.contactPath ? [`contact_path=${context.contactPath}`] : []),
+    ...(options.includeSearchQuery && acquisition?.searchQuery ? [`search_query=${acquisition.searchQuery}`] : []),
+    ...Object.entries(parameters || {}).map(([key, value]) => `${key}=${value}`),
   ].join(' | ')
 }
 export function whatsAppPrefillUrl(base: string, message: string): string {

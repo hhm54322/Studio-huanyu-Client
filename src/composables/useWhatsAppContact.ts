@@ -6,6 +6,7 @@ import { resolveLocale } from '@/i18n/languages'
 import { resolveContactTopic } from '@/data/contactTopics'
 import { publicContacts } from '@/data/publicContacts'
 import { useContactAnalytics } from '@/composables/useContactAnalytics'
+import { getLeadAcquisition, publicAcquisitionPath } from '@/utils/leadAcquisition'
 import { contactAttributionKey, contactCountry, contactSource, parseStoredAttribution, readAttribution, whatsAppPrefillUrl, type ContactAttribution, type WhatsAppContext } from '@/utils/whatsappContact'
 
 export const patientContactKey: InjectionKey<ReturnType<typeof providePatientContact>> = Symbol('patient-contact')
@@ -13,6 +14,7 @@ export const patientContactKey: InjectionKey<ReturnType<typeof providePatientCon
 /** One route/i18n watcher per patient shell, rather than one per source-tree node. */
 export function providePatientContact() {
   const route = useRoute(), { t, locale } = useI18n(), app = useAppStore()
+  const acquisition = getLeadAcquisition()
   let saved: ContactAttribution = {}
   try { saved = parseStoredAttribution(sessionStorage.getItem(contactAttributionKey)) } catch { /* Storage is optional. */ }
   const attribution = shallowRef(saved)
@@ -42,8 +44,9 @@ export function providePatientContact() {
     || (route.path.startsWith('/dental') ? 'dental' : resolveContactTopic(landingTopic.value) || 'general'))
   const metadata = (entry: string): WhatsAppContext => ({
     locale: resolveLocale(locale.value) || 'zh', topic: topic.value, country: country.value,
-    // Strip all query/hash data. Only the public route name is carried over.
-    page: String(route.name || 'patient'), entry, attribution: attribution.value,
+    page: String(route.name || 'patient'),
+    contactPath: publicAcquisitionPath(new URL(route.fullPath, location.origin)),
+    entry, attribution: attribution.value, acquisition,
   })
   const href = (entry: string) => {
     const context = metadata(entry)
