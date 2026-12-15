@@ -9,7 +9,10 @@ const cache = new Map()
 function load(file) {
   if (cache.has(file)) return cache.get(file)
   const module = { exports: {} }
-  const requireLocal = name => name.startsWith('@/') ? load(path.join(root, 'src', name.slice(2) + '.ts')) : require(path.resolve(path.dirname(file), name))
+  const requireLocal = name => {
+    const target = name.startsWith('@/') ? path.join(root, 'src', name.slice(2)) : path.resolve(path.dirname(file), name)
+    return fs.existsSync(target + '.ts') ? load(target + '.ts') : require(target)
+  }
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText
   vm.runInThisContext(`(function(module,exports,require){${code}\n})`, { filename: file })(module, module.exports, requireLocal)
   cache.set(file, module.exports)

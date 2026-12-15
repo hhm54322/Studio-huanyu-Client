@@ -119,7 +119,7 @@ function onMobileClick(event: MouseEvent) {
 }
 async function switchLang(code: Locale) {
   const restoreFocus = header.value?.contains(document.activeElement)
-  if (!await store.setLocale(code)) return
+  if (!await store.selectLocale(code)) return
   close()
   await router.replace({ query: { ...route.query, lang: code }, hash: route.hash })
   if (restoreFocus) languageButton.value?.focus({ preventScroll: true })

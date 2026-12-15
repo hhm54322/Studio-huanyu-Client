@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { guideKeys, guidePath } from '../src/data/guideRoutes'
 import { privateQueryPattern } from '../src/seo/metadata'
+import { defaultPatientLocale, patientLanguages } from '../src/i18n/languages'
 
 // Public shells are build-generated and contain no patient data. API, report,
 // authentication, expert and administration navigations stay network-only.
@@ -41,6 +42,8 @@ export function patientCachePlugin(): Plugin {
           .replace('__PUBLIC_ROUTES__', JSON.stringify(publicPatientRoutes))
           .replace('__SHELL_URL__', JSON.stringify(shell))
           .replace('__SEO_SHELLS__', JSON.stringify(publicShells))
+          .replace('__PATIENT_DEFAULT_LOCALE__', JSON.stringify(defaultPatientLocale))
+          .replace('__PATIENT_LOCALES__', JSON.stringify(patientLanguages.map(({ code }) => code)))
           .replace('__PRIVATE_QUERY_PATTERN__', JSON.stringify(privateQueryPattern))
         this.emitFile({ type: 'asset', fileName: 'patient-cache-sw.js', source: worker })
       },

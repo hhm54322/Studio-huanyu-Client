@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { savedLocale, type Locale } from '@/i18n/languages'
+import { rememberPatientLocale, savedLocale, type Locale } from '@/i18n/languages'
 import i18n, { ensurePatientLocale } from '@/i18n'
 export type { Locale } from '@/i18n/languages'
 
@@ -33,7 +33,12 @@ export const useAppStore = defineStore('app', () => {
     i18n.global.locale.value = lang
     document.documentElement.lang = lang
     document.documentElement.dataset.patientLocale = lang
-    try { localStorage.setItem('locale', lang) } catch { /* Language switching also works in private browsing. */ }
+    return true
+  }
+
+  async function selectLocale(lang: Locale) {
+    if (!await setLocale(lang)) return false
+    rememberPatientLocale(lang)
     return true
   }
 
@@ -50,6 +55,7 @@ export const useAppStore = defineStore('app', () => {
     locale,
     isMobile,
     setLocale,
+    selectLocale,
     localeLoadError,
     initResponsive,
     destroyResponsive,

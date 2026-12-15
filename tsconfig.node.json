@@ -23,6 +23,7 @@
     "scripts/packed-home-source.ts",
     "scripts/public-asset-cache.ts",
     "scripts/patient-cache-plugin.ts",
+    "src/i18n/languages.ts",
     "src/i18n/patientCopyScopes.ts",
     "src/data/guideRoutes.ts",
     "scripts/patient-seo-plugin.ts",

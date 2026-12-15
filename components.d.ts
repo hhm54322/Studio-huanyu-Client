@@ -60,6 +60,7 @@ declare module 'vue' {
     PatientHeader: typeof import('./src/components/layout/PatientHeader.vue')['default']
     PatientLayout: typeof import('./src/components/layout/PatientLayout.vue')['default']
     PhysicianProfileDialog: typeof import('./src/components/common/PhysicianProfileDialog.vue')['default']
+    ReportCoverage: typeof import('./src/components/common/ReportCoverage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SectionHeading: typeof import('./src/components/common/SectionHeading.vue')['default']

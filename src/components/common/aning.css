@@ -1,0 +1,368 @@
+.aning {
+  background: #f5f8fb;
+  color: #25394c;
+  overflow-wrap: anywhere;
+  font:
+    15px/1.75 'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  padding: 24px 0 64px;
+}
+.aning article {
+  width: min(100% - 36px, 1000px);
+  margin: auto;
+  background: white;
+  padding: clamp(12px, 4vw, 42px);
+  border-radius: 18px;
+}
+.aning :is(h1, h2, h3, h4, strong, b) {
+  font-weight: 700;
+  line-height: 1.5;
+  color: #113f6d;
+}
+.aning h1 {
+  font-size: clamp(23px, 3vw, 33px);
+  margin: 16px 0;
+}
+.aning h2 {
+  font-size: clamp(19px, 2.2vw, 24px);
+  border-inline-start: 5px solid #ed781c;
+  padding-left: 12px;
+  margin-bottom: 18px;
+}
+.aning h3 {
+  font-size: 18px;
+  margin: 12px 0;
+}
+.aning section {
+  padding-top: 30px;
+  border-top: 1px solid #e2e8ef;
+  margin-top: 30px;
+}
+.aning p {
+  margin: 8px 0;
+}
+.aning small {
+  display: block;
+  color: #5c748c;
+  font-size: 13px;
+}
+.aning .cover,
+.aning footer {
+  background:
+    radial-gradient(circle at 102% 0, #ffffff20 0 20%, transparent 20.1%),
+    linear-gradient(115deg, #0f3969, #195992);
+  color: white;
+  padding: clamp(16px, 3vw, 34px);
+  border-radius: 15px;
+}
+.aning :is(.cover, footer) :is(h1, h2, h3, b, small) {
+  color: white;
+}
+.aning .chips,
+.aning .tools,
+.aning .legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 14px 0;
+}
+.aning .tools {
+  justify-content: space-between;
+  margin-top: 0;
+}
+.aning :is(button, a) {
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.aning .chips > * {
+  display: inline-block;
+  border-radius: 18px;
+  background: #ffffff21;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.aning .cover .chips a {
+  color: #331900;
+  background: #ffad5e;
+  text-decoration: none;
+}
+.aning .grid,
+.aning .intro,
+.aning .ringArea,
+.aning .bars,
+.aning .wait {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 18px 0;
+}
+.aning .intro,
+.aning .ringArea {
+  grid-template-columns: minmax(145px, 28%) minmax(0, 1fr);
+}
+.aning .intro aside {
+  padding: 22px 12px;
+  border-radius: 16px;
+  text-align: center;
+  background: #fff4e7;
+}
+.aning .intro strong {
+  font: 800 44px/1.2 Arial;
+  color: #bb4c09;
+}
+.aning meter {
+  width: 90%;
+  accent-color: #ef751d;
+}
+.aning .card,
+.aning .metric,
+.aning .doctor {
+  border: 1px solid #dce6ef;
+  padding: 18px;
+  border-radius: 13px;
+}
+.aning .metric,
+.aning .info,
+.aning .note {
+  background: #eff5fc;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 12px 0;
+}
+.aning .metric {
+  text-align: center;
+  background: #f7fafd;
+  margin: 6px 0;
+}
+.aning .left {
+  text-align: left;
+}
+.aning .note,
+.aning .sum,
+.aning .grid .card:first-child:not(.cover *) {
+  background: #fff6ed;
+  border-color: #ffd4ad;
+  color: #803906;
+}
+.aning .note {
+  border-inline-start: 4px solid #ed781c;
+}
+.aning .ringArea {
+  align-items: center;
+}
+.aning .ringArea svg {
+  max-width: 235px;
+  width: 100%;
+  margin: auto;
+}
+.aning .bars {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  text-align: center;
+}
+.aning .bars > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 6px;
+  font-size: 13px;
+}
+.aning .bars i,
+.aning .wait i {
+  display: block;
+  border-radius: 7px;
+  height: 12px;
+}
+.aning .wait {
+  grid-template-columns: 1fr 3fr;
+}
+.aning .scroll {
+  overflow: auto;
+  margin: 15px 0;
+  border-radius: 11px;
+  border: 1px solid #e6edf4;
+}
+.aning table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 620px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.aning :is(td, th) {
+  padding: 13px;
+  text-align: left;
+  vertical-align: top;
+}
+.aning thead {
+  background: #103c6b;
+  color: white;
+}
+.aning tr:nth-child(even):not(.sum) {
+  background: #f4f8fc;
+}
+.aning .legend {
+  justify-content: center;
+}
+.aning .legend button {
+  text-decoration: none;
+}
+.aning button[aria-pressed='false'] {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.aning .hospital,
+.aning .offer {
+  margin-block: 24px;
+}
+.aning .hospital h3 {
+  margin: -18px -18px 15px;
+  background: #103c6b;
+  color: white;
+  border-radius: 12px 12px 0 0;
+  padding: 16px;
+}
+.aning .hospital:first-of-type h3 {
+  background: #b94c08;
+}
+.aning .hospital span {
+  background: #edf4fa;
+}
+.aning .doctor {
+  border: 0;
+  border-inline-start: 3px solid #dce6ef;
+  margin: 8px 0;
+}
+.aning .cover .card {
+  background: #ffffff18;
+  border-color: #ffffff45;
+}
+.aning .featured {
+  border: 2px solid #ee7823;
+}
+.aning .offer h3 {
+  font-size: 25px;
+  color: #bb4c09;
+}
+.aning .question {
+  border-bottom: 1px solid #dae3ec;
+  padding: 10px 0;
+}
+.aning .question button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 0;
+  color: #123e67;
+  text-decoration: none;
+}
+.aning footer {
+  border-radius: 0;
+  border-top: 8px solid #ed781c;
+  font-size: 14px;
+}
+.aning #materials {
+  scroll-margin-top: 100px;
+}
+.patient-shell__body:has([data-free-report-result]) > footer {
+  display: none;
+}
+@media (max-width: 630px) {
+  .aning article {
+    width: calc(100% - 16px);
+  }
+  .aning .grid,
+  .aning .intro,
+  .aning .ringArea,
+  .aning .wait {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .aning .bars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aning .card {
+    padding: 14px;
+  }
+  .aning .hospital h3 {
+    margin: -14px -14px 12px;
+  }
+}
+@media print {
+  body:has(.aning) .patient-shell__body > :not(main),
+  .aning .tools {
+    display: none !important;
+  }
+  .aning {
+    font: 10pt/1.55 sans-serif;
+    color: #192939;
+    background: white;
+    padding: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .aning article {
+    width: 100%;
+    padding: 0;
+  }
+  .aning .scroll {
+    overflow: visible;
+  }
+  .aning table {
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 8pt;
+  }
+  .aning :is(th, td) {
+    padding: 5px;
+  }
+  .aning :is(h2, h3) {
+    break-after: avoid;
+  }
+  .aning
+    :is(
+      tr,
+      .doctor,
+      .intro,
+      .cover,
+      .offer,
+      .metric,
+      .bars,
+      .question,
+      .ringArea,
+      footer,
+      svg,
+      .note,
+      .info,
+      .hospital
+    ) {
+    break-inside: avoid;
+  }
+  .aning .question p {
+    display: block !important;
+  }
+  .aning section {
+    margin-top: 10px;
+    padding-top: 14px;
+  }
+  .aning .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aning .bars {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .aning .card,
+  .aning .metric {
+    padding: 10px;
+  }
+  .aning .hospital h3 {
+    margin: -10px -10px 10px;
+  }
+  .aning svg[role='img'] {
+    max-height: 95mm;
+  }
+}

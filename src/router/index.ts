@@ -3,7 +3,7 @@ import { watch } from 'vue'
 import { translateSiteCopy } from '@/i18n/siteCopy'
 import i18n from '@/i18n'
 import { patientCopyScope } from '@/i18n/patientCopyScopes'
-import { resolveLocale, savedLocale } from '@/i18n/languages'
+import { defaultPatientLocale, resolveLocale, savedLocale } from '@/i18n/languages'
 import { useAppStore } from '@/stores/app'
 import { pendingPatientDesignRoutes } from '@/data/patientEntryAvailability'
 import { guideKeys } from '@/data/guideRoutes'
@@ -248,7 +248,7 @@ router.afterEach((_to, _from, failure) => {
 
 // Resolve the complete target-page copy before committing navigation. A slow
 // or failed pack never exposes untranslated UI or overwrites a newer choice.
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
   // Unreleased destinations must fail gracefully when a stale bookmark or
   // external link opens them directly; aborting the first navigation leaves
   // the shell in its loading-error state.
@@ -258,8 +258,9 @@ router.beforeEach(async (to) => {
   }
   if (to.meta.side !== 'hospital') {
     const requested = resolveLocale(to.query.lang)
-    const language = requested || resolveLocale(i18n.global.locale.value) || savedLocale()
-    if (!requested && language !== 'zh') {
+    const inPatientSite = Boolean(from.name) && from.meta.side !== 'hospital'
+    const language = requested || (inPatientSite && resolveLocale(i18n.global.locale.value)) || savedLocale()
+    if (!requested && (language !== defaultPatientLocale || to.query.lang !== undefined)) {
       return { path: to.path, query: { ...to.query, lang: language }, hash: to.hash }
     }
     if (!await useAppStore().setLocale(language, patientCopyScope(to.path))) {

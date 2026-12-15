@@ -159,3 +159,13 @@ Direct exports are byte-preserved. Figma returned `Failed to export` for six par
 ## 2026-12-01 手机布局复测
 
 - 使用本地模拟的报告响应，检查录入页、生成结果与专业版示例的 13 个标签。五语 390px 及宽度专项记录见 `artifacts/mobile-audit-20261201/report-i18n/states.json`、`artifacts/mobile-audit-20261201/report/results.json`。
+
+### 2026-12-15 费用对比功能修复（实时设计核验待完成）
+
+连接停在 tab-discovery。当前 IAB 无源标签，open_in_codex 不提供隐藏打开选项。未打开可见页。用已有导出 (87) 做辅助比对，不能替代本次实时导出。artifacts/figma-source-gate/report-cost-check.json 对报告 5249:54 记录了页脚 5249:1012 及新增 5394:1603、5394:1604 的变化，不更新原锁。比较区域和所引依赖没有发生变化。
+
+复用原 report-native-properties.json、report-node-mapping.json 的 5249:245、250、341–384。344 为 1054×521，345 为 574×491，346 网格居中，349–352 正方形边长 316/238/160/82 旋转 45 度，边线 #e5eaef。353–367 使用 2px 线、8px 点，曲线 #2563eb/#dd6b20/#f4a261，368–371 轴字 14px #6b7280，372–381 图例可切换。沿用表格和折叠块。临床数据不足时仅显示各字段的信息覆盖情况，不从文字推算疗效或国家排名。未做页面改版。
+
+### 2026-12-15 免费评估结果模板更新
+
+甲方《来华就医可行性评估报告_阿宁（新））》取代上文免费结果页的旧章节和四轴信息覆盖图。表单和付费专业报告不在本次变更范围。FreeReportResult.vue 按 PDF 内容顺序排版，ReportCoverage.vue 改为五轴方案比较，未知数据保留缺口。打印随内容长度分页。医疗费用按明细加总，生活费单列，禁止将样稿价格、评分或患者预后当默认值。旧报告由 src/utils/aning.ts 适配，不覆盖存档。隐藏页用两份脱敏测试结果验证 320 / 390 / 1440 像素宽度、图例开关、FAQ 展开。未验收打印分页。

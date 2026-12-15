@@ -7,6 +7,10 @@ export const patientLanguages = [
   { code: 'pt', label: 'Português', short: 'PT', flag: '🇵🇹' },
 ] as const
 export type Locale = (typeof patientLanguages)[number]['code']
+export const defaultPatientLocale: Locale = 'en'
+// The old "locale" key recorded automatic Chinese loads as user choices.
+// Start a separate preference for deliberate language switches only.
+export const patientLocalePreferenceKey = 'huanyu.patient-locale.v1'
 
 export function resolveLocale(value: unknown): Locale | undefined {
   if (typeof value !== 'string') return
@@ -15,5 +19,15 @@ export function resolveLocale(value: unknown): Locale | undefined {
 }
 
 export function savedLocale(): Locale {
+  try { return resolveLocale(localStorage.getItem(patientLocalePreferenceKey)) || defaultPatientLocale }
+  catch { return defaultPatientLocale }
+}
+
+export function rememberPatientLocale(locale: Locale) {
+  try { localStorage.setItem(patientLocalePreferenceKey, locale) } catch { /* Storage is optional. */ }
+}
+
+export function initialAppLocale(path: string): Locale {
+  if (!/^\/hospital(?:\/|$)/.test(path)) return savedLocale()
   try { return resolveLocale(localStorage.getItem('locale')) || 'zh' } catch { return 'zh' }
 }

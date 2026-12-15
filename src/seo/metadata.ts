@@ -1,8 +1,9 @@
 import catalog from './catalog.json'
+import { defaultPatientLocale, patientLanguages, resolveLocale, type Locale } from '../i18n/languages'
 
 export const seoOrigin = 'https://www.huanyumedical.com'
-export const seoLanguages = ['zh', 'en', 'id', 'ms', 'pt'] as const
-export type SeoLanguage = typeof seoLanguages[number]
+export const seoLanguages = patientLanguages.map(({ code }) => code)
+export type SeoLanguage = Locale
 type PageCopy = Record<SeoLanguage, [string, string]>
 const pages: Record<string, PageCopy> = catalog as unknown as Record<string, PageCopy>
 export const privateQueryPattern = '^(?:submissionNo|sourceSubmissionNo|token|auth|code|session|patient|report|order|payment)'
@@ -40,8 +41,7 @@ const privateCopy: PageCopy = {
   pt: ['Relatórios Médicos & Preparação de Documentos | Univadoc', 'Consulte o seu relatório médico ou prepare documentos para avaliação. Contacte a Univadoc para esclarecer necessidades de cuidados.'],
 }
 export function seoLanguage(value: string | null | undefined): SeoLanguage {
-  const language = value?.toLowerCase().split(/[-_]/)[0]
-  return seoLanguages.includes(language as SeoLanguage) ? language as SeoLanguage : 'zh'
+  return resolveLocale(value) || defaultPatientLocale
 }
 export function isPrivatePatientUrl(url: URL): boolean {
   return [...url.searchParams.keys()].some(key => privateQuery.test(key))
@@ -65,13 +65,13 @@ export function publicSeoPath(url: URL): string {
 export function pageSeo(input: string, preferredLanguage?: string) {
   const url = new URL(input, seoOrigin)
   const path = publicSeoPath(url)
-  const language = seoLanguage(preferredLanguage || url.searchParams.get('lang'))
+  const language = seoLanguage(preferredLanguage || url.searchParams.get('lang') || (/^\/hospital(?:\/|$)/.test(path) ? 'zh' : undefined))
   const indexable = Boolean(pages[path]) && !isPrivatePatientUrl(url)
   const [title, description] = (indexable ? pages[path]! : privateCopy)[language]
   const canonical = indexable ? localizedSeoUrl(path, language) : null
   const alternates = indexable ? [
     ...seoLanguages.map(lang => ({ language: htmlLanguages[lang], url: localizedSeoUrl(path, lang) })),
-    { language: 'x-default', url: localizedSeoUrl(path, 'en') },
+    { language: 'x-default', url: localizedSeoUrl(path, defaultPatientLocale) },
   ] : []
   const organization = {
     '@type': 'Organization', '@id': `${seoOrigin}/#organization`, name: 'Univadoc', alternateName: '寰宇云医',

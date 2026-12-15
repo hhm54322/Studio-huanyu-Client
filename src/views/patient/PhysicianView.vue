@@ -161,7 +161,7 @@ async function keydown(event: KeyboardEvent) {
   else if (event.key === 'End') next = physicianFilters.length - 1
   if (next !== null) { event.preventDefault(); department.value = ''; filter.value = next; await nextTick(); page.value?.querySelector<HTMLElement>(`[data-figma-node="${physicianFilters[next]!.id}"]`)?.focus({ preventScroll: true }); void bindMotion() }
 }
-async function changeLanguage(code: Locale) { if(await app.setLocale(code)){languageMenu.value = false;await router.replace({query:{...route.query,lang:code},hash:route.hash})} }
+async function changeLanguage(code: Locale) { if(await app.selectLocale(code)){languageMenu.value = false;await router.replace({query:{...route.query,lang:code},hash:route.hash})} }
 function outside(event: MouseEvent) { if (!(event.target as HTMLElement).closest('.physician-languages,[data-figma-node="1689:5425"]')) languageMenu.value = false }
 
 onMounted(() => { window.addEventListener('resize', resize, { passive: true }); document.addEventListener('click', outside); void bindMotion() })

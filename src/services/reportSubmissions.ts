@@ -173,6 +173,7 @@ export type AdvancedCareInsights = {
 }
 
 export type GeneratedReport = {
+  aning?: import("./aning").AningReport
   id: string
   date: string
   subtitle: string
@@ -184,6 +185,8 @@ export type GeneratedReport = {
     name: string
     fee: string
     wait: string
+    prognosis?: string
+    feeReview?: boolean
     tech: string
     service: string
     visa: string

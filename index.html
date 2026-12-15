@@ -1,12 +1,24 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#C05621" />
-    <meta name="description" content="寰宇云医为国际患者提供来华就医协调服务，涵盖专科诊疗、牙科、医院与医生匹配、病历整理、费用沟通及就医行程支持，协助您了解治疗选择与赴华准备。" />
-    <title>来华就医与国际患者服务 | 寰宇云医 Univadoc</title>
+    <meta name="description" content="Explore medical treatment in China with Univadoc. Find hospitals, specialists and dental care, with support for medical records, costs and travel planning." />
+    <script>
+      (function () {
+        var settings = __HUANYU_PATIENT_LOCALE_SETTINGS__
+        var resolve = function (value) {
+          var code = (value || '').trim().toLowerCase().split(/[-_]/)[0]
+          return settings.codes.includes(code) ? code : ''
+        }
+        var language = resolve(new URLSearchParams(location.search).get('lang'))
+        if (!language) { try { language = resolve(localStorage.getItem(settings.preferenceKey)) } catch (_) {} }
+        window.__huanyuInitialLocale = language || settings.defaultLocale
+      })()
+    </script>
+    <title>Medical Treatment in China &amp; Patient Support | Univadoc</title>
     <style>
       #huanyu-boot{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:32px;box-sizing:border-box;background:#f7fafc;color:#1e3a5f;font:14px/1.7 Arial,"PingFang SC",sans-serif;text-align:center}
       #huanyu-boot__card{width:min(420px,100%);padding:36px 32px;border:1px solid #e5edf5;border-radius:20px;background:#fff;box-shadow:0 16px 48px rgba(30,58,95,.08)}
@@ -16,16 +28,14 @@
     <script>
       (function () {
         var boot = function () { return document.getElementById('huanyu-boot') }
-        var value = new URLSearchParams(location.search).get('lang') || ''
-        if (!value) { try { value = localStorage.getItem('locale') || '' } catch (_) {} }
-        var locale = String(value).toLowerCase().split(/[-_]/)[0]
+        var locale = window.__huanyuInitialLocale
         var copy = {
           zh:['正在加载页面…','页面资源加载失败，请重试。','重新加载'],
           en:['Loading…','Page resources could not be loaded. Please try again.','Reload'],
           id:['Memuat halaman…','Sumber daya halaman gagal dimuat. Silakan coba lagi.','Muat ulang'],
           ms:['Memuatkan halaman…','Sumber halaman gagal dimuatkan. Sila cuba lagi.','Muat semula'],
           pt:['A carregar a página…','Não foi possível carregar os recursos da página. Tente novamente.','Recarregar']
-        }[locale] || ['正在加载页面…','页面资源加载失败，请重试。','重新加载']
+        }[locale] || ['Loading…','Page resources could not be loaded. Please try again.','Reload']
         window.__huanyuShowRecovery = function (message) {
           var node = boot(); if (!node) return
           node.dataset.state = 'error'
@@ -36,7 +46,10 @@
         window.__huanyuInitBoot = function () {
           if (/^\/hospital(?:\/|$)/.test(location.pathname)) { window.__huanyuRemoveBoot(); return }
           var node = boot()
-          if (node && node.dataset.state !== 'error') node.querySelector('#huanyu-boot__message').textContent = copy[0]
+          if (node) {
+            node.querySelector('#huanyu-boot__brand').textContent = locale === 'zh' ? '寰宇云医' : 'Univadoc'
+            if (node.dataset.state !== 'error') node.querySelector('#huanyu-boot__message').textContent = copy[0]
+          }
         }
       })()
     </script>
@@ -64,7 +77,7 @@
   </head>
   <body>
     <div id="app"></div>
-    <div id="huanyu-boot" role="status" aria-live="polite"><div id="huanyu-boot__card"><p id="huanyu-boot__brand">寰宇云医</p><p id="huanyu-boot__message">正在加载页面…</p><button id="huanyu-boot__retry" type="button" onclick="location.reload()">重新加载</button></div></div>
+    <div id="huanyu-boot" role="status" aria-live="polite"><div id="huanyu-boot__card"><p id="huanyu-boot__brand">Univadoc</p><p id="huanyu-boot__message">Loading…</p><button id="huanyu-boot__retry" type="button" onclick="location.reload()">Reload</button></div></div>
     <script>window.__huanyuInitBoot()</script>
     <script type="module" src="/src/main.ts"></script>
   </body>
