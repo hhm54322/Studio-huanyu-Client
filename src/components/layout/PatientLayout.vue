@@ -21,6 +21,7 @@ const sourceArticle = computed(() => articleDesktop.value && (route.path === '/s
 const sourceDirectory = computed(() => ['/hospitals', '/doctors'].includes(route.path))
 const sourceTrust = computed(() => articleDesktop.value && route.path === '/trust')
 const dentalPage = computed(() => route.path === '/dental' || route.name === 'patient-dental-doctor')
+const implantLanding = computed(() => route.name === 'patient-dental-implant-landing')
 const revisionSource = computed(() => articleDesktop.value && (route.name === 'patient-dental-implant' || route.name === 'patient-news'))
 function updateHomeViewport() {
   articleDesktop.value = window.innerWidth > 900
@@ -89,11 +90,11 @@ onBeforeUnmount(() => {
     }"
   >
     <div class="patient-shell__body" :data-figma-node="route.name === 'patient-home' ? '4930:2933' : undefined">
-    <PatientHeader />
+    <PatientHeader :landing="implantLanding" />
     <main ref="mainContent" class="flex-1"><RouterView /></main>
-    <PatientFooter :style="{ marginTop: `-${sourceFooterOverlap}px` }" />
-    <ConsultationPanel />
-    <WhatsAppContact :home-revision="route.name === 'patient-home'" />
+    <PatientFooter v-if="!implantLanding || articleDesktop" :style="{ marginTop: `-${sourceFooterOverlap}px` }" />
+    <ConsultationPanel :show-trigger="!implantLanding || articleDesktop" />
+    <WhatsAppContact v-if="!implantLanding || articleDesktop" :home-revision="route.name === 'patient-home'" />
     <div v-if="app.localeLoadError" class="patient-language-error" role="alert">{{ tx(app.localeLoadError) }}</div>
     </div>
   </div>

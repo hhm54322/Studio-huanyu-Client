@@ -69,6 +69,9 @@ export function publicFiles(seeds) {
     }
     const base = reference.startsWith('@/') ? path.join(root, 'src', reference.slice(2)) : path.resolve(path.dirname(parent), reference)
     if (base.includes('/src/i18n/') || base.includes('/src/seo/')) return
+    // This landing page has two separately authored frames and dedicated
+    // translations keyed by Figma node ID rather than source-string hash.
+    if (base.includes('/src/data/implant-landing/')) return
     if (reference.includes('*')) {
       const prefix = base.slice(0, base.indexOf('*')), folder = prefix.slice(0, prefix.lastIndexOf('/'))
       const expression = new RegExp('^' + base.split('**').map(part => part.split('*').map(value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*') + '$')

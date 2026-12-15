@@ -17,6 +17,7 @@ const topics = zh.conversion.topics as Record<string, string>
 const channelLabels = { 'organic-search': '自然搜索（SEO）', paid: '付费推广', campaign: '带标记的推广链接', referral: '外部引荐', unknown: '未知' } as const
 const contactPages: Record<string, string> = {
   'patient-home': '首页', 'patient-dental': '牙科', 'patient-dental-implant': '种植牙',
+  'patient-dental-implant-landing': '种植牙落地页',
   'patient-dental-doctor': '牙科医生详情', 'patient-guide': '就医指南文章',
   'patient-why-china': '为什么选择中国', 'patient-trust': '信任与常见问题',
   'patient-insurance': '保险指南', 'patient-hospitals': '中国医院', 'patient-doctors': '中国医生',

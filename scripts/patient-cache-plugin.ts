@@ -9,7 +9,7 @@ import { privateQueryPattern } from '../src/seo/metadata'
 // authentication, expert and administration navigations stay network-only.
 export const publicPatientRoutes = [
   '/', '/why-china', '/trust', '/insurance', '/hospitals', '/doctors',
-  ...guideKeys.map(guidePath), '/cases', '/dental', '/diseases-technologies', '/steps', '/steps/toolkit-detail', '/about',
+  ...guideKeys.map(guidePath), '/cases', '/dental', '/dental-implant', '/diseases-technologies', '/steps', '/steps/toolkit-detail', '/about',
 ]
 
 export function patientCachePlugin(): Plugin {

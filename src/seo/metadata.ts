@@ -64,8 +64,8 @@ export function publicSeoPath(url: URL): string {
 }
 export function pageSeo(input: string, preferredLanguage?: string) {
   const url = new URL(input, seoOrigin)
-  const language = seoLanguage(preferredLanguage || url.searchParams.get('lang'))
   const path = publicSeoPath(url)
+  const language = seoLanguage(preferredLanguage || url.searchParams.get('lang'))
   const indexable = Boolean(pages[path]) && !isPrivatePatientUrl(url)
   const [title, description] = (indexable ? pages[path]! : privateCopy)[language]
   const canonical = indexable ? localizedSeoUrl(path, language) : null
@@ -84,7 +84,7 @@ export function pageSeo(input: string, preferredLanguage?: string) {
     url: seoOrigin, publisher: { '@id': organization['@id'] }, inLanguage: Object.values(htmlLanguages),
   }
   const breadcrumbPaths = path.startsWith('/guides/') ? ['/', '/steps', path]
-    : path.startsWith('/dental/doctors/') || path === '/dental/implants' ? ['/', '/dental', path]
+    : path.startsWith('/dental/doctors/') || path === '/dental/implants' || path === '/dental-implant' ? ['/', '/dental', path]
     : path === '/' ? ['/'] : ['/', path]
   const breadcrumbs = {
     '@type': 'BreadcrumbList', '@id': `${canonical}#breadcrumb`,
@@ -94,7 +94,7 @@ export function pageSeo(input: string, preferredLanguage?: string) {
   }
   const dentist = dentists.find(([slug]) => path === `/dental/doctors/${slug}`)
   const webpage = {
-    '@type': path === '/dental' || path === '/dental/implants' || path === '/diseases-technologies' ? 'MedicalWebPage' : 'WebPage',
+    '@type': path === '/dental' || path === '/dental/implants' || path === '/dental-implant' || path === '/diseases-technologies' ? 'MedicalWebPage' : 'WebPage',
     '@id': `${canonical}#webpage`, url: canonical, name: title, description, inLanguage: htmlLanguages[language],
     isPartOf: { '@id': website['@id'] }, publisher: { '@id': organization['@id'] },
     ...(path === '/' ? {} : { breadcrumb: { '@id': breadcrumbs['@id'] } }),

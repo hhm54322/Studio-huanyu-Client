@@ -9,6 +9,7 @@ import { consultationCountries, reportOptions, budgetOptions, timeOptions, hando
 import { createConsultation, getConsultationErrorKey, type ConsultationPayload } from '@/services/patientSubmissions'
 
 const { t, locale } = useI18n()
+withDefaults(defineProps<{ showTrigger?: boolean }>(), { showTrigger:true })
 const { whatsappHref: baseWhatsAppHref, contactMetadata } = useWhatsAppContact('m06-consultation')
 const topicOptions = Object.keys(contactTopicAliases)
 const countryOptions = [...consultationCountries, 'OTHER']
@@ -146,7 +147,7 @@ onUnmounted(() => { disposed = true; window.removeEventListener('open-consultati
 </script>
 
 <template>
-  <button class="consult-float" type="button" :aria-label="t('conversion.flow.openAria')" @click="openPanel()">
+  <button v-if="showTrigger" class="consult-float" type="button" :aria-label="t('conversion.flow.openAria')" @click="openPanel()">
     <MessageCircle class="h-5 w-5" /><span>{{ t('conversion.navigation.ask') }}</span>
   </button>
   <Teleport to="body">

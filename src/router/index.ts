@@ -109,6 +109,12 @@ const router = createRouter({
           meta: { title: '种植牙' },
         },
         {
+          path: 'dental-implant',
+          name: 'patient-dental-implant-landing',
+          component: () => import('@/views/patient/ImplantLandingView.vue'),
+          meta: { title: '种植牙' },
+        },
+        {
           path: 'dental/doctors/:slug',
           name: 'patient-dental-doctor',
           beforeEnter: async to => {
@@ -251,8 +257,9 @@ router.beforeEach(async (to) => {
     return { path: '/diseases-technologies', replace: true }
   }
   if (to.meta.side !== 'hospital') {
-    const language = resolveLocale(to.query.lang) || resolveLocale(i18n.global.locale.value) || savedLocale()
-    if (!resolveLocale(to.query.lang) && language !== 'zh') {
+    const requested = resolveLocale(to.query.lang)
+    const language = requested || resolveLocale(i18n.global.locale.value) || savedLocale()
+    if (!requested && language !== 'zh') {
       return { path: to.path, query: { ...to.query, lang: language }, hash: to.hash }
     }
     if (!await useAppStore().setLocale(language, patientCopyScope(to.path))) {

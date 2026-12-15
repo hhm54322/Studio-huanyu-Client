@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useSiteCopy } from '@/i18n/siteCopy'
-const { tx, localized } = useSiteCopy()
+const { tx, localized, locale } = useSiteCopy()
 
 import { publicContacts } from '@/data/publicContacts'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
@@ -29,6 +29,7 @@ const socialIcons = [
   { name:'Facebook', slug:'facebook', id:'4930:5320', href:publicContacts.facebookHref },
   { name:'YouTube', slug:'youtube', id:'4930:5321', href:publicContacts.youtubeHref },
 ]
+const implantLabels = { zh:'种植牙', en:'Dental Implants', id:'Implan Gigi', ms:'Implan Gigi', pt:'Implantes Dentários' }
 </script>
 <template>
   <footer :id="embedded ? undefined : 'site-footer'" class="patient-footer" :class="{'is-localized':localized, 'is-embedded':embedded}" data-figma-node="4930:5242">
@@ -37,6 +38,7 @@ const socialIcons = [
       <div v-for="column in linkColumns" :key="column.id" class="footer-column" :data-figma-node="`4930:${column.id}`">
         <h3 :data-figma-node="`4930:${column.id + 2}`">{{ tx(column.title) }}</h3>
         <RouterLink v-for="(item,index) in column.links" :key="item.label" :to="item.path" :data-figma-node="`4930:${column.first + 2 * index}`">{{ tx(item.label) }}</RouterLink>
+        <RouterLink v-if="column.id === 5266" to="/dental-implant" data-figma-node="5394:1604">{{ implantLabels[locale as keyof typeof implantLabels] || implantLabels.zh }}</RouterLink>
       </div>
       <div class="footer-column footer-contact" data-figma-node="4930:5278">
         <h3 data-figma-node="4930:5280">{{ tx("联系") }}</h3>

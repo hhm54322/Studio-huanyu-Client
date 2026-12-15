@@ -52,6 +52,7 @@ declare module 'vue' {
     ImplantAnimation: typeof import('./src/components/common/ImplantAnimation.vue')['default']
     ImplantFaq: typeof import('./src/components/common/ImplantFaq.vue')['default']
     ImplantFilm: typeof import('./src/components/common/ImplantFilm.vue')['default']
+    ImplantLandingLayer: typeof import('./src/components/common/ImplantLandingLayer.vue')['default']
     MedicalServicesMenu: typeof import('./src/components/layout/MedicalServicesMenu.vue')['default']
     PatientCaseDialog: typeof import('./src/components/common/PatientCaseDialog.vue')['default']
     PatientDesktopNavigation: typeof import('./src/components/layout/PatientDesktopNavigation.vue')['default']

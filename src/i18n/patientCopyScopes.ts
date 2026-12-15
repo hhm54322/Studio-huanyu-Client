@@ -4,7 +4,7 @@ export const patientCopyViews: Record<string, string> = {
   home: 'HomeView', 'why-china': 'WhyChinaView', trust: 'TrustView',
   insurance: 'InsuranceView', hospitals: 'HospitalView', doctors: 'PhysicianView',
   report: 'ReportView', cases: 'CaseView', dental: 'DentalView',
-  'dental-doctor': 'DentalDoctorView', 'dental-implant': 'DentalImplantView', 'diseases-technologies': 'DiseaseTechnologyView',
+  'dental-doctor': 'DentalDoctorView', 'dental-implant-detail': 'DentalImplantView', 'dental-implant': 'ImplantLandingView', 'diseases-technologies': 'DiseaseTechnologyView',
   steps: 'StepView', toolkit: 'ToolkitDetailView', about: 'AboutView', news: 'NewsView',
 }
 
@@ -12,7 +12,7 @@ export function patientCopyScope(path: string): string {
   path = path.replace(/\/$/, '') || '/'
   if (path === '/') return 'home'
   if (path.startsWith('/dental/doctors/')) return 'dental-doctor'
-  if (path === '/dental/implants') return 'dental-implant'
+  if (path === '/dental/implants') return 'dental-implant-detail'
   if (path === '/steps/toolkit-detail' || path.startsWith('/guides/')) return 'toolkit'
   if (path === '/cost' || path === '/cost-generated') return 'why-china'
   const scope = path.slice(1)

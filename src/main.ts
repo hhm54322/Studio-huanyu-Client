@@ -1,3 +1,4 @@
+import { captureChannelReferral } from '@/utils/channelReferral'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
@@ -13,7 +14,10 @@ const app = createApp(App)
 app.use(createPinia())
 app.use(i18n)
 const patient = !/^\/hospital(?:\/|$)/.test(location.pathname)
-if (patient) getLeadAcquisition()
+if (patient) {
+  captureChannelReferral()
+  getLeadAcquisition()
+}
 // Initial route components and the selected route language load concurrently.
 // The router guard resolves both before the first patient render, so a slow
 // language request never flashes Chinese or overwrites a later user choice.
