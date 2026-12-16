@@ -14,7 +14,7 @@ const choices: Record<string, string> = { submitted: '待处理', in_progress: '
 const selected = ref<Record<string, string>>({})
 const text = zh.conversion.flow
 const topics = zh.conversion.topics as Record<string, string>
-const channelLabels = { 'organic-search': '自然搜索（SEO）', paid: '付费推广', campaign: '带标记的推广链接', referral: '外部引荐', unknown: '未知' } as const
+const channelLabels = { 'organic-search': '自然搜索（SEO）', paid: '付费推广', campaign: '带标记的推广链接', referral: '外部引荐', unknown: '未知', meta: 'Meta（落地页标记）' } as const
 const contactPages: Record<string, string> = {
   'patient-home': '首页', 'patient-dental': '牙科', 'patient-dental-implant': '种植牙',
   'patient-dental-implant-landing': '种植牙落地页',

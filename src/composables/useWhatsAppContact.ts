@@ -7,7 +7,7 @@ import { resolveContactTopic } from '@/data/contactTopics'
 import { publicContacts } from '@/data/publicContacts'
 import { useContactAnalytics } from '@/composables/useContactAnalytics'
 import { getLeadAcquisition, publicAcquisitionPath } from '@/utils/leadAcquisition'
-import { contactAttributionKey, contactCountry, contactSource, parseStoredAttribution, readAttribution, whatsAppPrefillUrl, type ContactAttribution, type WhatsAppContext } from '@/utils/whatsappContact'
+import { contactAttributionKey, contactCountry, contactSource, implantLandingRouteName, implantWhatsAppHref, parseStoredAttribution, readAttribution, whatsAppPrefillUrl, type ContactAttribution, type WhatsAppContext } from '@/utils/whatsappContact'
 
 export const patientContactKey: InjectionKey<ReturnType<typeof providePatientContact>> = Symbol('patient-contact')
 
@@ -50,6 +50,7 @@ export function providePatientContact() {
   })
   const href = (entry: string) => {
     const context = metadata(entry)
+    if (context.page === implantLandingRouteName) return implantWhatsAppHref(publicContacts.whatsappHref, context)
     const disease = t(`conversion.topics.${context.topic}`)
     const lines = [t(`conversion.whatsapp.${context.topic === 'general' ? 'generalMessage' : 'topicMessage'}`, { disease })]
     if (context.country) lines.push(t('conversion.whatsapp.countryLine', { country: context.country }))

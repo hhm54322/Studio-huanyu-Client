@@ -27,7 +27,11 @@ export function rememberPatientLocale(locale: Locale) {
   try { localStorage.setItem(patientLocalePreferenceKey, locale) } catch { /* Storage is optional. */ }
 }
 
+export function patientPageLocale(path: string, locale: Locale): Locale {
+  return /^\/dental-implant\/?$/i.test(path) && locale !== 'zh' ? 'en' : locale
+}
+
 export function initialAppLocale(path: string): Locale {
-  if (!/^\/hospital(?:\/|$)/.test(path)) return savedLocale()
+  if (!/^\/hospital(?:\/|$)/.test(path)) return patientPageLocale(path, savedLocale())
   try { return resolveLocale(localStorage.getItem('locale')) || 'zh' } catch { return 'zh' }
 }

@@ -5,6 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#C05621" />
+    <meta name="facebook-domain-verification" content="fhm9imu5bktu4s6m9ep5fpf2wn06lb" />
     <meta name="description" content="Explore medical treatment in China with Univadoc. Find hospitals, specialists and dental care, with support for medical records, costs and travel planning." />
     <script>
       (function () {
@@ -15,6 +16,7 @@
         }
         var language = resolve(new URLSearchParams(location.search).get('lang'))
         if (!language) { try { language = resolve(localStorage.getItem(settings.preferenceKey)) } catch (_) {} }
+        if (/^\/dental-implant\/?$/i.test(location.pathname) && language !== 'zh') language = 'en'
         window.__huanyuInitialLocale = language || settings.defaultLocale
       })()
     </script>

@@ -1,5 +1,5 @@
 import catalog from './catalog.json'
-import { defaultPatientLocale, patientLanguages, resolveLocale, type Locale } from '../i18n/languages'
+import { defaultPatientLocale, patientLanguages, patientPageLocale, resolveLocale, type Locale } from '../i18n/languages'
 
 export const seoOrigin = 'https://www.huanyumedical.com'
 export const seoLanguages = patientLanguages.map(({ code }) => code)
@@ -62,15 +62,18 @@ export function publicSeoPath(url: URL): string {
   }
   return path
 }
+export function pageLanguages(path: string) {
+  return seoLanguages.filter(lang => patientPageLocale(path, lang) === lang)
+}
 export function pageSeo(input: string, preferredLanguage?: string) {
   const url = new URL(input, seoOrigin)
   const path = publicSeoPath(url)
-  const language = seoLanguage(preferredLanguage || url.searchParams.get('lang') || (/^\/hospital(?:\/|$)/.test(path) ? 'zh' : undefined))
+  const language = patientPageLocale(path, seoLanguage(preferredLanguage || url.searchParams.get('lang') || (/^\/hospital(?:\/|$)/.test(path) ? 'zh' : undefined)))
   const indexable = Boolean(pages[path]) && !isPrivatePatientUrl(url)
   const [title, description] = (indexable ? pages[path]! : privateCopy)[language]
   const canonical = indexable ? localizedSeoUrl(path, language) : null
   const alternates = indexable ? [
-    ...seoLanguages.map(lang => ({ language: htmlLanguages[lang], url: localizedSeoUrl(path, lang) })),
+    ...pageLanguages(path).map(lang => ({ language: htmlLanguages[lang], url: localizedSeoUrl(path, lang) })),
     { language: 'x-default', url: localizedSeoUrl(path, defaultPatientLocale) },
   ] : []
   const organization = {

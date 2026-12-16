@@ -1,5 +1,31 @@
 # 主站发布记录与连接方式
 
+## 所有组件的发布保留规则（2026-12-16 起）
+
+每个组件、每个环境分别保留现用版和一个可用的上一版。发布验收成功后必须轮换，只有实际更新的组件进入本轮。首次上线无前版时不清理。失败、回滚、验收未完成或新备份不可用时保留现有材料。不要按日期直接清空 releases、backups 或 expert-*。数据库及其备份、患者文件、服务配置、运行中模型、日志与审计证据不属于应用版本。尤其要保留 /opt/huanyu/expert-matching-release-20261014-v1/models，它是后端现用模型。
+
+ECS 已安装 /usr/local/sbin/huanyu-retain-previous，源码 ops/retain-previous.py。发布器为每个实际更新组件执行以下步骤，版本号统一使用本批次 14 位时间戳，按序递增。不得并发部署。先完成备份再切换，所有验收成功且部署锁释放后调用 verified。此命令由发布流程触发，不按时间后台删除。
+
+- web 主站沿用 website-before-<版本>.tar.gz、完整 client-dist、dist-manifest.json、seo-map-before.conf 及 published.json 的 base 链。不得以构建包替代当前站点备份。
+- review 正式工作台沿用 /var/www/huanyu-expert-review-<版本> 和活动软链接。切换前将旧链接绝对目标记录在 /opt/huanyu/releases/<版本>/expert-previous-target.txt，校验入口和资产后再切换。
+- api 主站后端、demo 工作台预览、channel-web 和 channel-api 渠道 UAT 分别在切换前执行 `huanyu-retain-previous snapshot "$component" "$version"`。使用此命令生成的归档代替原同名打包步骤，保留对应 manifest。依赖、模型、数据库迁移等额外回退要求仍要单独核对。其他环境或新增组件必须先登记真实路径和隔离的备份前缀。
+- 验收每个更新组件后执行 `huanyu-retain-previous plan "$component" "$version"` 核对范围，再执行 `huanyu-retain-previous verified "$component" "$version"`，重复 plan 应为 0。失败时停止并查明原因，不扩大删除范围。只保留本次及上一版所需的该组件临时构建文件，清理更早的该组件暂存包，不删除混合发布目录。最后复查活动版本、健康、回滚路径和 df -h /。
+
+本轮主站回滚版本 20261216083500；API 回滚文件 server-before-20261215101821.tar.gz，已核对上版 6 个关键文件；工作台上一目录 huanyu-expert-review-20261105062500-cdn-fix；预览上一目录 huanyu-expert-demo-backup-20261013-input-v4。渠道 UAT 暂无旧备份。清理记录位于 artifacts/deployment/20261216130916/component-cleanup.log、component-status.log 和 rotation-check.log。
+
+## 2026-12-16 种植牙落地页 Muse 双语版
+
+- 版本 `20261216130916`，北京时间 21:11 切换。仅发布主站前端，未更新 API、数据库和专家工作台。回滚包 `/opt/huanyu/backups/website-before-20261216130916.tar.gz`，Nginx 旧映射保存在对应发布目录。
+- 落地页仅保留 EN 和中文。葡萄牙语、印尼语和马来语入口均映射到英文页面，SEO 保留旧地址兼容，站点地图仅列中英文。线上浏览器从五语首页逐项进入和返回均通过。中英文各测 11 个宽度，两段视频播放通过，WhatsApp 6+5 个入口均记录 Contact。拦截测试请求，未向广告平台提交测试转化。
+- 类型、构建和 23 项测试通过，源站 4937 文件、145 个 SEO 地址、3 个默认英文入口、4 个私密入口及健康检查通过。双域名 62 项公网响应与发布包一致。证据保存在 `artifacts/deployment/20261216130916/` 的 publication.log、public-recheck.json、browser.log、online.log。两域名 sitemap.xml 已通过阿里云 CDN 按 URL 刷新，post.log 中 12 项均与发布包一致。
+- 主站前端发布验收成功后仅保留当前版本及上一版回滚材料。本轮保留 20261216130916 和 20261216083500，以及 website-before-20261216130916.tar.gz 和相应 Nginx 配置。清理前核对备份中上一版全部清单哈希及 SEO 映射。不清理数据库、后端、专家端备份和线上静态资源。清理记录见同目录 retention.log、legacy-retention.log。
+
+## 2026-12-16 Meta Pixel 和种植牙 WhatsApp
+
+- 版本 `20261216083500` 于北京时间 16:40 发布，基于 `69fca92` 和本地最新主站前端修改。包含渠道推荐码代码，生产开关关闭。未部署后端、专家工作台和渠道站。回滚包 `/opt/huanyu/backups/website-before-20261216083500.tar.gz`。
+- 双域名首页含 Meta 验证标签。公开营销页加载 Pixel 1893648941832194，路由切换计 PageView，种植牙落地页计 ViewContent 和 WhatsApp Contact。关闭自动配置，不传事件自定义参数。报告、后台和非允许参数链接跳过 JS 追踪。种植牙 WhatsApp 固定英文文案，仅预填串的 unknown 改为 meta。
+- 23 项回归、类型及 Vite 构建通过。源站 4934 文件、145 个 SEO 入口、3 个默认英文入口和 4 个私密入口通过。公网双域名 56 项通过，手机及桌面各 11 个链接验证。测试拦截外发，Meta 接收及域名验证需在后台确认。证据位于 `artifacts/deployment/20261216083500/` 下的 publication.log、public-recheck.json、online.log、local2.log、chrome.log、regression.log。
+
 ## 2026-12-15 官网与种植牙落地页默认英文
 
 - 版本 `20261215064325` 于北京时间 14:55 切换。基于 `a30fd9e` 单独构建公开站默认英文改动，未纳入报告和转介开发改动，未更新后端和专家工作台。回滚包为 `/opt/huanyu/backups/website-before-20261215064325.tar.gz`。

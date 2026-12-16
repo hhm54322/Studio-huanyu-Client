@@ -118,3 +118,16 @@ test('first landing campaign fields, language and platform survive changes to cu
   assert.deepEqual(parsed.parameters, { utm_source: 'google', utm_medium: 'cpc', utm_campaign: 'winter', utm_term: 'dental' })
   assert.doesNotMatch(source, /PRIVATE|later/)
 })
+
+test('implant WhatsApp keeps known attribution and only substitutes unknown in the outgoing message', () => {
+  for (const channel of ['unknown', 'paid', 'organic-search', 'referral', 'campaign']) {
+    const context = { locale: 'zh', topic: 'general', page: util.implantLandingRouteName, entry: 'm08-direct',
+      acquisition: { channel, landing: '/dental-implant', searchQuery: 'private example' } }
+    const text = new URL(util.implantWhatsAppHref('https://wa.me/123', context)).searchParams.get('text')
+    assert.equal(text.split('\n')[0], "Hello, I'm interested in All-on-4 half-arch implants (approx. US$3,680) in Shenzhen/Shanghai. I can send my dental photos or X-ray for a free assessment.")
+    assert.ok(text.includes('\nSource: HY1 | lang=zh | topic=dental'))
+    assert.ok(text.includes('channel=' + (channel === 'unknown' ? 'meta' : channel)))
+    assert.ok(!text.includes('private example'))
+    assert.ok(util.contactSource(context).includes('channel=' + channel))
+  }
+})

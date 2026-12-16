@@ -14,9 +14,9 @@ const sandbox = { exports: {}, URL, require: key => key === './catalog.json' ? r
 vm.runInNewContext(source, sandbox, { filename })
 const { pageSeo, seoDocument, seoPublicPaths, seoLanguages } = sandbox.exports
 
-test('home and the implant landing default to English in the initial HTML; explicit languages still win', () => {
+test('home and the implant landing default to English in the initial HTML; supported languages still win', () => {
   for (const route of ['/', '/dental-implant']) {
-    for (const [query, lang] of [['','en'],['?utm_source=qa','en'],['?lang=unknown','en'],['?lang=zh','zh'],['?lang=pt-BR','pt']]) {
+    for (const [query, lang] of [['','en'],['?utm_source=qa','en'],['?lang=unknown','en'],['?lang=zh','zh'],['?lang=pt-BR',route==='/'?'pt':'en']]) {
       const seo = pageSeo(route+query)
       const html = seoDocument('<html><head></head><body></body></html>', route+query)
       assert.equal(seo.language,lang)
@@ -34,9 +34,9 @@ test('boot and app agree on English defaults, legacy preference, manual choice a
     .replace('__HUANYU_PATIENT_LOCALE_SETTINGS__', settings)
   const storage = new Map([['locale','zh']])
   localeSandbox.localStorage = { getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value) }
-  const languageBeforeApp = search => {
+  const languageBeforeApp = (search, pathname='/') => {
     const window = {}
-    vm.runInNewContext(boot, {window, URLSearchParams, location:{search}, localStorage:localeSandbox.localStorage})
+    vm.runInNewContext(boot, {window, URLSearchParams, location:{search,pathname}, localStorage:localeSandbox.localStorage})
     return window.__huanyuInitialLocale
   }
   assert.equal(initialAppLocale('/'), 'en')
@@ -46,7 +46,10 @@ test('boot and app agree on English defaults, legacy preference, manual choice a
   assert.equal(languageBeforeApp('?lang=zh'), 'zh')
   assert.equal(initialAppLocale('/'), 'en', 'a localized link does not overwrite the preference')
   rememberPatientLocale('pt')
-  assert.equal(initialAppLocale('/dental-implant'), 'pt')
+  assert.equal(initialAppLocale('/dental-implant'), 'en')
+  assert.equal(languageBeforeApp('', '/dental-implant'), 'en')
+  assert.equal(languageBeforeApp('?lang=zh', '/dental-implant'), 'zh')
+  assert.equal(initialAppLocale('/'), 'pt')
   assert.equal(languageBeforeApp('?lang=unknown'), 'pt')
   assert.equal(languageBeforeApp('?lang=en'), 'en')
   localeSandbox.localStorage = { getItem(){throw Error('storage blocked')} }
@@ -54,12 +57,13 @@ test('boot and app agree on English defaults, legacy preference, manual choice a
   assert.equal(languageBeforeApp(''), 'en')
 })
 
-test('all public pages have five unique titles/descriptions and reciprocal language URLs', () => {
+test('public pages have unique titles/descriptions and reciprocal language URLs', () => {
   for (const lang of seoLanguages) {
     const titles = new Set(), descriptions = new Set()
     for (const route of seoPublicPaths) {
       const seo = pageSeo(route+'?lang='+lang+'&utm_source=qa')
-      assert.equal(seo.language,lang)
+      const expected = route === '/dental-implant' && lang !== 'zh' ? 'en' : lang
+      assert.equal(seo.language,expected)
       assert.equal(seo.indexable,true)
       assert.ok(seo.title.length>18)
       assert.ok(seo.description.length>40)
@@ -67,8 +71,8 @@ test('all public pages have five unique titles/descriptions and reciprocal langu
       assert.equal(titles.has(seo.title),false,route)
       assert.equal(descriptions.has(seo.description),false,route)
       titles.add(seo.title);descriptions.add(seo.description)
-      assert.equal(seo.canonical,'https://www.huanyumedical.com'+route+'?lang='+lang)
-      assert.equal(seo.alternates.length,6)
+      assert.equal(seo.canonical,'https://www.huanyumedical.com'+route+'?lang='+expected)
+      assert.equal(seo.alternates.length,route === '/dental-implant' ? 3 : 6)
       for (const alternate of seo.alternates) {
         const other=pageSeo(alternate.url)
         assert.equal(other.alternates.find(item=>item.language===seo.htmlLanguage).url,seo.canonical)

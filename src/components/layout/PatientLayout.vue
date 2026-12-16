@@ -90,11 +90,11 @@ onBeforeUnmount(() => {
     }"
   >
     <div class="patient-shell__body" :data-figma-node="route.name === 'patient-home' ? '4930:2933' : undefined">
-    <PatientHeader :landing="implantLanding" />
+    <PatientHeader v-if="!implantLanding" />
     <main ref="mainContent" class="flex-1"><RouterView /></main>
-    <PatientFooter v-if="!implantLanding || articleDesktop" :style="{ marginTop: `-${sourceFooterOverlap}px` }" />
-    <ConsultationPanel :show-trigger="!implantLanding || articleDesktop" />
-    <WhatsAppContact v-if="!implantLanding || articleDesktop" :home-revision="route.name === 'patient-home'" />
+    <PatientFooter v-if="!implantLanding" :style="{ marginTop: `-${sourceFooterOverlap}px` }" />
+    <ConsultationPanel :show-trigger="!implantLanding" />
+    <WhatsAppContact v-if="!implantLanding" :home-revision="route.name === 'patient-home'" />
     <div v-if="app.localeLoadError" class="patient-language-error" role="alert">{{ tx(app.localeLoadError) }}</div>
     </div>
   </div>

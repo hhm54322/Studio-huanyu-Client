@@ -31,4 +31,5 @@ export declare const patientLocalePreferenceKey = "huanyu.patient-locale.v1";
 export declare function resolveLocale(value: unknown): Locale | undefined;
 export declare function savedLocale(): Locale;
 export declare function rememberPatientLocale(locale: Locale): void;
+export declare function patientPageLocale(path: string, locale: Locale): Locale;
 export declare function initialAppLocale(path: string): Locale;

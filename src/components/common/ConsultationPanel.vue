@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, ArrowRight, CheckCircle2, MessageCircle, Phone, X } from 'lucide-vue-next'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
-import { contactSource, whatsAppPrefillUrl, type WhatsAppContext } from '@/utils/whatsappContact'
+import { contactSource, implantLandingRouteName, implantWhatsAppHref, whatsAppPrefillUrl, type WhatsAppContext } from '@/utils/whatsappContact'
 import { contactTopicAliases } from '@/data/contactTopics'
 import { consultationCountries, reportOptions, budgetOptions, timeOptions, handoffReasons, normalizeConsultationPhone, type HandoffReason } from '@/utils/consultationFlow'
 import { createConsultation, getConsultationErrorKey, type ConsultationPayload } from '@/services/patientSubmissions'
@@ -48,10 +48,19 @@ function summaryLines() {
     ...(submissionReference.value ? [`${t('conversion.flow.reference')}: ${submissionReference.value}`] : []),
     `${t('conversion.whatsapp.sourceLabel')}: ${contactSource(context(usedGuide.value ? 'm08-whatsapp' : 'm06-whatsapp'))}`]
 }
-const consultationWhatsAppHref = computed(() => whatsAppPrefillUrl(baseWhatsAppHref.value, summaryLines().join('\n')))
+function implantLink(entry: string) {
+  const metadata = contactMetadata.value
+  if (metadata.page === implantLandingRouteName) {
+    return implantWhatsAppHref(baseWhatsAppHref.value, { ...metadata, entry })
+  }
+}
+const consultationWhatsAppHref = computed(() =>
+  implantLink(usedGuide.value ? 'm08-whatsapp' : 'm06-whatsapp')
+  || whatsAppPrefillUrl(baseWhatsAppHref.value, summaryLines().join('\n')),
+)
 const directWhatsAppHref = computed(() => directLink(directIntent.value))
 function directLink(reason: HandoffReason) {
-  return whatsAppPrefillUrl(baseWhatsAppHref.value, [t('conversion.flow.directMessage', { intent: t(`conversion.flow.intent.${reason}`) }),
+  return implantLink('m08-direct') || whatsAppPrefillUrl(baseWhatsAppHref.value, [t('conversion.flow.directMessage', { intent: t(`conversion.flow.intent.${reason}`) }),
     `${t('conversion.whatsapp.sourceLabel')}: ${contactSource(context('m08-direct'))}`].join('\n'))
 }
 function resetFlow() {
