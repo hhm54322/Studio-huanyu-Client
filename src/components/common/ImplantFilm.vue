@@ -25,7 +25,7 @@ async function play() {
       <a :href="videoUrl">{{ copy.film }}</a>
     </video>
     <div v-else class="implant-film__poster" data-figma-node="4542:3781">
-      <img :src="poster" width="585" height="329" alt="" loading="lazy" />
+      <img :src="poster" width="585" height="329" :alt="copy.film" loading="lazy" />
       <span v-if="logo" class="implant-film__brand" data-figma-node="4542:3786"><img :src="logo" alt="Univadoc" loading="lazy" /></span>
       <button type="button" :aria-label="copy.playFilm" data-figma-node="4542:3782" @click="play">
         <img :src="playIcon" width="26" height="26" alt="" data-figma-node="4542:3783" />

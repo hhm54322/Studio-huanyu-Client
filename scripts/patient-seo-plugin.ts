@@ -1,4 +1,5 @@
 import type { Plugin, ResolvedConfig } from 'vite'
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -32,6 +33,13 @@ export function patientSeoPlugin(): Plugin {
         response.setHeader('Cache-Control', 'private, no-store')
         response.end(readFileSync(resolve(root, `.${file}`)))
       })
+    },
+    writeBundle: {
+      order: 'post', sequential: true,
+      handler() {
+        execFileSync(process.execPath, [resolve(config.root, 'scripts/prerender-seo.mjs'),
+          resolve(config.root, config.build.outDir)], { stdio: 'inherit' })
+      },
     },
     generateBundle: {
       order: 'post',

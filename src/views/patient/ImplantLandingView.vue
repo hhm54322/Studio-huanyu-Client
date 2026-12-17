@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
 
   <div class="trust">
     <figure>
-      <img id="clinicImg" src="/images/implant-muse/clinic-treatment.jpg" :alt="copy.trust" />
+      <img id="clinicImg" fetchpriority="high" src="/images/implant-muse/clinic-treatment.jpg" :alt="copy.trust" />
       <figcaption><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M12 3 5 5.5v5c0 4.6 3 8.4 7 10 4-1.6 7-5.4 7-10v-5L12 3Z" stroke="#0e9b8a" stroke-width="1.8"></path><path d="m9 11.5 2.2 2.2L15.5 9.5" stroke="#0e9b8a" stroke-width="2" stroke-linecap="round"></path></svg><span><b>{{ copy.trust }}</b><span>{{ copy.trust2 }}</span></span></figcaption>
     </figure>
     <div class="strip">
@@ -115,7 +115,7 @@ onBeforeUnmount(() => {
 <section class="docsec"><div class="wrap">
   <h2>{{ copy.docH }}</h2>
   <div class="doccard">
-    <div class="ph"><img id="docImg" src="/static-assets/c10eb0453c60a1ea99fa44ac.webp" :alt="copy.docName" /></div>
+    <div class="ph"><img id="docImg" loading="lazy" decoding="async" src="/static-assets/c10eb0453c60a1ea99fa44ac.webp" :alt="copy.docName" /></div>
     <div class="docinfo">
       <h3>{{ copy.docName }}</h3>
       <span class="exp">✓ <span>{{ copy.docExp }}</span></span>

@@ -13,6 +13,14 @@ ECS 已安装 /usr/local/sbin/huanyu-retain-previous，源码 ops/retain-previou
 
 本轮主站回滚版本 20261216083500；API 回滚文件 server-before-20261215101821.tar.gz，已核对上版 6 个关键文件；工作台上一目录 huanyu-expert-review-20261105062500-cdn-fix；预览上一目录 huanyu-expert-demo-backup-20261013-input-v4。渠道 UAT 暂无旧备份。清理记录位于 artifacts/deployment/20261216130916/component-cleanup.log、component-status.log 和 rotation-check.log。
 
+## 2026-12-18 主站技术 SEO 第一期
+
+主站 20261217165600，上一版 20261217131522。切换前备份 /opt/huanyu/backups/website-before-20261217165600.tar.gz。本次只更新 web。公网 142 个规范网址、站点地图和 robots.txt 均与构建结果一致，双域名 66 项、桌面及手机 68 组通过，web plan 0。
+
+生产构建使用项目锁定的 playwright-core。构建机需安装 Chrome，或设置 CHROME_BIN 指向 Chromium 可执行文件。Vite 写完资源后，scripts/prerender-seo.mjs 在浏览器内拦截请求，只使用本地构建文件生成 29 条公开路由的 142 份多语言正文。种植牙投放页仅中英两种，其余三种语言使用英文。无 JavaScript 时提供可读正文和内链，启用 JavaScript 后由原应用接管交互。报告详情、令牌等私有链接不生成正文。
+
+构建自动运行 scripts/verify-seo.mjs，也可用 node scripts/verify-seo.mjs dist 复查。发布必须同步 patient-shell、seo-entry-map.json、seo-nginx-map.conf 和 patient-cache-sw.js，按上文执行回滚保留流程。
+
 ## 2026-12-17 WhatsApp 轮询和管理后台
 
 主站 20261217131522，上一版 20261217061833。网站备份 /opt/huanyu/backups/website-before-20261217131522.tar.gz。公网 64 项和桌面、手机视口共 68 组通过，web plan 0。

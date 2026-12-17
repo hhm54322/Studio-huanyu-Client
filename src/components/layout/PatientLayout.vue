@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import '@/i18n/patient-layout.css'
 import { useSiteCopy } from '@/i18n/siteCopy'
-const { tx } = useSiteCopy()
+import { pageSeo } from '@/seo/metadata'
+import { syncFaq } from '@/seo/faq'
+const { tx, locale } = useSiteCopy()
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -28,6 +30,15 @@ function updateHomeViewport() {
 }
 const shell = ref<HTMLElement | null>(null)
 const mainContent = ref<HTMLElement | null>(null)
+const missingHeading = ref(false)
+const seo = computed(() => pageSeo(route.fullPath, locale.value))
+function updateSemantics() {
+  const main = mainContent.value
+  if (!main) return
+  missingHeading.value = seo.value.indexable && !main.querySelector('h1:not([data-page-heading])')
+  syncFaq(main, seo.value.canonical)
+}
+watch(seo, () => void nextTick(updateSemantics))
 const sourceFooterOverlap = ref(0)
 let footerObserver: ResizeObserver | undefined
 let treeObserver: MutationObserver | undefined
@@ -44,6 +55,7 @@ function measureSourceFooter() {
 function scheduleFooterMeasure() { if (!footerFrame) footerFrame = requestAnimationFrame(measureSourceFooter) }
 function watchFooterAnchor() {
   if (!mainContent.value) return
+  updateSemantics()
   const anchor = mainContent.value.querySelector<HTMLElement>('[data-source-footer-placeholder]')?.parentElement || null
   if (anchor !== observedFooterAnchor) {
     footerObserver?.disconnect()
@@ -64,6 +76,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('resize', updateHomeViewport)
+  document.getElementById('patient-faq-schema')?.remove()
   footerObserver?.disconnect(); treeObserver?.disconnect()
   if (footerFrame) cancelAnimationFrame(footerFrame)
 })
@@ -91,7 +104,10 @@ onBeforeUnmount(() => {
   >
     <div class="patient-shell__body" :data-figma-node="route.name === 'patient-home' ? '4930:2933' : undefined">
     <PatientHeader v-if="!implantLanding" />
-    <main ref="mainContent" class="flex-1"><RouterView /></main>
+    <main ref="mainContent" class="flex-1">
+      <h1 v-if="missingHeading && seo.indexable" data-page-heading class="sr-only">{{ seo.title.split(' | ')[0] }}</h1>
+      <RouterView />
+    </main>
     <PatientFooter v-if="!implantLanding" :style="{ marginTop: `-${sourceFooterOverlap}px` }" />
     <ConsultationPanel :show-trigger="!implantLanding" />
     <WhatsAppContact v-if="!implantLanding" :home-revision="route.name === 'patient-home'" />

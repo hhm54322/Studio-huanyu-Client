@@ -96,13 +96,18 @@ export function pageSeo(input: string, preferredLanguage?: string) {
     })),
   }
   const dentist = dentists.find(([slug]) => path === `/dental/doctors/${slug}`)
+  const guide = path.startsWith('/guides/') || path === '/steps/toolkit-detail'
   const webpage = {
-    '@type': path === '/dental' || path === '/dental/implants' || path === '/dental-implant' || path === '/diseases-technologies' ? 'MedicalWebPage' : 'WebPage',
+    '@type': dentist || path === '/dental' || path === '/dental/implants' || path === '/dental-implant' || path === '/diseases-technologies' ? 'MedicalWebPage' : 'WebPage',
     '@id': `${canonical}#webpage`, url: canonical, name: title, description, inLanguage: htmlLanguages[language],
     isPartOf: { '@id': website['@id'] }, publisher: { '@id': organization['@id'] },
     ...(path === '/' ? {} : { breadcrumb: { '@id': breadcrumbs['@id'] } }),
+    ...(guide ? { mainEntity: {
+      '@type': 'Article', headline: title.split(' | ')[0], description, inLanguage: htmlLanguages[language],
+      mainEntityOfPage: { '@id': `${canonical}#webpage` }, publisher: { '@id': organization['@id'] },
+    } } : {}),
     ...(dentist ? { mainEntity: {
-      '@type': 'Person', name: language === 'zh' ? dentist[1] : dentist[2], url: canonical,
+      '@type': 'Person', '@id': `${canonical}#doctor`, name: language === 'zh' ? dentist[1] : dentist[2], url: canonical,
       jobTitle: { zh: '牙科医生', en: 'Dentist', id: 'Dokter gigi', ms: 'Doktor gigi', pt: 'Dentista' }[language],
     } } : {}),
   }
