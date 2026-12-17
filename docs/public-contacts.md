@@ -1,11 +1,13 @@
-# Public patient contacts — 2026-11-03
+# Public patient contacts — 2026-12-17
 
 - Scope: user-authorized public contact copy and link override across patient pages. No layout redesign or report-generation change.
 - Company email: `gh20260826@qq.com`, native `mailto:` link (opens the configured email application; does not send automatically).
-- WhatsApp: `+86 158 5515 9472`, linked as `https://wa.me/8615855159472`, opens a new tab with `noopener noreferrer`; both footer and desktop fixed CTA use the same account.
+- WhatsApp: display only WhatsApp or its icon, hide the account number, linked via `/go/wa`, opens a new tab with `noopener noreferrer`; both footer and desktop fixed CTA use the same account.
 - Facebook: `https://www.facebook.com/share/19QEe4vFdQ/?mibextid=wwXIfr`, opens a new tab with `noopener noreferrer`. The user confirmed that the share link's destination is intentional.
-- Configuration: `src/data/publicContacts.ts`. Optional release override accepts HTTPS official phone/message links; invalid overrides retain the confirmed account.
+- Configuration: `src/data/publicContacts.ts`. The independent WhatsApp admin controls destination numbers. See the server docs/whatsapp-routing.md before deployment.
 - Immutable Figma source JSON/CSS/assets remain unchanged. `HomeSourceNode` replaces only the exact old public email text and appends the user-authorized Facebook contact beside the existing WhatsApp row; clinical/user content is unaffected.
+
+The initial Philippines WhatsApp account is independent of the unchanged China voice number. Both implant page languages display WhatsApp without the number.
 
 ## Source connection and scope
 

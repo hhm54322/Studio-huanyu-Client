@@ -17,6 +17,7 @@ BACKUPS = ROOT / 'backups'
 VERSION = r'20[0-9]{12}'
 STORES = {
     'web': ('website', WWW / 'huanyu', 'index.html'),
+    'wa': ('whatsapp', ROOT / 'whatsapp', 'main.js'),
     'api': ('server', ROOT / 'server', 'dist/server.js'),
     'demo': ('expert-demo', WWW / 'huanyu-expert-demo', 'index.html'),
     'channel-web': ('channel-uat-web', WWW / 'channel-uat', 'index.html'),
@@ -65,6 +66,10 @@ def plan(component, version):
     archive = BACKUPS / f'{prefix}-before-{version}.tar.gz'
     pattern = re.compile(re.escape(prefix) + r'-before-(' + VERSION + r')\.tar\.gz')
     candidates = [p for p in BACKUPS.iterdir() if pattern.fullmatch(p.name)]
+    if component == 'wa' and not candidates and (release / 'wa-initial.json').is_file():
+        require((live / 'version').read_text().strip() == version and
+                read(release / 'wa-initial.json') == manifest(component), 'First WhatsApp release mismatch')
+        return []
     require(archive in candidates and archive == max(candidates), 'No matching newest pre-release backup')
     targets = [p for p in candidates if p != archive]
     if component == 'web':

@@ -13,6 +13,24 @@ ECS 已安装 /usr/local/sbin/huanyu-retain-previous，源码 ops/retain-previou
 
 本轮主站回滚版本 20261216083500；API 回滚文件 server-before-20261215101821.tar.gz，已核对上版 6 个关键文件；工作台上一目录 huanyu-expert-review-20261105062500-cdn-fix；预览上一目录 huanyu-expert-demo-backup-20261013-input-v4。渠道 UAT 暂无旧备份。清理记录位于 artifacts/deployment/20261216130916/component-cleanup.log、component-status.log 和 rotation-check.log。
 
+## 2026-12-17 WhatsApp 轮询和管理后台
+
+主站 20261217131522，上一版 20261217061833。网站备份 /opt/huanyu/backups/website-before-20261217131522.tar.gz。公网 64 项和桌面、手机视口共 68 组通过，web plan 0。
+
+独立组件 wa 位于 /opt/huanyu/whatsapp，由 huanyu-wa.service 监听 127.0.0.1:3096。首版 20261217131522，发件服务配置版 20261217132405。上一版 /opt/huanyu/backups/whatsapp-before-20261217132405.tar.gz，wa plan 0。后续调用 huanyu-retain-previous snapshot wa 备份程序与依赖，配置 /etc/huanyu-wa.env、PostgreSQL 库 huanyu_wa 和代理配置 /etc/nginx/snippets/huanyu-wa.conf 独立保留。验收登录、权限、统计、跳转和健康后再执行 plan、verified 和复查。回滚先恢复前端，再视需要恢复 wa，禁止清理数据库。首次启用的代理前置备份在首版 release 的 nginx-wa-before.conf。
+
+后台 https://huanyumedical.com/admin/whatsapp/ 。20261217143945 已切换为运维配置网易发件，上一版归档为 whatsapp-before-20261217143945.tar.gz，wa plan 0。后台只配置收件人，原发件写入接口已关闭。SMTP 登录及自发测试返回 250，未验证收件箱。
+
+## 2026-12-17 独立站 WhatsApp 菲律宾号码
+
+主站前端 20261217061833 将 WhatsApp 链接统一指向 https://wa.me/639672862651，隐藏显示号码，保留普通客服电话。双域名 64 项公网校验通过，中英文种植牙页 11 个入口及 Contact 事件队列验证通过，未实际发消息。上一版 20261217054027 备份位于 /opt/huanyu/backups/website-before-20261217061833.tar.gz。仅轮换 web，复查 web plan 0，健康检查通过。
+
+## 2026-12-17 独立站 WhatsApp 美国号码
+
+- 北京时间 13:42 发布主站前端 `20261217054027`，全站 WhatsApp 使用 +1 443 676 6579，普通客服电话不变。未更新后端、工作台和渠道站。
+- 23 项测试、本地 68 组页面、两个域名 64 项公网检查和 12 组公网浏览器检查通过。中英文落地页 6+5 个入口均指向新号，预填及 Contact 队列验证通过，未对外发送消息。证据在 `artifacts/deployment/20261217054027/`。
+- 主站上一版本 `20261216130916`，回滚包 `/opt/huanyu/backups/website-before-20261217054027.tar.gz`。已按组件执行轮换，复核 web plan 0。
+
 ## 2026-12-16 种植牙落地页 Muse 双语版
 
 - 版本 `20261216130916`，北京时间 21:11 切换。仅发布主站前端，未更新 API、数据库和专家工作台。回滚包 `/opt/huanyu/backups/website-before-20261216130916.tar.gz`，Nginx 旧映射保存在对应发布目录。

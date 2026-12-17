@@ -29,7 +29,7 @@ test('WhatsApp retains five-language text, accents, newlines and literal special
     for (const topic of Object.keys(topics.contactTopicAliases)) {
       assert.ok(catalog.topics[topic], `${locale}: missing ${topic}`)
       const text = catalog.whatsapp.topicMessage.replace('{disease}', catalog.topics[topic]) + '\n& + # % café 您好'
-      for (const base of ['https://wa.me/8615855159472', 'https://api.whatsapp.com/message/Y42GUI2UUXBVB1?autoload=1']) {
+      for (const base of ['https://wa.me/639672862651', 'https://api.whatsapp.com/message/Y42GUI2UUXBVB1?autoload=1']) {
         const url = new URL(util.whatsAppPrefillUrl(base, text))
         assert.equal(url.searchParams.get('text'), text)
         assert.equal(url.hostname, new URL(base).hostname)
@@ -70,7 +70,7 @@ test('search landing survives first-party navigation and reload, while consult p
   assert.deepEqual(captureLeadAcquisition(`${domain}/`, '', session, true), first)
   const context = { locale: 'en', topic: 'general', page: 'patient-home', contactPath: '/', entry: 'm08-whatsapp', attribution: { utm_source: 'later-campaign' }, acquisition: first }
   const source = util.contactSource(context)
-  const message = new URL(util.whatsAppPrefillUrl('https://wa.me/8615855159472', source)).searchParams.get('text')
+  const message = new URL(util.whatsAppPrefillUrl('https://wa.me/639672862651', source)).searchParams.get('text')
   assert.equal(message, source)
   const { searchQuery, ...prefillAcquisition } = first
   assert.deepEqual(acquisitionFromSource(message), { acquisition: prefillAcquisition, contactPage: 'patient-home', contactPath: '/', entry: 'm08-whatsapp', parameters: {} })

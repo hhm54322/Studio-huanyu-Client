@@ -7,7 +7,9 @@ import { comparisons, questions, familyNotes } from '@/data/freeReportCopy'
 import { useSiteCopy } from '@/i18n/siteCopy'
 import { comparison } from '@/utils/reportComparison'
 import { adaptReport, amount, mid, sum, type Range } from '@/utils/aning'
+import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
 import ReportCoverage from './ReportCoverage.vue'
+const { entryHref } = useWhatsAppContact('report-result')
 const props = defineProps<{
   report: GeneratedReport
   patientName: string
@@ -181,7 +183,7 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
           ><span>{{ tx('报告编号') }} · {{ report.id }}</span
           ><span>{{ tx('出具日期') }} · {{ issueDate }}</span
           ><span>1 USD ≈ {{ data.rate }} CNY</span
-          ><a :href="contact.whatsappHref" target="_blank" rel="noreferrer"
+          ><a :href="entryHref('report-result-top')" target="_blank" rel="noreferrer"
             >{{ tx('把病历发给我们') }} →</a
           >
         </div>
@@ -552,7 +554,7 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
             </div>
           </div>
           <div class="chips">
-            <a :href="contact.whatsappHref" target="_blank" rel="noreferrer"
+            <a :href="entryHref('report-result-body')" target="_blank" rel="noreferrer"
               >{{ tx('把病历发给我们') }} · WhatsApp</a
             ><button @click="emit('consultation')">
               {{ tx('先问一个问题') }}
@@ -686,8 +688,8 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
         </div>
         <p>
           <a :href="contact.emailHref">{{ contact.email }}</a> ·
-          <a :href="contact.whatsappHref" target="_blank" rel="noreferrer"
-            >WhatsApp +86 {{ contact.phone }}</a
+          <a :href="entryHref('report-result-footer')" target="_blank" rel="noreferrer"
+            >WhatsApp</a
           >
         </p>
         <RouterLink :to="upgrade">{{ tx('把病历发给我们') }} →</RouterLink>

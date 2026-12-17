@@ -12,7 +12,7 @@ const tick = page => page.evaluate(() => new Promise(resolve => requestAnimation
 const readContact = async (page, locator = page.locator('.whatsapp-contact')) => {
   await locator.waitFor({ state:'visible' })
   const url = new URL(await locator.getAttribute('href'))
-  assert.equal(url.origin + url.pathname, 'https://wa.me/8615855159472')
+  assert.equal(url.origin + url.pathname, 'https://wa.me/639672862651')
   assert.equal(await locator.getAttribute('target'), '_blank')
   assert.equal(await locator.getAttribute('rel'), 'noopener noreferrer')
   const text = url.searchParams.get('text')

@@ -35,7 +35,7 @@ function contact(event: MouseEvent) {
   if (active !== implant || !event.isTrusted || event.defaultPrevented ||
     event.button !== (event.type === 'click' ? 0 : 1)) return
   const anchor = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]')
-  if (!anchor || anchor.origin !== 'https://wa.me') return
+  if (!anchor || anchor.origin !== location.origin || anchor.pathname !== '/go/wa') return
   try {
     if (safeLocation()) pixel?.('track', 'Contact')
   } catch { /* Never block navigation. */ }

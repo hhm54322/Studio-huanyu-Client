@@ -9,7 +9,7 @@ const code = ts.transpileModule(fs.readFileSync('src/utils/marketingPixel.ts','u
 function fixture(referrer = '') {
   const scripts = [], listeners = {}
   class Element {
-    constructor(origin) { this.origin = origin }
+    constructor(origin) { this.origin = new URL(origin).origin; this.pathname = new URL(origin).pathname }
     closest() { return this }
   }
   const env = {
@@ -28,11 +28,11 @@ function fixture(referrer = '') {
 }
 test('one init, no language duplicates, no event parameters, only implant WhatsApp clicks', () => {
   const f = fixture()
-  f.go('/'); f.click('https://wa.me')
+  f.go('/'); f.click('https://www.huanyumedical.com/go/wa')
   f.go('/dental-implant?fbclid=Ab_123')
   f.go('/dental-implant?lang=zh')
-  f.click('https://wa.me.invalid'); f.click('https://wa.me')
-  f.go('/about'); f.click('https://wa.me')
+  f.click('https://wa.me.invalid'); f.click('https://www.huanyumedical.com/go/wa')
+  f.go('/about'); f.click('https://www.huanyumedical.com/go/wa')
   assert.equal(f.scripts.length,1)
   assert.deepEqual(f.calls(), [
     ['set','autoConfig',false,'1893648941832194'], ['init','1893648941832194'],

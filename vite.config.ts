@@ -216,6 +216,7 @@ export default defineConfig({
     },
   },
   server: {
+    proxy: { '/go/wa': 'http://127.0.0.1:3096' },
     port: 5173,
     host: true,
   },

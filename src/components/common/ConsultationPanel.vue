@@ -3,14 +3,14 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, ArrowRight, CheckCircle2, MessageCircle, Phone, X } from 'lucide-vue-next'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
-import { contactSource, implantLandingRouteName, implantWhatsAppHref, whatsAppPrefillUrl, type WhatsAppContext } from '@/utils/whatsappContact'
+import { contactSource, type WhatsAppContext } from '@/utils/whatsappContact'
 import { contactTopicAliases } from '@/data/contactTopics'
 import { consultationCountries, reportOptions, budgetOptions, timeOptions, handoffReasons, normalizeConsultationPhone, type HandoffReason } from '@/utils/consultationFlow'
 import { createConsultation, getConsultationErrorKey, type ConsultationPayload } from '@/services/patientSubmissions'
 
 const { t, locale } = useI18n()
 withDefaults(defineProps<{ showTrigger?: boolean }>(), { showTrigger:true })
-const { whatsappHref: baseWhatsAppHref, contactMetadata } = useWhatsAppContact('m06-consultation')
+const { entryHref, contactMetadata } = useWhatsAppContact('m06-consultation')
 const topicOptions = Object.keys(contactTopicAliases)
 const countryOptions = [...consultationCountries, 'OTHER']
 const totalGuidedSteps = 5
@@ -48,20 +48,10 @@ function summaryLines() {
     ...(submissionReference.value ? [`${t('conversion.flow.reference')}: ${submissionReference.value}`] : []),
     `${t('conversion.whatsapp.sourceLabel')}: ${contactSource(context(usedGuide.value ? 'm08-whatsapp' : 'm06-whatsapp'))}`]
 }
-function implantLink(entry: string) {
-  const metadata = contactMetadata.value
-  if (metadata.page === implantLandingRouteName) {
-    return implantWhatsAppHref(baseWhatsAppHref.value, { ...metadata, entry })
-  }
-}
-const consultationWhatsAppHref = computed(() =>
-  implantLink(usedGuide.value ? 'm08-whatsapp' : 'm06-whatsapp')
-  || whatsAppPrefillUrl(baseWhatsAppHref.value, summaryLines().join('\n')),
-)
-const directWhatsAppHref = computed(() => directLink(directIntent.value))
+const consultationWhatsAppHref = computed(() => entryHref(usedGuide.value ? 'm08-whatsapp' : 'm06-whatsapp'))
+const directWhatsAppHref = computed(() => entryHref('m08-direct'))
 function directLink(reason: HandoffReason) {
-  return implantLink('m08-direct') || whatsAppPrefillUrl(baseWhatsAppHref.value, [t('conversion.flow.directMessage', { intent: t(`conversion.flow.intent.${reason}`) }),
-    `${t('conversion.whatsapp.sourceLabel')}: ${contactSource(context('m08-direct'))}`].join('\n'))
+  return entryHref('m08-direct-' + reason)
 }
 function resetFlow() {
   const metadata = contactMetadata.value

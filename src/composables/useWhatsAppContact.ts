@@ -1,4 +1,4 @@
-import { computed, inject, onBeforeUnmount, provide, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
+import { onMounted, computed, inject, onBeforeUnmount, provide, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
@@ -7,14 +7,26 @@ import { resolveContactTopic } from '@/data/contactTopics'
 import { publicContacts } from '@/data/publicContacts'
 import { useContactAnalytics } from '@/composables/useContactAnalytics'
 import { getLeadAcquisition, publicAcquisitionPath } from '@/utils/leadAcquisition'
-import { contactAttributionKey, contactCountry, contactSource, implantLandingRouteName, implantWhatsAppHref, parseStoredAttribution, readAttribution, whatsAppPrefillUrl, type ContactAttribution, type WhatsAppContext } from '@/utils/whatsappContact'
+import { contactAttributionKey, contactCountry, implantLandingRouteName, parseStoredAttribution, readAttribution, type ContactAttribution, type WhatsAppContext } from '@/utils/whatsappContact'
 
 export const patientContactKey: InjectionKey<ReturnType<typeof providePatientContact>> = Symbol('patient-contact')
 
 /** One route/i18n watcher per patient shell, rather than one per source-tree node. */
 export function providePatientContact() {
-  const route = useRoute(), { t, locale } = useI18n(), app = useAppStore()
+  const route = useRoute(), { locale } = useI18n(), app = useAppStore()
   const acquisition = getLeadAcquisition()
+  // Simultaneous first clicks in this tab share a short-lived seed until the
+  // redirect sets its HttpOnly binding cookie. No user ID goes into a URL.
+  let seed = ''
+  const prime = (event: MouseEvent) => {
+    if (!event.isTrusted || !(event.target instanceof Element) || !event.target.closest('a[href^="/go/wa?"]')) return
+    try {
+      seed ||= Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2,'0')).join('')
+      document.cookie = 'hy_wa_seed=' + seed + '; Max-Age=10; Path=/go/wa; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '')
+    } catch { /* A server cookie can still be set. */ }
+  }
+  onMounted(() => { document.addEventListener('click', prime, true); document.addEventListener('auxclick', prime, true) })
+  onBeforeUnmount(() => { document.removeEventListener('click', prime, true); document.removeEventListener('auxclick', prime, true) })
   let saved: ContactAttribution = {}
   try { saved = parseStoredAttribution(sessionStorage.getItem(contactAttributionKey)) } catch { /* Storage is optional. */ }
   const attribution = shallowRef(saved)
@@ -48,14 +60,20 @@ export function providePatientContact() {
     contactPath: publicAcquisitionPath(new URL(route.fullPath, location.origin)),
     entry, attribution: attribution.value, acquisition,
   })
+  // No request or assignment on render. Never include form answers or arbitrary query strings.
   const href = (entry: string) => {
     const context = metadata(entry)
-    if (context.page === implantLandingRouteName) return implantWhatsAppHref(publicContacts.whatsappHref, context)
-    const disease = t(`conversion.topics.${context.topic}`)
-    const lines = [t(`conversion.whatsapp.${context.topic === 'general' ? 'generalMessage' : 'topicMessage'}`, { disease })]
-    if (context.country) lines.push(t('conversion.whatsapp.countryLine', { country: context.country }))
-    lines.push(`${t('conversion.whatsapp.sourceLabel')}: ${contactSource(context)}`)
-    return whatsAppPrefillUrl(publicContacts.whatsappHref, lines.join('\n'))
+    const query = new URLSearchParams({
+      src: context.page === implantLandingRouteName ? 'landing' : 'site',
+      page: context.page, entry, lang: context.locale, channel: acquisition?.channel || 'unknown',
+    })
+    if (context.contactPath) query.set('contact_path', context.contactPath)
+    if (acquisition?.landing) query.set('landing', acquisition.landing)
+    for (const key of ['utm_source','utm_medium','utm_campaign'] as const) {
+      const value = context.attribution[key] || acquisition?.campaign?.[key]
+      if (value) query.set(key, value)
+    }
+    return publicContacts.whatsappHref + '?' + query
   }
   const context = { href, metadata, pageTopic }
   useContactAnalytics(metadata)
@@ -66,7 +84,7 @@ export function providePatientContact() {
 export function useWhatsAppContact(entry: string) {
   const context = inject(patientContactKey)
   if (!context) throw new Error('WhatsApp entry must be rendered inside PatientLayout')
-  return { whatsappHref: computed(() => context.href(entry)), contactMetadata: computed(() => context.metadata(entry)) }
+  return { entryHref: context.href, whatsappHref: computed(() => context.href(entry)), contactMetadata: computed(() => context.metadata(entry)) }
 }
 
 /** Page-owned public topic; leaving the page clears it without retaining medical input. */
