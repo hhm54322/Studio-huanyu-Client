@@ -106,10 +106,10 @@ onBeforeUnmount(() => {
     <PatientHeader v-if="!implantLanding" />
     <main ref="mainContent" class="flex-1">
       <h1 v-if="missingHeading && seo.indexable" data-page-heading class="sr-only">{{ seo.title.split(' | ')[0] }}</h1>
-      <RouterView />
+      <RouterView :key="route.name === 'patient-professional-report' ? String(route.query.sourceSubmissionNo||'')+':'+String(route.query.submissionNo||'') : undefined" />
     </main>
     <PatientFooter v-if="!implantLanding" :style="{ marginTop: `-${sourceFooterOverlap}px` }" />
-    <ConsultationPanel :show-trigger="!implantLanding" />
+    <ConsultationPanel />
     <WhatsAppContact v-if="!implantLanding" :home-revision="route.name === 'patient-home'" />
     <div v-if="app.localeLoadError" class="patient-language-error" role="alert">{{ tx(app.localeLoadError) }}</div>
     </div>
@@ -143,7 +143,6 @@ onBeforeUnmount(() => {
 .patient-shell--dental :deep(.dental-desktop-flow [data-figma-name="Header"]),
 .patient-shell--dental :deep(.dental-doctor-page [data-figma-name="Header"]) { visibility:hidden!important; pointer-events:none!important; }
 .patient-shell--source-article :deep(.content-article [data-figma-name="Header"]) { visibility:hidden!important; pointer-events:none!important; }
-.patient-shell--source-article :deep(.consult-float) { display:none; }
 .patient-shell--disease :deep(.footer-intro .brand-logo__mark) { font-size:14px; font-weight:700; line-height:20px; letter-spacing:0; }
 .patient-shell--disease :deep(.footer-intro .brand-logo__copy strong) { font-weight:700; line-height:28px; }
 .patient-shell--disease :deep(.footer-column h3),
@@ -164,7 +163,6 @@ onBeforeUnmount(() => {
 .patient-shell--cases :deep(.language-button b),
 .patient-shell--cases :deep(.header-logo .brand-logo__mark),
 .patient-shell--cases :deep(.header-logo .brand-logo__copy strong) { letter-spacing:0; }
-.patient-shell--cases :deep(.consult-float) { display:none; }
 .patient-shell--hospitals :deep(.footer-intro .brand-logo__mark) { font-size:14px; font-weight:700; line-height:20px; letter-spacing:0; }
 .patient-shell--hospitals :deep(.footer-intro .brand-logo__copy strong) { font-weight:700; line-height:28px; }
 .patient-shell--hospitals :deep(.footer-column h3),
@@ -175,20 +173,12 @@ onBeforeUnmount(() => {
 .patient-shell--hospitals :deep(.language-button b),
 .patient-shell--hospitals :deep(.header-logo .brand-logo__mark),
 .patient-shell--hospitals :deep(.header-logo .brand-logo__copy strong) { letter-spacing:0; }
-.patient-shell--hospitals :deep(.consult-float) { display:none; }
 .patient-shell--why-china :deep(.footer-intro .brand-logo__mark) { font-size:14px; font-weight:700; line-height:20px; }
 .patient-shell--why-china :deep(.footer-intro .brand-logo__copy strong) { font-weight:700; line-height:28px; }
 .patient-shell--why-china :deep(.footer-column h3),
 .patient-shell--why-china :deep(.ask-aning) { font-weight:590; }
 .patient-shell--why-china :deep(.footer-service b),
 .patient-shell--why-china :deep(.desktop-nav>a:nth-child(n+4)) { font-weight:510; }
-.patient-shell--disease :deep(.consult-float),
-.patient-shell--cost :deep(.consult-float),
-.patient-shell--why-china :deep(.consult-float),
-.patient-shell--about :deep(.consult-float),
-.patient-shell--trust :deep(.consult-float),
-.patient-shell--insurance :deep(.consult-float),
-.patient-shell--dental :deep(.consult-float) { display: none; }
 @media (min-width: 701px) {
   .patient-shell--home :deep(.consult-float) { display: none; }
 }

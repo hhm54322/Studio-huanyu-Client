@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import ReportOrderGate from '@/components/common/ReportOrderGate.vue'
+import { useSiteCopy } from '@/i18n/siteCopy'
+import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
+import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
 import {
   Activity,
@@ -44,6 +47,7 @@ import {
   getReportSubmission,
   getProfessionalReportSubmission,
   type ProfessionalReport,
+  type ReportOrder,
   type ProfessionalReportPayload,
   type ReportLayoutBlock,
 } from '@/services/reportSubmissions'
@@ -52,6 +56,20 @@ import { useAppVersion } from '@/composables/useAppVersion'
 
 const { locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
+const {tx}=useSiteCopy()
+const {whatsappHref}=useWhatsAppContact('professional-report-help')
+const receipt=ref<ReportOrder>()
+const source=computed(()=>typeof route.query.sourceSubmissionNo==='string'?route.query.sourceSubmissionNo:'')
+const requestedReport=computed(()=>typeof route.query.submissionNo==='string'?route.query.submissionNo:'')
+const gateVersion=ref(0)
+const backLink=computed(()=>source.value?{path:'/report',query:{submissionNo:source.value}}:'/report')
+const unlock = async (order:ReportOrder)=>{
+  await loadSourceSubmission()
+  if(!sourceLoadFailed.value)receipt.value=order
+}
+const openDelivery = (no:string)=>router.replace({path:route.path,query:{...route.query,submissionNo:no}})
+
 const { checkForUpdate } = useAppVersion()
 
 type UploadedFile = {
@@ -114,13 +132,15 @@ const form = reactive({
 
 const selectedRegions = ref(['north_america', 'europe', 'southeast_asia', 'japan_korea'])
 const files = ref<UploadedFile[]>([])
-const aboutDraft = takeAboutAssessmentDraft()
+const aboutDraft = source.value ? takeAboutAssessmentDraft() : undefined
 if (aboutDraft) {
   form.fullName = aboutDraft.name
   if (aboutDraft.contact.includes('@')) form.email = aboutDraft.contact
   else form.phone = aboutDraft.contact
   files.value = aboutDraft.files.slice(0, 20).map(file => ({ id: crypto.randomUUID(), file }))
 }
+const emailEdited=ref(false)
+const additionalFields = [['diagnosis','诊断'],['stage','分期'],['pathologySummary','病理摘要'],['imagingSummary','影像摘要'],['geneticSummary','基因检测'],['treatmentHistory','治疗史'],['medicationHistory','用药史'],['comorbidities','合并症'],['allergyHistory','过敏史'],['budgetRange','预算范围'],['insuranceType','保险类型'],['desiredCity','期望城市']] as const
 const generating = ref(false)
 const errorMessage = ref('')
 const errorTone = ref<'error' | 'warning'>('error')
@@ -174,7 +194,7 @@ const toneTextClass = (tone?: string) => {
   return 'text-slate-300'
 }
 
-const professionalLayoutTabs = computed(() => report.value?.tabs?.length ? report.value.tabs : [])
+const professionalLayoutTabs = computed(() => report.value?.tabs?.filter(t=>t.key!=='topDoctors') ?? [])
 const activeProfessionalLayoutTab = computed(() => (
   professionalLayoutTabs.value.find((tab) => tab.key === activeTab.value) || professionalLayoutTabs.value[0]
 ))
@@ -316,7 +336,12 @@ const addFiles = (fileList: FileList | null) => {
     id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     file,
   }))
-  files.value = [...files.value, ...nextFiles].slice(0, 20)
+  if(files.value.length+nextFiles.length>20||nextFiles.some(x=>x.file.size>50*1024*1024||!x.file.size)){
+    errorMessage.value=tx('请检查文件数量和大小。')
+    return
+  }
+  errorMessage.value=''
+  files.value = [...files.value, ...nextFiles]
 }
 
 const removeFile = (id: string) => {
@@ -396,7 +421,7 @@ const normalizeDateInputValue = (value?: string) => {
 }
 
 const buildPayload = (): ProfessionalReportPayload => ({
-  locale: ['zh', 'en', 'id', 'ru', 'mn'].includes(locale.value) ? locale.value : 'zh',
+  locale: ['zh', 'en', 'id', 'ms', 'pt', 'ru', 'mn'].includes(locale.value) ? locale.value : 'zh',
   patient: {
     fullName: form.fullName.trim(),
     gender: form.gender,
@@ -451,17 +476,21 @@ const generateReport = async () => {
       return
     }
 
-    const response = await createProfessionalReportSubmission(buildPayload(), files.value.map((item) => item.file))
+    const response = await createProfessionalReportSubmission(buildPayload(), files.value.map((item) => item.file),receipt.value?.id)
     if (!response.report) throw new Error('Professional report response did not include report')
     const normalizedReport = normalizeProfessionalReport(response.report)
     generating.value = false
     report.value = normalizedReport
+    await openDelivery(response.submissionNo)
     activeTab.value = normalizedReport.tabs?.[0]?.key || 'records'
     await nextTick()
     window.scrollTo({ top: 0, behavior: 'smooth' })
   } catch (error) {
     console.error(error)
-    errorMessage.value = getApiErrorMessage(error, '专业报告生成失败，请稍后重试或减少上传文件大小。')
+    errorMessage.value = tx('暂时无法生成，请检查文件后重试，无需重复付款。')
+    if(axios.isAxiosError(error)&&(!error.response||error.response.status===403)){
+      receipt.value=undefined; gateVersion.value++
+    }
     errorTone.value = getApiErrorTone(error)
     generating.value = false
   } finally {
@@ -548,7 +577,6 @@ const initPage = async () => {
     await loadExistingReport()
     return
   }
-  await loadSourceSubmission()
 }
 
 initPage()
@@ -566,311 +594,52 @@ const scrollToSection = (key: string) => {
 </script>
 
 <template>
-  <div class="professional-report-page min-h-screen bg-slate-950 text-slate-200">
+  <div class="professional-report-page min-h-screen" :class="report ? 'bg-slate-950 text-slate-200' : 'bg-slate-50 text-slate-800'">
     <div class="mx-auto max-w-6xl px-4 py-8">
       <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <router-link to="/report" class="inline-flex items-center gap-2 text-sm text-slate-500 transition hover:text-teal-300">
-          <ArrowLeft class="h-4 w-4" />
-          返回报告体验
-        </router-link>
-        <button
-          v-if="report"
-          class="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-teal-500/60 hover:text-teal-300"
-          @click="reset"
-        >
-          重新生成
-        </button>
+        <router-link :to="backLink" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500"><ArrowLeft class="h-4 w-4" />{{tx('返回')}}</router-link>
       </div>
-
       <template v-if="!report">
-        <section class="mb-8 text-center">
-          <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-500/20 bg-teal-500/10 px-4 py-2 text-sm text-teal-300">
-            <Sparkles class="h-4 w-4" />
-            专业版报告生成 / Professional Report
-          </div>
-          <h1 class="text-3xl font-bold text-white md:text-4xl">上传资料，生成来华就医专业评估报告</h1>
-          <p class="mx-auto mt-3 max-w-3xl text-sm leading-6 text-slate-400">
-            {{ fromFreeReport ? '已从简易报告带入基础信息和症状详情，请上传病历、检查单、影像报告或图片后生成专业结构化预审报告。' : '上传病历、检查单、影像报告和既往治疗资料后，系统将结合您填写的病情信息生成专业结构化预审报告。' }}
-          </p>
-        </section>
-
-        <div class="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <section class="space-y-6">
-            <div v-if="fromFreeReport" class="rounded-lg border border-teal-500/20 bg-slate-900/70 p-5 md:p-6">
-              <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
-                <FileSearch class="h-5 w-5 text-teal-400" />
-                已沿用简易报告基础信息
-              </h2>
-              <p class="mb-4 text-sm leading-6 text-slate-400">
-                基础信息和症状详情已从简易报告带入，专业版只需要补充上传医疗资料。
-              </p>
-              <div class="grid gap-3 md:grid-cols-2">
-                <div
-                  v-for="item in sourceSummaryItems"
-                  :key="item.label"
-                  :class="[
-                    'rounded-lg border border-slate-800 bg-slate-950/40 p-4',
-                    item.label === '核心诉求' ? 'md:col-span-2' : '',
-                  ]"
-                >
-                  <div class="text-xs text-slate-500">{{ item.label }}</div>
-                  <div class="mt-1 text-sm font-semibold leading-6 text-slate-100">{{ item.value }}</div>
-                </div>
-              </div>
-            </div>
-
-            <div v-if="!fromFreeReport" class="rounded-lg border border-slate-800 bg-slate-900/70 p-5 md:p-6">
-              <h2 class="mb-5 flex items-center gap-2 text-lg font-semibold text-white">
-                <User class="h-5 w-5 text-teal-400" />
-                患者基础信息
-              </h2>
-              <div class="grid gap-4 md:grid-cols-2">
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>姓名 *</span>
-                  <input v-model="form.fullName" class="field" placeholder="Full name" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>性别 *</span>
-                  <select v-model="form.gender" class="field">
-                    <option value="">请选择</option>
-                    <option value="male">男 / Male</option>
-                    <option value="female">女 / Female</option>
-                    <option value="other">其他 / Other</option>
-                  </select>
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>出生日期</span>
-                  <input v-model="form.dateOfBirth" type="date" class="field" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>国籍</span>
-                  <input v-model="form.nationality" class="field" placeholder="Nationality" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>电话</span>
-                  <input v-model="form.phone" class="field" placeholder="+86 138..." />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>邮箱 *</span>
-                  <input v-model="form.email" class="field" placeholder="email@example.com" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>所在城市</span>
-                  <input v-model="form.city" class="field" placeholder="City" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>首选语言</span>
-                  <input v-model="form.preferredLanguage" class="field" placeholder="English / 中文 / Russian..." />
-                </label>
-              </div>
-            </div>
-
-            <div v-if="!fromFreeReport" class="rounded-lg border border-slate-800 bg-slate-900/70 p-5 md:p-6">
-              <h2 class="mb-5 flex items-center gap-2 text-lg font-semibold text-white">
-                <HeartPulse class="h-5 w-5 text-teal-400" />
-                医疗资料摘要
-              </h2>
-              <div class="grid gap-4 md:grid-cols-2">
-                <label class="space-y-1.5 text-sm text-slate-400 md:col-span-2">
-                  <span>科室/就医目的 *</span>
-                  <select v-model="form.visitPurpose" class="field">
-                    <option value="">请选择</option>
-                    <option v-for="item in purposeOptions" :key="item.value" :value="item.value">{{ item.label }}</option>
-                  </select>
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>就医诉求</span>
-                  <select v-model="form.careNeed" class="field">
-                    <option value="">请选择</option>
-                    <option v-for="item in careNeedOptions" :key="item.value" :value="item.value">{{ item.label }}</option>
-                  </select>
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>期望治疗时间</span>
-                  <select v-model="form.expectedTreatmentTime" class="field">
-                    <option value="">请选择</option>
-                    <option v-for="item in expectedTreatmentTimeOptions" :key="item.value" :value="item.value">{{ item.label }}</option>
-                  </select>
-                </label>
-                <label v-if="form.careNeed === 'other'" class="space-y-1.5 text-sm text-slate-400 md:col-span-2">
-                  <span>其他就医诉求说明 *</span>
-                  <input v-model="form.careNeedOther" class="field" maxlength="300" placeholder="请补充说明您的就医诉求" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>已确诊疾病/工作诊断</span>
-                  <input v-model="form.diagnosis" class="field" placeholder="如：牙髓炎、肺结节、乳腺癌..." />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>分期/严重程度/关键指标</span>
-                  <input v-model="form.stage" class="field" placeholder="如：II期、WHO4、HbA1c 9.0%" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400 md:col-span-2">
-                  <span>症状、诊断和核心诉求 *</span>
-                  <textarea v-model="form.chiefComplaint" rows="4" class="field resize-none" placeholder="请描述症状开始时间、已做检查、目前最想解决的问题..." />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400 md:col-span-2">
-                  <span>病理/检查报告摘要</span>
-                  <textarea v-model="form.pathologySummary" rows="3" class="field resize-none" placeholder="可粘贴病理诊断、免疫组化、检查结论等关键文字" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400 md:col-span-2">
-                  <span>影像资料摘要</span>
-                  <textarea v-model="form.imagingSummary" rows="3" class="field resize-none" placeholder="可填写CT/MRI/超声/CBCT等影像结论" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400 md:col-span-2">
-                  <span>基因检测/分子指标摘要</span>
-                  <textarea v-model="form.geneticSummary" rows="3" class="field resize-none" placeholder="如 EGFR、ALK、HER2、Ki-67、IDH、MGMT 等" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400 md:col-span-2">
-                  <span>既往治疗记录</span>
-                  <textarea v-model="form.treatmentHistory" rows="3" class="field resize-none" placeholder="手术、放疗、化疗、用药、牙科处理、介入治疗等" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>当前用药</span>
-                  <textarea v-model="form.medicationHistory" rows="3" class="field resize-none" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>基础疾病/过敏史</span>
-                  <textarea v-model="form.comorbidities" rows="3" class="field resize-none" placeholder="糖尿病、高血压、心脏病等" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>药物/食物过敏</span>
-                  <input v-model="form.allergyHistory" class="field" placeholder="无/不详/具体过敏源" />
-                </label>
-                <label class="space-y-1.5 text-sm text-slate-400">
-                  <span>紧急程度</span>
-                  <select v-model="form.urgency" class="field">
-                    <option value="routine">常规评估</option>
-                    <option value="priority">优先评估</option>
-                    <option value="urgent">较紧急，需要先排除风险</option>
-                  </select>
-                </label>
-              </div>
-            </div>
-          </section>
-
-          <aside class="space-y-6">
-            <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-5 md:p-6">
-              <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
-                <Upload class="h-5 w-5 text-teal-400" />
-                上传资料
-              </h2>
-              <div
-                v-if="sourceSubmissionNo"
-                class="mb-4 rounded-lg border border-teal-500/25 bg-teal-500/10 p-3 text-xs leading-5 text-teal-100"
-              >
-                <div class="mb-1 flex items-center gap-2 font-semibold text-teal-300">
-                  <FileSearch class="h-4 w-4" />
-                  {{ fromFreeReport ? '已沿用简易报告基础信息' : '简易报告资料' }}
-                </div>
-                <p>{{ sourceFileSummary }}</p>
-                <p class="mt-1 text-teal-200/70">请在此上传医疗资料，系统会基于新上传资料进行识别和专业分析。</p>
-              </div>
-              <div class="mb-4 grid grid-cols-2 gap-3">
-                <div v-for="item in fileTypeCards" :key="item.label" class="rounded-lg border border-slate-800 bg-slate-950/50 p-3 text-center">
-                  <component :is="item.icon" class="mx-auto mb-2 h-5 w-5 text-teal-400" />
-                  <div class="text-xs font-medium text-white">{{ item.label }}</div>
-                  <div class="mt-1 text-[11px] text-slate-500">{{ item.desc }}</div>
-                </div>
-              </div>
-              <label class="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-700 bg-slate-950/40 p-6 text-center transition hover:border-teal-500/60">
-                <Upload class="mb-3 h-8 w-8 text-slate-500" />
-                <span class="text-sm font-medium text-white">点击选择文件</span>
-                <span class="mt-1 text-xs text-slate-500">PDF/DOCX/JPG/PNG/DICOM，单文件不超过50MB</span>
-                <input
-                  type="file"
-                  multiple
-                  accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,.dcm,.dicom,.txt"
-                  class="hidden"
-                  @change="addFiles(($event.target as HTMLInputElement).files); ($event.target as HTMLInputElement).value = ''"
-                />
-              </label>
-              <div v-if="files.length" class="mt-4 space-y-2">
-                <div v-for="item in files" :key="item.id" class="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">
-                  <FileText class="h-4 w-4 shrink-0 text-teal-400" />
-                  <div class="min-w-0 flex-1">
-                    <div class="truncate text-sm text-slate-200">{{ item.file.name }}</div>
-                    <div class="text-xs text-slate-500">{{ formatFileSize(item.file.size) }}</div>
-                  </div>
-                  <button class="rounded-md p-1 text-slate-500 transition hover:bg-slate-800 hover:text-red-300" @click="removeFile(item.id)">
-                    <Trash2 class="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div v-if="!fromFreeReport" class="rounded-lg border border-slate-800 bg-slate-900/70 p-5 md:p-6">
-              <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
-                <Globe class="h-5 w-5 text-teal-400" />
-                偏好与对比地区
-              </h2>
-              <div class="mb-4 grid gap-2">
-                <button
-                  v-for="region in regionOptions"
-                  :key="region.value"
-                  :class="[
-                    'flex items-center justify-between rounded-lg border px-3 py-2 text-left text-sm transition',
-                    selectedRegions.includes(region.value) ? 'border-teal-500/40 bg-teal-500/10 text-teal-200' : 'border-slate-800 bg-slate-950/40 text-slate-400 hover:border-slate-700',
-                  ]"
-                  @click="toggleRegion(region.value)"
-                >
-                  <span>{{ region.label }}</span>
-                  <CheckCircle v-if="selectedRegions.includes(region.value)" class="h-4 w-4 text-teal-400" />
-                </button>
-              </div>
-              <div class="space-y-3">
-                <input v-model="form.budgetRange" class="field" placeholder="预算范围，如 $10,000-$30,000" />
-                <input v-model="form.insuranceType" class="field" placeholder="保险类型/保险公司" />
-                <input v-model="form.desiredCity" class="field" placeholder="期望来华城市，如北京/上海/广州" />
-              </div>
-            </div>
-
-            <div class="rounded-lg border border-amber-500/20 bg-amber-500/10 p-5 text-sm text-amber-100">
-              <div class="mb-2 font-semibold text-amber-300">专业版说明</div>
-              <p class="leading-6">
-                本报告用于跨境就医资料预审和方案准备，不替代医生诊断。若资料不足，报告会明确列出缺失材料和下一步检查。
-              </p>
-            </div>
-
-            <p
-              v-if="errorMessage"
-              :class="[
-                'rounded-lg border p-3 text-sm',
-                errorTone === 'warning'
-                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-100'
-                  : 'border-red-500/30 bg-red-500/10 text-red-300',
-              ]"
-            >
-              {{ errorMessage }}
-            </p>
-            <button
-              :disabled="generating"
-              :class="[
-                'flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3 font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60',
-                canSubmit ? 'bg-teal-600 hover:bg-teal-500' : 'bg-teal-700/70 hover:bg-teal-600',
-              ]"
-              @click="generateReport"
-            >
-              <Loader2 v-if="generating" class="h-5 w-5 animate-spin" />
-              <FileText v-else class="h-5 w-5" />
-              {{ generating ? '生成专业报告中...' : '生成专业报告' }}
-            </button>
-          </aside>
+        <div class="mx-auto max-w-2xl rounded-2xl bg-white p-6" v-if="requestedReport || sourceLoadFailed" role="status">
+          <p>{{generating?tx('正在读取报告'):tx('暂时无法读取订单，请使用生成报告时的浏览器或联系协调员。')}}</p>
+          <a :href="whatsappHref" target="_blank" rel="noopener noreferrer" class="text-teal-700">WhatsApp ↗</a>
+          <button v-if="!generating" class="ml-5" @click="sourceLoadFailed=false;gateVersion++;initPage()">{{tx('刷新状态')}}</button>
         </div>
+        <ReportOrderGate v-else-if="!receipt" :key="gateVersion" :source="source" @ready="unlock" @delivered="openDelivery" />
+        <form v-else class="paid-upload" @submit.prevent="generateReport">
+          <p class="verified"><CheckCircle :size="16"/>{{tx('已确认收款')}}</p>
+          <h1>{{tx('上传病历')}}</h1>
+          <p>{{form.fullName}} · {{source}}</p>
+          <label v-if="!form.email || !fromFreeReport || !emailRegex.test(form.email) || emailEdited">{{tx('电子邮箱')}}
+            <input v-model="form.email" type="email" required @input="emailEdited=true" autocomplete="email"/>
+          </label>
+          <label>{{tx('核心诉求')}}<textarea rows="3" v-model="form.chiefComplaint" required minlength="6" maxlength="2000"></textarea></label>
+          <label class="drop"><Upload :size="26"/>{{tx('选择病历文件')}}<small>PDF · DOCX · JPEG · PNG · WEBP · DICOM · TXT · ≤ 50 MB × 20</small>
+            <input type="file" multiple :disabled="generating" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,.dcm,.dicom,.txt" @change="addFiles(($event.target as HTMLInputElement).files);($event.target as HTMLInputElement).value=''"/>
+          </label>
+          <div v-for="f in files" :key="f.id" class="file-row"><span>{{f.file.name}} · {{formatFileSize(f.file.size)}}</span>
+            <button type="button" :aria-label="tx('移除文件')" :disabled="generating" @click="removeFile(f.id)"><Trash2 :size="18"/></button></div>
+          <details><summary>{{tx('补充资料（选填）')}}</summary>
+            <label v-for="field in additionalFields" :key="field[0]">{{tx(field[1])}}<input v-model="form[field[0]]"/></label>
+          </details>
+          <p v-if="errorMessage" role="alert">{{errorMessage}}</p>
+          <p v-else-if="!canSubmit&&!generating" role="status">{{tx(validationErrors[0] || '')}}</p>
+          <button class="generate" type="submit" :disabled="!canSubmit">{{generating?tx('正在生成专业报告，请稍候'):tx('生成专业报告')}}</button>
+        </form>
       </template>
-
       <template v-else>
         <section class="mb-6 rounded-lg border border-teal-500/20 bg-slate-900/80 p-6">
           <div class="flex flex-wrap items-start justify-between gap-5">
             <div>
               <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-teal-500/20 bg-teal-500/10 px-3 py-1 text-xs text-teal-300">
                 <FileText class="h-3.5 w-3.5" />
-                {{ report.generatedBy === 'llm' ? '专业评估报告' : '预审评估报告' }}
+                {{ tx('专业评估报告') }}
               </div>
               <h1 class="text-2xl font-bold text-white md:text-3xl">{{ report.title }}</h1>
               <p class="mt-2 text-sm text-slate-400">{{ report.subtitle }}</p>
             </div>
             <div class="text-left md:text-right">
-              <div class="text-xs text-slate-500">报告编号</div>
+              <div class="text-xs text-slate-500">{{tx('报告编号')}}</div>
               <div class="font-mono text-lg font-semibold text-teal-300">{{ report.id }}</div>
               <div class="mt-1 text-sm text-slate-500">{{ report.date }}</div>
             </div>
@@ -878,15 +647,15 @@ const scrollToSection = (key: string) => {
 
           <div class="mt-6 grid gap-3 md:grid-cols-4">
             <div class="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
-              <div class="text-xs text-slate-500">患者</div>
+              <div class="text-xs text-slate-500">{{tx('患者')}}</div>
               <div class="mt-1 font-semibold text-white">{{ report.patientSnapshot.patient }}</div>
             </div>
             <div class="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
-              <div class="text-xs text-slate-500">诊断状态</div>
+              <div class="text-xs text-slate-500">{{tx('诊断状态')}}</div>
               <div class="mt-1 font-semibold text-white">{{ report.patientSnapshot.diagnosisStatus }}</div>
             </div>
             <div class="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
-              <div class="text-xs text-slate-500">资料完整度</div>
+              <div class="text-xs text-slate-500">{{tx('资料完整度')}}</div>
               <div class="mt-1 font-semibold text-teal-300">{{ report.patientSnapshot.dataCompleteness }}/100</div>
             </div>
             <div class="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
@@ -896,7 +665,7 @@ const scrollToSection = (key: string) => {
           </div>
 
           <div v-if="report.patientSnapshot.parsedFiles.length" class="mt-4 rounded-lg border border-slate-800 bg-slate-950/40 p-4">
-            <div class="mb-3 text-sm font-semibold text-white">资料解析摘要</div>
+            <div class="mb-3 text-sm font-semibold text-white">{{tx('资料解析摘要')}}</div>
             <div class="grid gap-3 md:grid-cols-2">
               <div v-for="file in report.patientSnapshot.parsedFiles" :key="file.file" class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
                 <div class="mb-1 flex items-center justify-between gap-3">
@@ -922,29 +691,22 @@ const scrollToSection = (key: string) => {
           </div>
         </section>
 
-        <template v-if="professionalLayoutTabs.length">
-          <div class="space-y-5">
-            <div class="rounded-lg border border-slate-800 bg-gradient-to-r from-slate-900/80 to-slate-900/30 p-4">
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-                <div>
-                  <span class="text-slate-500">报告编号 / Report ID: </span>
-                  <span class="font-mono text-teal-300">{{ report.id }}</span>
-                </div>
-                <div>
-                  <span class="text-slate-500">患者 / Patient: </span>
-                  <span class="text-slate-300">{{ report.patientSnapshot.patient }}</span>
-                </div>
-                <div>
-                  <span class="text-slate-500">生成时间 / Generated: </span>
-                  <span class="text-slate-300">{{ report.date }}</span>
-                </div>
-                <div>
-                  <span class="text-slate-500">版本 / Version: </span>
-                  <span class="text-emerald-300">Professional Full Version</span>
-                </div>
+        <section v-if="report.expertMatches?.length" class="unlocked">
+          <h2>{{tx('匹配专家')}}</h2>
+          <article v-for="expert in report.expertMatches" :key="expert.hospital+expert.name">
+            <img v-if="expert.portrait" :src="expert.portrait" alt="" />
+            <div><h3>{{expert.name}} · {{expert.title}}</h3>
+              <p>{{expert.hospital}} · {{expert.department}}</p>
+              <p v-if="expert.focus">{{expert.focus}}</p>
+              <div v-for="record in expert.evidence" :key="record.source">
+                <a :href="record.source" target="_blank" rel="noopener noreferrer">{{Object.values(record.facts).join(' · ')}} ↗</a>
               </div>
             </div>
-
+          </article>
+          <small>{{tx('仅展示已核实的公开记录，具体接诊由医院确认。')}}</small>
+        </section>
+        <template v-if="professionalLayoutTabs.length">
+          <div class="space-y-5">
             <nav class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-2">
               <button
                 v-for="tab in professionalLayoutTabs"
@@ -959,8 +721,7 @@ const scrollToSection = (key: string) => {
                 @click="activeTab = tab.key"
               >
                 <component :is="getLayoutIcon(tab.icon)" class="h-3.5 w-3.5" />
-                <span class="hidden md:inline">{{ tab.label }}</span>
-                <span class="md:hidden">{{ tab.label.slice(0, 4) }}</span>
+                <span>{{ tab.label }}</span>
               </button>
             </nav>
 
@@ -1300,74 +1061,7 @@ const scrollToSection = (key: string) => {
         </section>
         </template>
 
-        <section class="mx-auto mt-10 max-w-4xl">
-          <div class="mb-6 text-center">
-            <h2 class="text-2xl font-bold text-white">选择您的评估报告套餐 / Choose Your Assessment Package</h2>
-            <p class="mt-2 text-sm text-slate-500">所有费用均以美元标价，实际价格因专家级别和病情复杂度而异。</p>
-          </div>
-          <div class="grid gap-6 md:grid-cols-2">
-            <article
-              v-for="pkg in professionalPackages"
-              :key="pkg.name"
-              :class="[
-                'relative rounded-lg border bg-slate-950/30 p-6',
-                pkg.featured ? 'border-teal-500/70 shadow-[0_0_40px_rgba(20,184,166,0.12)]' : 'border-amber-500/50',
-              ]"
-            >
-              <div
-                v-if="pkg.tag"
-                class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-teal-500 px-4 py-1 text-xs font-bold text-slate-950"
-              >
-                {{ pkg.tag }}
-              </div>
-              <div class="text-sm font-semibold" :class="pkg.featured ? 'text-teal-300' : 'text-amber-300'">
-                {{ pkg.name }} / {{ pkg.nameEn }}
-              </div>
-              <div class="mt-4 text-4xl font-black text-white">{{ pkg.price }}</div>
-              <div class="mt-1 text-sm text-slate-500">{{ pkg.cny }}</div>
-              <ul class="mt-6 space-y-3">
-                <li v-for="feature in pkg.features" :key="feature" class="flex gap-2 text-sm leading-5 text-slate-300">
-                  <CheckCircle class="mt-0.5 h-4 w-4 shrink-0" :class="pkg.featured ? 'text-teal-400' : 'text-amber-400'" />
-                  <span>{{ feature }}</span>
-                </li>
-              </ul>
-              <button
-                type="button"
-                :class="[
-                  'mt-6 w-full rounded-lg px-4 py-3 text-sm font-semibold transition',
-                  pkg.featured ? 'bg-teal-500 text-slate-950 hover:bg-teal-400' : 'border border-amber-500/60 text-amber-300 hover:bg-amber-500/10',
-                ]"
-              >
-                {{ pkg.featured ? '预约面诊' : '预约深度面诊' }}
-              </button>
-              <p class="mt-3 text-center text-xs text-slate-600">价格因病情复杂度和专家级别而异</p>
-            </article>
-          </div>
-        </section>
-
-        <section class="mt-8 rounded-lg border border-teal-500/20 bg-teal-500/10 p-6 md:p-8">
-          <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 class="flex items-center gap-2 text-xl font-bold text-white">
-                <Sparkles class="h-5 w-5 text-teal-300" />
-                想要获得属于您的专业版精准评估报告？
-              </h2>
-              <p class="mt-3 text-sm leading-6 text-slate-400">
-                联系客服升级，享受副主任医师级别资料复核、专家面诊、精准费用预估与个性化治疗路径规划。
-              </p>
-            </div>
-            <div class="flex flex-col gap-3 sm:flex-row">
-              <button type="button" class="inline-flex items-center justify-center gap-2 rounded-lg bg-teal-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-teal-400">
-                <Phone class="h-4 w-4" />
-                联系客服
-              </button>
-              <button type="button" class="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700">
-                <Mail class="h-4 w-4" />
-                邮件咨询
-              </button>
-            </div>
-          </div>
-        </section>
+        <a :href="whatsappHref" target="_blank" rel="noopener noreferrer" class="mt-8 inline-block rounded-xl bg-green-700 py-3 px-6 text-white">WhatsApp · {{tx('人工咨询')}}</a>
       </template>
     </div>
   </div>
@@ -1432,6 +1126,24 @@ export default {
 </script>
 
 <style scoped>
+.paid-upload{margin:0 auto 64px;max-width:680px;padding:clamp(16px,4vw,38px);background:white;border:1px solid #e0eaf1;border-radius:20px;box-shadow:0 6px 26px #112b4310;line-height:1.6}
+.paid-upload h1{font-size:26px;font-weight:bold;margin:12px 0;color:#12365b}
+.paid-upload p{color:#4c6074;margin:12px 0;font-size:14px}
+.paid-upload label,.paid-upload summary{font-weight:600;display:block;margin:18px 0;cursor:pointer}
+.paid-upload summary{display:list-item}
+.paid-upload input,.paid-upload textarea{width:100%;padding:12px;font-weight:400;border:1px solid #d5e1ec;border-radius:8px;margin-top:8px}
+.paid-upload .drop{border:1px dashed #658eaa;background:#f4f9ff;border-radius:12px;text-align:center;padding:18px;position:relative;color:#123c67}
+.paid-upload .drop svg{margin:0 auto 8px}.paid-upload small{display:block;font-weight:400}
+.drop input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.drop:focus-within{outline:2px solid #13589a}
+.paid-upload .verified,.file-row{display:flex;gap:8px;align-items:center;color:#087867;overflow-wrap:anywhere}
+.file-row{justify-content:space-between}.file-row button{padding:10px}
+.paid-upload .generate{width:100%;background:#113e67;border-radius:10px;padding:14px;color:white;font-weight:bold}.generate:disabled{opacity:.55}
+.paid-upload [role=alert]{color:#a43e11}
+.unlocked{border-radius:14px;background:#12263a;color:#deebff;padding:22px;margin:24px 0;overflow-wrap:anywhere}
+.unlocked h2,.unlocked h3{font-weight:700;color:white;font-size:18px}
+.unlocked article{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid #ffffff25;margin-bottom:12px}
+.unlocked img{max-width:85px;border-radius:8px}.unlocked a{color:#68e5d3;text-decoration:underline}
+
 .field {
   width: 100%;
   border-radius: 0.75rem;

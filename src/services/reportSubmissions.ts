@@ -173,6 +173,7 @@ export type AdvancedCareInsights = {
 }
 
 export type GeneratedReport = {
+  expertPreviews?: Array<{ role: string; department: string; locked: true; upgrade: string; portrait: string | null }>
   aning?: import("./aning").AningReport
   id: string
   date: string
@@ -318,6 +319,17 @@ export type ProfessionalReportPayload = {
 }
 
 export type ProfessionalReport = {
+  expertMatches?: Array<{
+    name: string
+    hospital: string
+    department: string
+    title: string
+    focus?:string
+    portrait: string | null
+    evidence: Array<{source: string; checkedAt: string; facts: Record<string,string>}>
+    source: 'partner_directory'
+    availabilityConfirmed: false
+  }>
   id: string
   date: string
   title: string
@@ -443,6 +455,7 @@ export type ProfessionalReportSubmissionResponse = {
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
   timeout: 600000,
+  withCredentials: true,
 })
 
 export const createReportSubmission = async (payload: ReportSubmissionPayload) => {
@@ -458,7 +471,9 @@ export const getReportSubmission = async (submissionNo: string) => {
 export const createProfessionalReportSubmission = async (
   payload: ProfessionalReportPayload,
   files: File[],
+  orderId?: string,
 ) => {
+  if (!orderId) throw new Error('PAYMENT_REQUIRED')
   const formData = new FormData()
   formData.append('payload', JSON.stringify(payload))
   files.forEach((file) => {
@@ -468,7 +483,7 @@ export const createProfessionalReportSubmission = async (
   const response = await api.post<ProfessionalReportSubmissionResponse>(
     '/professional-report-submissions',
     formData,
-    { headers: { 'Content-Type': 'multipart/form-data' } },
+    { headers: { 'Content-Type': 'multipart/form-data', 'X-Report-Order': orderId } },
   )
   return response.data
 }
@@ -478,4 +493,30 @@ export const getProfessionalReportSubmission = async (submissionNo: string) => {
     `/professional-report-submissions/${encodeURIComponent(submissionNo)}`,
   )
   return response.data
+}
+
+
+export type ReportOrder = {
+  id: string
+  free_no: string
+  status: 'pending' | 'reported' | 'paid' | 'uploading' | 'generating' | 'failed' | 'completed' | 'cancelled'
+  amount: string | null
+  currency: string | null
+  paid_at: string | null
+  professional_no: string | null
+  created_at: string
+  updated_at: string
+}
+
+export async function startReportUpgrade(submissionNo: string) {
+  return (await api.post<ReportOrder>('/report-orders', { submissionNo })).data
+}
+
+export async function readReportOrder(id: string) {
+  return (await api.get<ReportOrder>('/report-orders/' + encodeURIComponent(id))).data
+}
+
+export async function notifyOfflinePayment(id: string) {
+  await api.post('/report-orders/' + encodeURIComponent(id) + '/paid-notice', {})
+  return readReportOrder(id)
 }

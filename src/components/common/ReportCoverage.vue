@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import { useSiteCopy } from '@/i18n/siteCopy'
 import type { AningReport } from '@/services/aning'
-const props = defineProps<{ routes: AningReport['world']['routes'] }>()
+import { countrySamples, type StudyGroup } from '@/services/reportSamples'
+const props = defineProps<{ routes: AningReport['world']['routes']; samples?: StudyGroup[] }>()
 const { tx } = useSiteCopy()
 const axes = computed(() => [
   tx('费用划算'),
@@ -133,9 +134,21 @@ function toggle(i: number) {
           <th>{{ name }}</th>
           <td v-for="(r, i) in routes" :key="i">{{ r.scores[j] ?? '—' }}</td>
         </tr>
+        <tr class="sample-count">
+          <th scope="row">{{ tx('研究病例数') }}</th>
+          <td v-for="(r,i) in routes" :key="i">
+            <a v-for="s in countrySamples(samples,r.country)" :key="s.url+s.method"
+              :href="s.url" target="_blank" rel="noopener noreferrer">
+              <b>{{ s.count.toLocaleString('en-US') }}</b> · {{ s.method }}
+              <small>{{ s.period }} ↗</small>
+            </a>
+            <span v-if="!countrySamples(samples,r.country).length">—</span>
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>
+  <p v-if="samples?.length" class="note">{{ tx('人数按研究分组列出，点击查看原文。不同年份和治疗方式的样本不代表全国收治量，也不能用于疗效排名。') }}</p>
   <p>
     {{
       tx(

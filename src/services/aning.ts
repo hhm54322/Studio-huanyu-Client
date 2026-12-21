@@ -1,5 +1,17 @@
 // Mirrors the validated server aningSchema.
 export type AningReport = {
+  pricing?: {
+    studySamples?: Array<{
+      country: string
+      method: string
+      period: string
+      count: number
+      scope: 'study' | 'registry_sample'
+      url: string
+      checkedAt: string
+    }>
+  }
+  alert?: string
   budget: {
     disease: string
     score: number
@@ -10,11 +22,14 @@ export type AningReport = {
     firstVisit: string
     course: string
     standard: string
+    planComparison?: string
+    standardDescription?: string
+    alternativeDescription?: string
     standardNote: string
     alternative: string
     alternativeNote: string
     alternativeCny: [number, number] | null
-    medical: Array<{ item: string; cny: [number, number] | null; note: string }>
+    medical: Array<{ item: string; chartLabel?: string; cny: [number, number] | null; note: string }>
     living: Array<{ item: string; cny: [number, number] | null; note: string }>
     costAdvice: string
     reminders: Array<string>
@@ -33,6 +48,7 @@ export type AningReport = {
       experience: string
       scores: Array<number | null>
     }>
+    waitSummary?: string
     warning: string
     interpretation: Array<string>
   }
@@ -44,6 +60,12 @@ export type AningReport = {
       volume: string
       wait: string
       fee: string
+      volumeLabel?: string
+      feeLabel?: string
+      serviceLabel?: string
+      highlight?: string
+      choiceSummary?: string
+      contacts?: string[]
       profile: string
       tech: string
       mdt: string
@@ -70,6 +92,15 @@ export type AningReport = {
     preparation: Array<{ title: string; description: string }>
     optional: string
     background: string
+    teamCaption?: string
+    rolesHeading?: string
+    coordination?: string
+    requiredRecords?: string
+    requiredTests?: string
+    teamOverview?: string
+    upgradeIntro?: string
+    costFactors?: string
+    quoteNote?: string
     upgrade: string
     advancedQuestion: string
     advancedAnswer: string

@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import {
+  LockKeyhole, ArrowUpRight, List, Wallet, Globe2, ChartNoAxesCombined, Hospital, Stethoscope, CalendarDays,
+  Search, Package, MessagesSquare, HandHeart, ArrowLeft, Download, Target,
+  ClipboardCheck, MessageCircleHeart, BadgeCheck, CircleDot, MapPin,
+  Clock, FileCheck2, UserRound, ShieldCheck, Check, Minus, Plus, Info,
+} from 'lucide-vue-next'
 import type { RouteLocationRaw } from 'vue-router'
 import type { GeneratedReport } from '@/services/reportSubmissions'
 import { publicContacts as contact } from '@/data/publicContacts'
 import { comparisons, questions, familyNotes } from '@/data/freeReportCopy'
 import { useSiteCopy } from '@/i18n/siteCopy'
 import { comparison } from '@/utils/reportComparison'
-import { adaptReport, amount, mid, sum, type Range } from '@/utils/aning'
+import { amount, mid, sum, type Range } from '@/utils/aning'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
 import ReportCoverage from './ReportCoverage.vue'
 const { entryHref } = useWhatsAppContact('report-result')
@@ -18,19 +24,18 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   back: []
-  download: []
   consultation: []
   sample: []
 }>()
 const { tx, locale } = useSiteCopy()
-const data = computed(() => adaptReport(props.report))
+const data = computed(() => props.report.aning!)
 const b = computed(() => data.value.budget)
 const t = computed(() => data.value.team)
 const w = computed(() => data.value.world)
 const pending = computed(() => tx('待进一步核实'))
 const risk = computed(
   () =>
-    props.report.layoutSections
+    data.value.alert || props.report.layoutSections
       ?.find((s) => s.key === 'outcome')
       ?.blocks.find((x) => x.tone === 'danger')?.description,
 )
@@ -58,8 +63,8 @@ const values = computed(() => [
   [tx('主要治疗完整周期'), b.value.course],
 ])
 const colors = [
-  '#ed7318',
-  '#12436f',
+  '#f07c1a',
+  '#0f3d6e',
   '#729bbf',
   '#a7bdcf',
   '#6ead96',
@@ -105,13 +110,13 @@ const peak = computed(() =>
 const waits = computed(() =>
   w.value.routes.filter(
     (r, i, a) => a.findIndex((x) => x.country === r.country) === i,
-  ),
+  ).sort((a, b) => (a.days ? mid(a.days) : Infinity) - (b.days ? mid(b.days) : Infinity)),
 )
 const longest = computed(() =>
   Math.max(1, ...waits.value.map((x) => mid(x.days))),
 )
 const oldRows = computed(() =>
-  props.report.aning ? [] : comparison(props.report).rows,
+  props.report.plan.costBreakdown ? comparison(props.report).rows : [],
 )
 const qa = computed(() => [
   questions[0]!,
@@ -121,6 +126,7 @@ const qa = computed(() => [
   ],
   questions[2]!,
   questions[4]!,
+  questions[1]!,
   [
     t.value.advancedQuestion || tx('更贵的技术一定更好吗？'),
     t.value.advancedAnswer || tx('请医生结合适应条件、风险和预期获益评估。'),
@@ -138,34 +144,68 @@ const axes = [
   '新药与新技术',
   '检查清单',
 ]
-const flow = [
-  '发资料给我们',
-  '医生审阅你的病历',
-  '拿到专业版报告',
-  '和医生视频面诊',
-]
+function goToSection(key:string){
+  const el=document.getElementById(key)
+  if(!el)return
+  el.setAttribute('tabindex','-1')
+  el.focus({preventScroll:true})
+  el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+const contents = [
+  ['budget', '治疗预算'], ['world','各国费用'], ['compare','方案对比'], ['hospitals','候选医院'],
+  ['specialists','专科团队'], ['pathway','就医流程'], ['upgrade','报告升级'], ['services','服务包'],
+  ['faq','常见问题'], ['family','家属指南'],
+] as const
+const flow = ['线下付款','上传病历','获取专业报告','沟通下一步']
 const steps = [
-  '通过安全渠道提交清晰的检查和病历文件。',
-  '核对资料并确认需要补充的项目。',
-  '了解备选方案、预算、医院和时间规划。',
-  '确认疑问后，再决定是否来华。',
+  '通过 WhatsApp 确认费用和付款方式。',
+  '确认到账后，在网站上传病历资料。',
+  '查看个性化评估与匹配的专家。',
+  '与协调员确认就诊安排。',
 ]
 const val = (s?: string) => (s ? tx(s) : pending.value)
+const downloading = ref(false)
+const downloadFailed = ref(false)
+async function downloadPdf() {
+  if (downloading.value) return
+  downloading.value = true
+  downloadFailed.value = false
+  try {
+    const { reportPdf } = await import('@/reportPdf/report')
+    const blob = await reportPdf({
+      report: props.report, patient: props.patientName, locale: locale.value, date: issueDate.value,
+      alert: risk.value, choices: choices.value, radar: radar.value, waits: waits.value,
+      qa: qa.value.map(([q,a]) => [q!,a!]), flow, steps, labels, metrics: values.value,
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'Univadoc-report.pdf'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000)
+  } catch (error) {
+    if (import.meta.env.DEV) console.error(error)
+    downloadFailed.value = true
+  } finally {
+    downloading.value = false
+  }
+}
 </script>
 
 <template>
   <div class="aning" data-free-report-result>
     <article>
       <nav class="tools">
-        <button @click="emit('back')">← {{ tx('返回') }}</button
-        ><button @click="emit('download')">
-          {{ tx('下载PDF发给家人或主治医生') }}
+        <button @click="emit('back')"><ArrowLeft /> {{ tx('返回') }}</button
+        ><button :disabled="downloading" :aria-busy="downloading" @click="downloadPdf">
+          <Download /> {{ tx('下载PDF发给家人或主治医生') }}
         </button>
       </nav>
+      <p v-if="downloadFailed" class="note" role="alert">{{ tx('下载失败，请重试') }}</p>
       <header class="cover">
         <small>{{ tx('寰宇云医 · 你的专属就医评估') }}</small>
         <h1>
-          {{ tx('你好') }}，{{ patientName }}。<br />{{
+          {{ tx('你好') }}{{ locale === 'zh' ? '，' : ', ' }}{{ patientName }}{{ locale === 'zh' ? '。' : '.' }}<br />{{
             tx(report.disease.split(/[（(]/)[0] || report.disease)
           }}
           · {{ tx('你的来华就医评估报告已经准备好了') }}
@@ -191,30 +231,35 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
       <p v-if="risk" class="note" role="alert">{{ risk }}</p>
       <div class="intro">
         <aside>
-          <strong>{{ b.score || '—' }}</strong> / 100
+          <strong>{{ b.score || '—' }}</strong><small>/ 100</small>
           <h4>{{ tx('来华就医可行性评分') }}</h4>
-          <meter min="0" max="100" :value="b.score" />
+          <div class="score-track"><i :style="{width: b.score + '%'}" /></div>
         </aside>
         <div class="card">
-          <h3>{{ tx('阿宁对你说') }}</h3>
-          <p>{{ b.message }}</p>
+          <h3><MessageCircleHeart /> {{ tx('阿宁对你说') }}</h3>
+          <p class="message">{{ b.message }}</p>
           <p class="note">
-            {{ b.next }}
+            <Target /> {{ b.next }}
             <a href="#materials">{{ tx('看看要准备哪些资料') }} →</a>
           </p>
-          <p>{{ b.uncertainty }}</p>
+          <p class="notice"><ShieldCheck /> {{ b.uncertainty }}</p>
         </div>
       </div>
-      <div class="grid">
+      <div class="grid metrics">
         <div v-for="(v, i) in values" :key="i" class="metric">
           <small>{{ v[0] }}</small>
           <h3>{{ v[1] || pending }}</h3>
-          {{ v[2] }}
+          <div class="stripe" aria-hidden="true"></div><small>{{ v[2] }}</small>
         </div>
       </div>
 
+      <nav class="report-index" :aria-label="tx('报告目录')">
+        <b><List aria-hidden="true" :size="19" />{{ tx('报告目录') }}</b>
+        <div><a v-for="([key,name],i) in contents" :key="key" :href="'#'+key"
+          @click.prevent="goToSection(key)"><span>{{ String(i+1).padStart(2,'0') }}</span>{{ tx(name) }}</a></div>
+      </nav>
       <section id="budget">
-        <h2>{{ tx('一、来华治疗要花多少钱') }}</h2>
+        <h2><Wallet />{{ tx('一、来华治疗要花多少钱') }}</h2>
         <p class="info">
           {{
             tx(
@@ -222,13 +267,18 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
             )
           }}
         </p>
-        <div class="grid">
+        <div v-if="b.planComparison || b.standardDescription || b.alternativeDescription" class="note">
+          <b v-if="b.planComparison">{{ b.planComparison }}</b>
+          <p v-if="b.standardDescription">{{ b.standard }} · {{ b.standardDescription }}</p>
+          <p v-if="b.alternativeDescription">{{ b.alternative }} · {{ b.alternativeDescription }}</p>
+        </div>
+        <div class="grid plans">
           <div
             v-for="(name, i) in [b.standard, b.alternative]"
             :key="i"
             class="card"
           >
-            <b>{{ i ? tx('备选方案') : tx('常规方案') }} · {{ val(name) }}</b>
+            <b><CircleDot v-if="i" /><BadgeCheck v-else /> {{ i ? tx('备选方案') : tx('常规方案') }} · {{ val(name) }}</b>
             <h3>
               {{ i ? amount(b.alternativeCny) || pending : standardPrice }}
             </h3>
@@ -236,9 +286,10 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
             <p>{{ i ? b.alternativeNote : b.standardNote }}</p>
           </div>
         </div>
-        <div class="ringArea card">
+        <div class="ringArea card" :class="{ partial: !medical }">
+          <div v-if="!medical"><Wallet /> {{ standardPrice }}</div>
           <svg
-            v-if="medical"
+            v-else
             viewBox="0 0 200 200"
             role="img"
             :aria-label="tx('医疗费用构成')"
@@ -251,7 +302,7 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
               r="78"
               fill="none"
               :stroke="slice.color"
-              stroke-width="26"
+              stroke-width="39"
               pathLength="100"
               :stroke-dasharray="slice.size + ' 100'"
               :stroke-dashoffset="-slice.start"
@@ -271,15 +322,15 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
               y="114"
               text-anchor="middle"
               fill="#123d63"
-              font-size="11"
+              font-size="11" :textLength="standardPrice.length > 20 ? 106 : undefined" lengthAdjust="spacingAndGlyphs"
             >
               {{ standardPrice.slice(4) }}
             </text>
           </svg>
-          <div>
+          <div class="parts">
             <p v-for="(r, i) in slices" :key="i">
-              <span :style="{ color: r.color }">●</span> {{ r.item }} ·
-              {{ amount(r.cny) || pending }}
+              <span :style="{ color: r.color }">●</span> <span>{{ r.chartLabel || r.item }}</span>
+              <strong>{{ amount(r.cny) || pending }}</strong>
               <b v-if="medical">{{ Math.round(r.size) }}%</b>
             </p>
             <p>
@@ -293,21 +344,21 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
             </p>
           </div>
         </div>
-        <p class="note">{{ b.costAdvice }}</p>
-        <h3>{{ tx('同一个病，不同选择，差多少钱') }}</h3>
-        <div class="bars">
+        <p class="note"><Info /> {{ b.costAdvice }}</p>
+        <h3 v-if="choices.some(r => r.usd)">{{ tx('同一个病，不同选择，差多少钱') }}</h3>
+        <div class="bars" v-if="choices.some(r => r.usd)">
           <div v-for="(r, i) in choices" :key="i">
-            <strong>{{ r.country }}</strong
+            <MapPin /><strong>{{ r.country }}</strong
             ><small>{{ r.method }}</small
             ><i
               :style="{
                 height: (mid(r.usd) / peak) * 130 + 'px',
-                background: colors[i],
+                background: ['#f07c1a','#19578d','#6794bf','#92979d'][i],
               }"
             /><b>{{ amount(r.usd, 'USD') || pending }}</b>
           </div>
         </div>
-        <p>
+        <p v-if="choices.some(r => r.usd)">
           {{
             tx('费用图按区间中点绘制。没有报价的项目留空，生活费不计入治疗费。')
           }}
@@ -359,8 +410,8 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
         </div>
       </section>
 
-      <section>
-        <h2>{{ tx('二、在世界各地治，分别要多少钱') }}</h2>
+      <section id="world">
+        <h2><Globe2 />{{ tx('二、在世界各地治，分别要多少钱') }}</h2>
         <p class="info">
           {{
             tx(
@@ -406,6 +457,7 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
             </tbody>
           </table>
         </div>
+        <p v-if="w.waitSummary">{{ w.waitSummary }}</p>
         <p v-if="w.warning" class="note">{{ w.warning }}</p>
         <h3>{{ tx('把等待时间单独拉出来看') }}</h3>
         <div v-for="(r, i) in waits" :key="i" class="wait">
@@ -421,9 +473,9 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
           </div>
         </div>
       </section>
-      <section>
-        <h2>{{ tx('三、一张图看懂各国差别') }}</h2>
-        <ReportCoverage :routes="radar" />
+      <section id="compare">
+        <h2><ChartNoAxesCombined />{{ tx('三、一张图看懂各国差别') }}</h2>
+        <ReportCoverage :routes="radar" :samples="data.pricing?.studySamples" />
         <div class="info">
           <p v-for="(x, i) in w.interpretation" :key="i">
             {{ i + 1 }}. {{ x }}
@@ -431,22 +483,23 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
         </div>
       </section>
 
-      <section>
-        <h2>{{ tx('四、建议去的医院') }}</h2>
+      <section id="hospitals">
+        <h2><Hospital />{{ tx('四、建议去的医院') }}</h2>
         <div v-for="(h, i) in t.hospitals" :key="i" class="hospital card">
-          <h3>{{ h.name }} · {{ h.level }}</h3>
+          <h3><Hospital /> {{ h.name }} <small>{{ [h.level, h.serviceLabel].filter(Boolean).join(' · ') }}</small></h3>
+          <b v-if="h.highlight">{{ h.highlight }}</b>
           <div class="grid">
             <div
               v-for="(x, j) in [h.volume, h.wait, h.fee, h.city]"
               :key="j"
               class="metric"
             >
-              <small>{{
+              <component :is="[BadgeCheck, Clock, Wallet, MapPin][j]" /><small>{{
                 tx(
                   [
-                    '病例量或机构定位',
+                    h.volumeLabel || '病例量或机构定位',
                     '从接诊到开始治疗',
-                    '费用或转诊',
+                    h.feeLabel || '费用或转诊',
                     '所在城市',
                   ][j]!,
                 )
@@ -478,32 +531,48 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
           </p>
           <div class="chips">
             <b>{{ tx('会帮你对接') }}</b
-            ><span v-for="d in h.doctors" :key="d.role">{{
-              d.role || d.department
-            }}</span>
+            ><span v-for="d in h.contacts?.length ? h.contacts : h.doctors.map(d => d.role || d.department)" :key="d">{{ d }}</span>
           </div>
         </div>
+        <template v-for="h in t.hospitals" :key="h.name"><p v-if="h.choiceSummary">{{ h.choiceSummary }}</p></template>
         <p v-if="t.selection" class="info">{{ t.selection }}</p>
       </section>
 
-      <section>
-        <h2>{{ tx('五、会由哪些医生给你看') }}</h2>
-        <div class="grid">
+      <section id="specialists">
+        <h2><Stethoscope />{{ tx('五、会由哪些医生给你看') }}</h2>
+        <b v-if="t.teamCaption">{{ t.teamCaption }}</b>
+        <p v-if="t.teamOverview" class="info">{{ t.teamOverview }}</p>
+        <h3 v-if="t.rolesHeading">{{ t.rolesHeading }}</h3>
+        <div class="grid roles">
           <div v-for="(r, i) in t.roles" :key="i" class="card">
-            <b>{{ i + 1 }} · {{ r.title }}</b>
+            <b><em>{{ i + 1 }}</em>{{ r.title }}</b>
             <p>{{ r.description }}</p>
+          </div>
+        </div>
+        <p v-if="t.coordination">{{ t.coordination }}</p>
+        <div v-if="report.expertPreviews?.length" class="locked-team">
+          <div v-for="(preview,i) in report.expertPreviews" :key="i" class="locked-entry">
+            <div class="anonymous">
+              <img v-if="preview.portrait" :src="preview.portrait" alt="" width="72" height="84" />
+              <UserRound v-else aria-hidden="true" :size="35" />
+              <LockKeyhole class="seal" :size="24" aria-hidden="true" />
+            </div>
+            <div><b>{{ preview.department || preview.role }}</b>
+              <p>{{ tx('升级后查看匹配的医生、专长及可核实的病例和论文资料。') }}</p>
+              <RouterLink :to="upgrade">{{ tx('升级专业报告') }} <ArrowUpRight :size="16" /></RouterLink>
+            </div>
           </div>
         </div>
         <div
           v-for="(group, i) in [
-            ...t.hospitals,
+            ...(report.expertPreviews?.length ? [] : t.hospitals),
             { name: tx('全程陪着你的还有这几位'), doctors: t.support },
           ]"
           :key="i"
         >
           <h3 v-if="group.doctors.length">{{ group.name }}</h3>
           <div v-for="(d, j) in group.doctors" :key="j" class="doctor">
-            <b>{{ d.role }} · {{ d.department }}</b>
+            <UserRound /><b>{{ d.role }} <small>{{ d.department }}</small></b>
             <p>{{ d.duty }}</p>
             <p v-if="d.why" class="note">{{ d.why }}</p>
           </div>
@@ -517,25 +586,26 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
         </p>
       </section>
 
-      <section>
-        <h2>{{ tx('六、从现在到治疗的四个步骤') }}</h2>
+      <section id="pathway">
+        <h2><CalendarDays />{{ tx('六、从现在到治疗的四个步骤') }}</h2>
         <strong>{{ t.duration }}</strong>
-        <div v-for="(s, i) in t.timeline" :key="i" class="doctor">
+        <div v-for="(s, i) in t.timeline" :key="i" class="timeline">
           <b>{{ i + 1 }} · {{ s.time }} · {{ s.title }}</b>
           <p>{{ s.description }}</p>
         </div>
-        <h3 id="materials">{{ tx('出发前，请尽量带上这些东西') }}</h3>
+        <h3 id="materials"><ClipboardCheck /> {{ tx('出发前，请尽量带上这些东西') }}</h3>
         <div v-for="(m, i) in t.preparation" :key="i" class="metric left">
-          <b>{{ i + 1 }} · {{ m.title }}</b>
+          <b><em>{{ i + 1 }}</em>{{ m.title }}</b>
           <p>{{ m.description }}</p>
         </div>
         <div class="cover">
-          <h2>{{ tx('把病历交给我们，换一份专业版报告') }}</h2>
-          <p>{{ t.upgrade }}</p>
+          <h2><FileCheck2 />{{ tx('把病历交给我们，换一份专业版报告') }}</h2>
+          <p>{{ t.upgradeIntro || t.upgrade }}</p>
+          <p v-if="t.costFactors">{{ t.costFactors }}</p>
           <p>
             <b>{{ tx('必交') }}</b> ·
             {{
-              t.preparation
+              [t.requiredRecords, t.requiredTests].filter(Boolean).join(' · ') || t.preparation
                 .filter((x) => !/既往|以往|之前/.test(x.title))
                 .map((x) => x.title)
                 .join(' · ')
@@ -553,17 +623,15 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
               <p>{{ tx(steps[i]!) }}</p>
             </div>
           </div>
-          <div class="chips">
-            <a :href="entryHref('report-result-body')" target="_blank" rel="noreferrer"
-              >{{ tx('把病历发给我们') }} · WhatsApp</a
-            ><button @click="emit('consultation')">
-              {{ tx('先问一个问题') }}
-            </button>
+          <div class="upgrade-actions">
+            <RouterLink :to="upgrade">{{ tx('升级专业报告') }} <ArrowUpRight :size="18" /></RouterLink>
+            <a :href="entryHref('report-result-body')" data-contact-entry="report-result-body" target="_blank" rel="noopener noreferrer">WhatsApp · {{ tx('人工咨询') }}</a>
+            <button type="button" @click="emit('consultation')"><MessagesSquare :size="17" />{{ tx('问阿宁') }}</button>
           </div>
         </div>
       </section>
-      <section>
-        <h2>{{ tx('七、免费初步评估和专业版报告，差在哪') }}</h2>
+      <section id="upgrade">
+        <h2><Search />{{ tx('七、免费初步评估和专业版报告，差在哪') }}</h2>
         <div class="scroll">
           <table>
             <thead>
@@ -607,9 +675,10 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
           </div>
         </div>
         <p class="note">{{ t.upgrade }}</p>
+        <p v-if="t.quoteNote">{{ t.quoteNote }}</p>
       </section>
-      <section>
-        <h2>{{ tx('八、三种服务包') }}</h2>
+      <section id="services">
+        <h2><Package />{{ tx('八、三种服务包') }}</h2>
         <p>{{ tx('价格和服务范围以正式报价为准。') }}</p>
         <div
           v-for="(pack, i) in report.packages.slice(0, 3)"
@@ -618,10 +687,10 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
           :class="{ featured: pack.highlight }"
         >
           <b>{{ tx(labels[i]!) }}</b>
-          <h3>{{ pack.price }}</h3>
+          <h3>{{ pack.price || tx('费用请与协调员确认。') }}</h3>
           <p>{{ val(pack.subtitle) }}</p>
           <p v-for="x in pack.features" :key="x">
-            {{ /^不含/.test(x) ? '—' : '✓' }} {{ tx(x) }}
+            <Minus v-if="/^不含/.test(x)" /><Check v-else /> {{ tx(x) }}
           </p>
           <RouterLink :to="upgrade">{{ tx('查看套餐') }} →</RouterLink>
         </div>
@@ -633,21 +702,21 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
           }}
         </p>
       </section>
-      <section>
-        <h2>{{ tx('九、你可能想问的') }}</h2>
+      <section id="faq">
+        <h2><MessagesSquare />{{ tx('九、你可能想问的') }}</h2>
         <div v-for="(x, i) in qa" :key="i" class="question">
           <button
             :aria-expanded="open === i"
             @click="open = open === i ? -1 : i"
           >
-            {{ x[0] && tx(x[0]) }} {{ open === i ? '−' : '+' }}
+            {{ x[0] && tx(x[0]) }} <Minus v-if="open === i" /><Plus v-else />
           </button>
           <p v-show="open === i">{{ x[1] && tx(x[1]) }}</p>
         </div>
       </section>
-      <section>
-        <h2>{{ tx('十、想对陪伴你的家人说几句') }}</h2>
-        <div class="grid">
+      <section id="family">
+        <h2><HandHeart />{{ tx('十、想对陪伴你的家人说几句') }}</h2>
+        <div class="grid family">
           <div v-for="(r, i) in familyNotes" :key="i" class="card">
             <b>{{ tx(r[0]) }}</b>
             <p>{{ i === 1 && t.family ? t.family : tx(r[1]) }}</p>
@@ -669,7 +738,7 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
               '/insurance',
             ]"
             :key="href"
-            :to="href"
+            :to="href === '/professional-report' ? upgrade : href"
             >{{
               tx(
                 [
@@ -692,7 +761,7 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
             >WhatsApp</a
           >
         </p>
-        <RouterLink :to="upgrade">{{ tx('把病历发给我们') }} →</RouterLink>
+        <RouterLink :to="upgrade">{{ tx('升级专业报告') }} →</RouterLink>
         <p>
           ©
           {{
@@ -701,7 +770,7 @@ const val = (s?: string) => (s ? tx(s) : pending.value)
           Univadoc
         </p>
       </footer>
-      <p class="info">
+      <p class="info"><Info />
         {{
           tx(
             '本报告为免费初步评估，仅供就医方向参考。治疗决定请和接诊医生共同作出。',

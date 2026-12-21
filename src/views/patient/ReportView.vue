@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useSiteCopy } from '@/i18n/siteCopy'
+import { readArchivedSnapshot } from '@/utils/aning'
 import FreeReportResult from '@/components/common/FreeReportResult.vue'
 const { tx, tf } = useSiteCopy()
 
@@ -585,10 +586,6 @@ const scrollToPageTop = async () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-const downloadFreeReport = () => {
-  window.print()
-}
-
 const getApiErrorMessage = (error: unknown, fallback: string) => {
   if (!axios.isAxiosError(error)) return fallback
   const data = error.response?.data
@@ -621,6 +618,7 @@ const generateFreeReport = async () => {
     }
 
     const response = await createReportSubmission(reportSubmissionPayload.value)
+    if (!response.report?.aning) throw new Error('Missing structured report')
     submissionNo.value = response.submissionNo
     generatedReport.value = response.report
     generating.value = false
@@ -654,7 +652,7 @@ const loadExistingReport = async () => {
   }
 
   if (response.status !== 'generated' || !response.report) {
-    submissionError.value = tx('报告尚未生成，请稍后再试。')
+    submissionError.value = response.status === 'failed' ? lt(localText.submitFailed) : tx('报告尚未生成，请稍后再试。')
     submissionErrorTone.value = 'warning'
     generating.value = false
     return
@@ -668,7 +666,8 @@ const loadExistingReport = async () => {
   if (response.selectedRegions?.length) {
     selectedRegions.value = response.selectedRegions
   }
-  generatedReport.value = response.report
+  const saved = response.report
+  generatedReport.value = saved.aning ? saved : { ...saved, aning: readArchivedSnapshot(saved) }
   showReport.value = true
   generating.value = false
   scrollToPageTop().catch((error) => console.error(error))
@@ -706,7 +705,6 @@ const resetWizard = () => {
     :patient-region="nationalityLabel"
     :upgrade="professionalReportLink"
     @back="resetWizard"
-    @download="downloadFreeReport"
     @consultation="openConsultation"
     @sample="openProSampleReport"
   />

@@ -1,15 +1,15 @@
 .aning {
   background: #f5f8fb;
-  color: #25394c;
+  color: #1f2b39;
   overflow-wrap: anywhere;
   font:
-    15px/1.75 'PingFang SC',
+    15.5px/1.85 'PingFang SC',
     'Microsoft YaHei',
     sans-serif;
   padding: 24px 0 64px;
 }
 .aning article {
-  width: min(100% - 36px, 1000px);
+  width: min(100% - 36px, 960px);
   margin: auto;
   background: white;
   padding: clamp(12px, 4vw, 42px);
@@ -18,20 +18,23 @@
 .aning :is(h1, h2, h3, h4, strong, b) {
   font-weight: 700;
   line-height: 1.5;
-  color: #113f6d;
+  color: #0f3d6e;
 }
 .aning h1 {
-  font-size: clamp(23px, 3vw, 33px);
+  font-size: 24px;
   margin: 16px 0;
 }
 .aning h2 {
-  font-size: clamp(19px, 2.2vw, 24px);
-  border-inline-start: 5px solid #ed781c;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-inline-start: 4px solid #f07c1a;
   padding-left: 12px;
   margin-bottom: 18px;
 }
 .aning h3 {
-  font-size: 18px;
+  font-size: 17px;
   margin: 12px 0;
 }
 .aning section {
@@ -44,14 +47,14 @@
 }
 .aning small {
   display: block;
-  color: #5c748c;
+  color: #6d7a89;
   font-size: 13px;
 }
 .aning .cover,
 .aning footer {
   background:
     radial-gradient(circle at 102% 0, #ffffff20 0 20%, transparent 20.1%),
-    linear-gradient(115deg, #0f3969, #195992);
+    linear-gradient(150deg, #0f3d6e 22%, #1e5c97 68%, #319cdc);
   color: white;
   padding: clamp(16px, 3vw, 34px);
   border-radius: 15px;
@@ -105,37 +108,34 @@
   grid-template-columns: minmax(145px, 28%) minmax(0, 1fr);
 }
 .aning .intro aside {
+  border: 1px solid #ffd4ad;
   padding: 22px 12px;
   border-radius: 16px;
   text-align: center;
-  background: #fff4e7;
+  background: linear-gradient(#fff7ef,#ffeddc);
 }
 .aning .intro strong {
-  font: 800 44px/1.2 Arial;
-  color: #bb4c09;
-}
-.aning meter {
-  width: 90%;
-  accent-color: #ef751d;
+  font: 800 60px/1.2 Arial;
+  color: #d5660a;
 }
 .aning .card,
 .aning .metric,
 .aning .doctor {
-  border: 1px solid #dce6ef;
+  border: 1px solid #e9eef4;
   padding: 18px;
   border-radius: 13px;
 }
 .aning .metric,
 .aning .info,
 .aning .note {
-  background: #eff5fc;
+  background: #eef4fb;
   border-radius: 10px;
   padding: 15px;
   margin: 12px 0;
 }
 .aning .metric {
   text-align: center;
-  background: #f7fafd;
+  background: #fafbfd;
   margin: 6px 0;
 }
 .aning .left {
@@ -143,13 +143,13 @@
 }
 .aning .note,
 .aning .sum,
-.aning .grid .card:first-child:not(.cover *) {
-  background: #fff6ed;
+.aning .plans .card:first-child {
+  background: #fff7ef;
   border-color: #ffd4ad;
   color: #803906;
 }
 .aning .note {
-  border-inline-start: 4px solid #ed781c;
+  border-inline-start: 4px solid #f07c1a;
 }
 .aning .ringArea {
   align-items: center;
@@ -199,7 +199,7 @@
   vertical-align: top;
 }
 .aning thead {
-  background: #103c6b;
+  background: #0f3d6e;
   color: white;
 }
 .aning tr:nth-child(even):not(.sum) {
@@ -221,20 +221,20 @@
 }
 .aning .hospital h3 {
   margin: -18px -18px 15px;
-  background: #103c6b;
+  background: #0f3d6e;
   color: white;
   border-radius: 12px 12px 0 0;
   padding: 16px;
 }
 .aning .hospital:first-of-type h3 {
-  background: #b94c08;
+  background: linear-gradient(115deg,#ed770f,#faa94c);
 }
 .aning .hospital span {
   background: #edf4fa;
 }
 .aning .doctor {
   border: 0;
-  border-inline-start: 3px solid #dce6ef;
+  border-inline-start: 3px solid #e9eef4;
   margin: 8px 0;
 }
 .aning .cover .card {
@@ -246,7 +246,7 @@
 }
 .aning .offer h3 {
   font-size: 25px;
-  color: #bb4c09;
+  color: #d5660a;
 }
 .aning .question {
   border-bottom: 1px solid #dae3ec;
@@ -262,7 +262,7 @@
 }
 .aning footer {
   border-radius: 0;
-  border-top: 8px solid #ed781c;
+  border-top: 8px solid #f07c1a;
   font-size: 14px;
 }
 .aning #materials {
@@ -271,7 +271,146 @@
 .patient-shell__body:has([data-free-report-result]) > footer {
   display: none;
 }
-@media (max-width: 630px) {
+
+.aning .lucide {
+  display: inline-block;
+  vertical-align: -.18em;
+  width: 1.15em;
+  height: 1.15em;
+  color: #d5660a;
+  flex-shrink: 0;
+}
+.aning h2 .lucide {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  padding: 6px;
+  background: #fff1df;
+}
+.aning .intro .card {
+  border-color: #ffd3ac;
+  background: #fff7ef;
+  line-height: 2;
+}
+.aning .intro h3 {
+  font-size: 12.5px;
+  color: #d5660a;
+  margin: 0 0 12px;
+  letter-spacing: .06em;
+}
+.aning .intro h4, .aning .intro aside small {
+  font-size: 13px;
+  color: #9a6329;
+  margin-top: 6px;
+}
+.aning .score-track {
+  background: #f5e4d0;
+  height: 6px;
+  border-radius: 8px;
+  margin: 24px 4px;
+}
+.aning .score-track i {
+  display: block;
+  height: 100%;
+  background: #f07c1a;
+  border-radius: inherit;
+}
+.aning .intro :is(.note,.notice) {
+  background: white;
+  padding: 12px 15px;
+  color: #4a5a6d;
+  font-size: 14px;
+  border-radius: 8px;
+  border-left: 3px solid #f07c1a;
+}
+.aning .metrics .metric {
+  border-bottom: 4px solid #f07c1a;
+  padding: 16px;
+}
+.aning .metrics h3 {font-size:19px}
+.aning .metrics .metric:first-child {
+  background: #fff7ef;
+  border-color: #ffd4ad;
+  border-bottom-color: #0f3d6e;
+}
+.aning .metrics .metric:first-child h3,
+.aning .plans .card:first-child h3,
+.aning .sum :is(td,th) {color:#d5660a}
+.aning .stripe {
+  height: 8px;
+  background: linear-gradient(90deg,#f07c1a 0 27%,transparent 27% 29%,#f07c1a 29% 63%, transparent 63% 65%,#f07c1a 65%);
+  border-radius: 3px;
+  margin: 10px auto;
+}
+.aning .metric:first-child .stripe {background:linear-gradient(90deg,#0f3d6e 0 32%,white 32% 34%,#0f3d6e 34% 65%,#eadbcd 65%)}
+.aning .plans .card:first-child, .aning .hospital:first-of-type {border: 2px solid #f07c1a;background:white}
+.aning .plans h3 {font-size:27px;line-height:1.22}
+.aning .plans p {border-top:1px solid #e9eef4;padding-top:10px;font-size:13.5px;color:#4a5a6d}
+.aning .plans b {color:#6d7a89;font-size:14px}
+.aning .plans .card:first-child .lucide {color:#208554}
+.aning .ringArea {grid-template-columns: 32% minmax(0,1fr)}
+.aning .parts p:not(:last-child) {
+  display:grid;
+  grid-template-columns:auto 1fr minmax(30%,auto) 3em;
+  gap:6px;
+  align-items:center;
+  font-size:13.5px;
+  border-bottom:1px solid #e9eef4;
+  padding-bottom:7px;
+}
+.aning .parts b {font-size:11.5px;color:#6d7a89;text-align:right}
+.aning .bars>div {padding:14px 8px 0;border:1px solid #e9eef4;border-radius:12px;align-items:center}
+.aning .bars>div:first-child {border-color:#f07c1a}
+.aning .bars i {width:100%;border-radius:7px 7px 0 0}
+.aning .bars b {order: -1;color:#0f3d6e}
+.aning .bars .lucide {margin:auto}
+.aning .parts strong {overflow-wrap:anywhere}
+.aning .hospital:first-of-type h3 .lucide {color:white}
+.aning .notice a, .aning .note a {color:#a64b00}
+.aning [role="alert"] {background:#fff0eb;border-color:#bc3820;color:#8e2f15}
+.aning .bars>div:first-child b {color:#d5660a}
+.aning .hospital h3 small {display:inline-block;color:white;border:1px solid #ffffff80;border-radius:24px;padding:2px 10px}
+.aning .hospital .lucide {margin-right:6px}
+.aning .hospital h3 .lucide {color:white}
+.aning .hospital .grid {gap:10px;margin:0}
+.aning .hospital .metric {font-size:14px;padding:12px}
+.aning .hospital .metric small {display:inline}
+.aning .hospital .metric b {display:block}
+.aning .hospital p {font-size:14.5px;line-height:1.9}
+.aning .hospital .grid+p {background:#fafbfd;border:1px solid #e9eef4;padding:16px;border-radius:8px}
+.aning .roles {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px}
+.aning .roles .card {background:#fafbfd;padding:12px}
+.aning .roles .card:nth-child(5),.aning .family .card:nth-child(3):last-child {grid-column:1/-1}
+.aning em {
+  display:inline-grid;
+  place-items:center;
+  background:#f07c1a;
+  color:white;
+  border-radius:50%;
+  width:24px;
+  height:24px;
+  margin-right:10px;
+  font-size:13px;
+  font-style:normal;
+}
+.aning .roles em {display:grid;background:#0f3d6e;margin-bottom:10px}
+.aning .doctor {border:0;border-bottom:1px solid #e9eef4;border-radius:0;padding-inline:62px 0}
+.aning .doctor>.lucide {float:left;margin-left:-60px;color:#0f3d6e;background:#eef4fb;width:44px;height:44px;padding:10px;border-radius:50%}
+.aning .doctor small {display:inline;margin-left:6px}
+.aning .timeline {position:relative;margin-left:10px;border-left:3px solid #d3e2f2;padding:12px 0 12px 28px}
+.aning .timeline:before {content:'';position:absolute;left:-9px;top:19px;border-radius:50%;width:15px;height:15px;background:#f07c1a}
+.aning .left p {padding-left:34px;font-size:14px}
+.aning .offer:not(.featured) {border:0;border-top:1px solid #e9eef4;border-radius:0}
+.aning .question button {display:flex;justify-content:space-between;align-items:center;gap:12px}
+.aning footer {background:#0f3d6e;margin-top:36px}
+.aning .info {font-size:15px;color:#42536b}
+.aning .cover .card b {color:white}
+.aning .cover p b {color:white}
+.aning .cover:not(header) {background:linear-gradient(140deg,#0f3d6e,#246eaf);margin-top:24px}
+.aning .cover:not(header)>p {background:#ffffff1a;border-radius:8px;padding:12px}
+.aning .cover:not(header) .card {font-size:14px}
+.aning .cover:not(header) h2 {border:none;padding:0}
+@media screen and (max-width: 630px) {
   .aning article {
     width: calc(100% - 16px);
   }
@@ -282,6 +421,9 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
+  .aning .parts p:not(:last-child) {grid-template-columns: auto 1fr auto}
+  .aning .grid.roles {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .aning .parts strong {grid-column:2}
   .aning .bars {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -293,12 +435,31 @@
   }
 }
 @media print {
+  @page aning-report { size: A4; margin: 13mm 17mm; }
+  body:has(.aning) { page: aning-report; }
+  body:has(.aning) :is(header:not(.cover),nav,.fixed,[class*="floating"],[class*="whatsapp"],[class*="back-top"]) {display:none!important}
+  .aning article {max-width:none}
+  .aning .intro {grid-template-columns:30% minmax(0,1fr)}
+  .aning .intro .card {padding:16px}
+  .aning .intro aside {padding-top:24px}
+  .aning .cover {padding: 26px 20px}
+  .aning .intro .card {font-size:11.625pt}
+  .aning .roles.grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .aning section:last-of-type {break-before:page}
+  .aning .intro aside {padding-inline:16px}
+  .aning :is(.plans,.roles,.metrics,.timeline,.info,.note,.notice,.hospital,.legend) {break-inside:avoid}
+  .aning .scroll {border-radius:0}
+  .aning thead {display:table-header-group}
+  .aning .question svg {display:none}
+  .aning .cover .chips button {display:none}
+  .aning tr {break-inside:avoid}
+  .aning p {orphans:2;widows:2}
   body:has(.aning) .patient-shell__body > :not(main),
   .aning .tools {
     display: none !important;
   }
   .aning {
-    font: 10pt/1.55 sans-serif;
+    font-size: 11.25pt;
     color: #192939;
     background: white;
     padding: 0;
@@ -366,3 +527,32 @@
     max-height: 95mm;
   }
 }
+
+.aning article>section[id]{scroll-margin-top:100px}
+.aning article>section[id]:focus{outline:none}
+.aning .report-index{margin:24px 0;padding:20px 22px;border-radius:16px;background:#f4f8fc;border:1px solid #e0e9f2}
+.aning .report-index b,.aning .report-index a,.aning .locked-entry a,.aning .upgrade-actions>*{display:flex;gap:8px;align-items:center}
+.aning .report-index>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 10px;margin-top:12px}
+.aning .report-index a{font-size:14px;color:#123d68;line-height:1.45;min-height:42px;padding:6px 4px;border-radius:8px}
+.aning .report-index a:hover,.aning .report-index a:focus-visible{background:white;color:#1251ab}
+.aning .report-index span{font-size:12px;font-weight:700;color:#ad4c0b}
+.aning .sample-count a{display:block;color:#1758ab;line-height:1.45;padding:4px 0}
+.aning .sample-count small{display:block;font-size:12px}
+.aning .locked-team{display:grid;gap:12px;margin:20px 0}
+.aning .locked-entry{display:flex;gap:18px;padding:18px;align-items:center;background:#f6f9fd;border:1px solid #e1e9f1;border-radius:14px}
+.aning .locked-entry p{margin:4px 0;line-height:1.55;font-size:14px}
+.aning .locked-entry a{color:#1556ab;font-weight:700;font-size:14px;width:fit-content;padding:6px 0}
+.aning .anonymous{position:relative;display:grid;place-items:center;flex:0 0 72px;height:84px;background:#dfe8f2;color:#6382a2;border-radius:12px}
+.aning .anonymous img{border-radius:12px;width:72px;height:84px}
+.aning .anonymous .seal{position:absolute;right:0;bottom:0;color:white;background:#133d66;padding:5px;border-radius:50%}
+.aning .upgrade-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.aning .upgrade-actions>*{justify-content:center;border-radius:10px;border:1px solid #ffffff9c;min-height:48px;padding:10px 18px;color:white;font-weight:600;font-size:15px;line-height:1.4}
+.aning .upgrade-actions>a:first-child{border-color:#ffac58;background:#ffac58;color:#402306}
+.aning .upgrade-actions>*:hover{box-shadow:0 0 0 2px white}
+@media(max-width:760px){
+ .aning .report-index>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .aning .report-index{padding:14px}
+ .aning .locked-entry{padding:12px;gap:12px}
+ .aning .upgrade-actions>*{width:100%}
+}
+@media print{.aning .report-index,.aning .upgrade-actions,.whatsapp-contact{display:none!important}}

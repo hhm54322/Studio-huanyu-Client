@@ -19,15 +19,14 @@ export function amount(r: Range, unit = 'CNY') {
   )
 }
 // Preserve historical wording and partial amounts; never infer a missing currency.
-export function adaptReport(r: GeneratedReport): AningReport {
-  if (r.aning) return r.aning
+// Only read saved snapshots. Never called when creating a report.
+export function readArchivedSnapshot(r: GeneratedReport): AningReport {
   const c = r.plan.costBreakdown
   const items = (lines: { item: string; cost: string; note?: string }[]) =>
-    lines.map((l) => ({
-      item: l.item,
-      note: [l.cost, l.note].filter(Boolean).join(' · '),
-      cny: null,
-    }))
+    lines.map((l) => {
+      const range = archivedCny(l.cost)
+      return { item: l.item, cny: range, note: [range ? '' : l.cost, l.note].filter(Boolean).join(' · ') }
+    })
   const empty = { role: '', department: '', duty: '', why: '' }
   return {
     rate: 7.2,
@@ -103,4 +102,13 @@ export function adaptReport(r: GeneratedReport): AningReport {
       family: '',
     },
   }
+}
+
+// Only unambiguous CNY totals. Never sum rates per tooth, visit or day.
+function archivedCny(value: string): Range {
+  const match = /^(?:CNY|￥|¥)\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\s*[-–]\s*(?:CNY|￥|¥)?\s*(\d{1,3}(?:,\d{3})+|\d+))?(?:（约\$[\d,$ –-]+）)?$/i.exec(value.trim())
+  if (!match) return null
+  const lo = Number(match[1]!.replace(/,/g, ''))
+  const hi = Number((match[2] || match[1]!).replace(/,/g, ''))
+  return lo > 0 && hi >= lo && hi <= 1e10 ? [lo, hi] : null
 }

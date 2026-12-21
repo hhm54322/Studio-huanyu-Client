@@ -39,7 +39,7 @@ const flatten = (obj, prefix = '') => Object.fromEntries(Object.entries(obj).fla
 // unopened route prototypes must not inflate translation coverage or ship old
 // copy. Glob imports are included because several detail pages load on demand.
 export function publicFiles(seeds) {
-  const excluded = new Set(['EquipmentView.vue', 'VisaView.vue', 'ProfessionalReportView.vue'])
+  const excluded = new Set(['EquipmentView.vue', 'VisaView.vue'])
   const queue = seeds ? seeds.map(file => path.resolve(root, file))
     : files(path.join(root, 'src/views/patient'), ['.vue']).filter(file => !excluded.has(path.basename(file)))
   if (!seeds) queue.push(path.join(root, 'src/components/layout/PatientLayout.vue'))
