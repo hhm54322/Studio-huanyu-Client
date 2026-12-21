@@ -49,6 +49,7 @@ import {
 } from '@/services/reportSubmissions'
 import { takeAboutAssessmentDraft } from '@/utils/aboutAssessmentDraft'
 import { useAppVersion } from '@/composables/useAppVersion'
+import { channelReferral } from '@/utils/channelReferral'
 
 const { locale } = useI18n()
 const route = useRoute()
@@ -397,6 +398,7 @@ const normalizeDateInputValue = (value?: string) => {
 
 const buildPayload = (): ProfessionalReportPayload => ({
   locale: ['zh', 'en', 'id', 'ru', 'mn'].includes(locale.value) ? locale.value : 'zh',
+  channelRef: channelReferral(),
   patient: {
     fullName: form.fullName.trim(),
     gender: form.gender,

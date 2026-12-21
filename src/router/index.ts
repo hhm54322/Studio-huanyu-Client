@@ -86,6 +86,12 @@ const router = createRouter({
           meta: { title: '专业报告' },
         },
         {
+          path: 'my-services',
+          name: 'patient-my-services',
+          component: () => import('@/views/patient/MyServicesView.vue'),
+          meta: { title: '我的服务' },
+        },
+        {
           path: 'cases',
           name: 'patient-cases',
           component: () => import('@/views/patient/CaseView.vue'),

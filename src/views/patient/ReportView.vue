@@ -37,6 +37,7 @@ import {
 } from 'lucide-vue-next'
 import { useAppVersion } from '@/composables/useAppVersion'
 import { createReportSubmission, getReportSubmission, type GeneratedReport } from '@/services/reportSubmissions'
+import { channelReferral } from '@/utils/channelReferral'
 
 const { locale } = useI18n()
 const route = useRoute()
@@ -515,7 +516,7 @@ const validationErrors = computed<Record<FormField, string>>(() => {
     idType: '',
     idNumber: idNumberError,
     phone: phone && validatePhone(phone) ? '' : lt(localText.validation.phone),
-    email: !email || validateEmail(email) ? '' : lt(localText.validation.email),
+    email: email && validateEmail(email) ? '' : lt(localText.validation.email),
     city: '',
     preferredLanguage: '',
     visitPurpose: form.visitPurpose ? '' : lt(localText.validation.visitPurpose),
@@ -578,6 +579,7 @@ const reportSubmissionPayload = computed(() => ({
     chiefComplaint: form.chiefComplaint.trim(),
   },
   selectedRegions: selectedRegions.value.length ? selectedRegions.value : defaultSelectedRegions,
+  channelRef: channelReferral(),
 }))
 
 const scrollToPageTop = async () => {
@@ -705,6 +707,7 @@ const resetWizard = () => {
     :patient-name="form.fullName"
     :patient-region="nationalityLabel"
     :upgrade="professionalReportLink"
+    my-service="/my-services"
     @back="resetWizard"
     @download="downloadFreeReport"
     @consultation="openConsultation"
@@ -824,7 +827,7 @@ const resetWizard = () => {
           </div>
 
           <div>
-            <label class="mb-1.5 block text-sm font-medium text-slate-700">{{ tx("邮箱") }}</label>
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">{{ tx("邮箱") }} *</label>
             <input
               v-model="form.email"
               type="email"

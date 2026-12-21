@@ -20,6 +20,7 @@ export type ReportSubmissionPayload = {
     chiefComplaint: string
   }
   selectedRegions: string[]
+  channelRef?: string
 }
 
 export type ParsedFileSummary = {
@@ -275,8 +276,24 @@ export type ReportSubmissionResponse = {
   report: GeneratedReport
 }
 
+export type PortalServiceReport = {
+  type: 'free' | 'professional'
+  submissionNo: string
+  createdAt: string
+  status?: string
+  reply?: string
+}
+
+export type PortalServicesResponse = {
+  signedIn: boolean
+  email?: string
+  reports?: PortalServiceReport[]
+  orders?: Array<{ number: string; title: string; status: string; createdAt: string }>
+}
+
 export type ProfessionalReportPayload = {
   locale: string
+  channelRef?: string
   patient: {
     fullName: string
     gender: string
@@ -440,6 +457,7 @@ export type ProfessionalReportSubmissionResponse = {
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
   timeout: 600000,
+  withCredentials: true,
 })
 
 export const createReportSubmission = async (payload: ReportSubmissionPayload) => {
@@ -474,5 +492,10 @@ export const getProfessionalReportSubmission = async (submissionNo: string) => {
   const response = await api.get<ProfessionalReportSubmissionResponse>(
     `/professional-report-submissions/${encodeURIComponent(submissionNo)}`,
   )
+  return response.data
+}
+
+export const getPortalServices = async () => {
+  const response = await api.get<PortalServicesResponse>('/portal/me')
   return response.data
 }
