@@ -14,17 +14,18 @@ export function patientLocalePlugin(views) {
   let packs
   const buildPacks = () => {
     const { sources, locations } = extract(true)
-    const relativeFiles = seeds => new Set(publicFiles(seeds).map(file => path.relative(root, file)))
+    const relativeFiles = seeds => new Set(publicFiles(seeds).map(file => path.relative(root, file).split(path.sep).join('/')))
     const shared = relativeFiles(['src/components/layout/PatientLayout.vue'])
     shared.add('src/i18n/locales/zh.json')
     shared.add('src/router/index.ts')
     const templates = JSON.parse(fs.readFileSync(path.join(root, 'src/i18n/site-copy/templates.json'), 'utf8'))
-    const common = new Set(Object.keys(sources).filter(key => Object.hasOwn(templates, key) || [...locations[key]].some(file => shared.has(file))))
+    const sourceFiles = key => [...locations[key]].map(file => file.split(path.sep).join('/'))
+    const common = new Set(Object.keys(sources).filter(key => Object.hasOwn(templates, key) || sourceFiles(key).some(file => shared.has(file))))
     const keys = { common }
     const covered = new Set(common)
     for (const [scope, view] of Object.entries(views)) {
       const files = relativeFiles([`src/views/patient/${view}.vue`])
-      keys[scope] = new Set(Object.keys(sources).filter(key => !common.has(key) && [...locations[key]].some(file => files.has(file))))
+      keys[scope] = new Set(Object.keys(sources).filter(key => !common.has(key) && sourceFiles(key).some(file => files.has(file))))
       for (const key of keys[scope]) covered.add(key)
     }
     const missing = Object.keys(sources).filter(key => !covered.has(key))

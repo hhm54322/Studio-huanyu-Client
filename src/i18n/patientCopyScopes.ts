@@ -3,7 +3,7 @@
 export const patientCopyViews: Record<string, string> = {
   home: 'HomeView', 'why-china': 'WhyChinaView', trust: 'TrustView',
   insurance: 'InsuranceView', hospitals: 'HospitalView', doctors: 'PhysicianView',
-  report: 'ReportView', cases: 'CaseView', dental: 'DentalView',
+  report: 'ReportView', 'my-services': 'MyServicesView', cases: 'CaseView', dental: 'DentalView',
   'dental-doctor': 'DentalDoctorView', 'dental-implant': 'DentalImplantView', 'diseases-technologies': 'DiseaseTechnologyView',
   steps: 'StepView', toolkit: 'ToolkitDetailView', about: 'AboutView', news: 'NewsView',
 }

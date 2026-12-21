@@ -93,7 +93,8 @@ onUnmounted(() => { window.removeEventListener('resize', resize); document.remov
     <Transition name="mobile-menu">
       <div v-if="menuOpen && homeSource" class="mobile-source-menu" :class="{ 'mobile-source-menu--expanded': serviceMenuOpen }" :aria-label="tx('移动端导航')" @click="onMobileClick">
         <HomeSourceNode :node="homeSource.homeMobileNodes.get(serviceMenuOpen ? '1555:500' : '1555:422')!" root fluid :actions="serviceMenuOpen ? mobileExpandedActions : mobileMenuActions" @activate="onMobileAction" />
-        <RouterLink class="mobile-source-news" to="/news">{{ tx('新闻与咨询') }}</RouterLink>
+        <RouterLink class="mobile-source-link" to="/news">{{ tx('新闻与咨询') }}</RouterLink>
+        <RouterLink class="mobile-source-link" to="/my-services">{{ tx('我的服务') }}</RouterLink>
         <div class="mobile-language" :aria-label="tx('选择语言')"><button v-for="language in patientLanguages" :key="language.code" type="button" :aria-pressed="locale === language.code" @click="switchLang(language.code)">{{ language.label }}</button></div>
       </div>
     </Transition>
@@ -116,7 +117,7 @@ onUnmounted(() => { window.removeEventListener('resize', resize); document.remov
 .mobile-source-menu--expanded :deep([data-figma-node="1555:516"]),
 .mobile-source-menu--expanded :deep([data-figma-node="1555:522"]),
 .mobile-source-menu--expanded :deep([data-figma-node="1555:525"]) { display:none!important; }
-.mobile-source-news { display:block; margin:4px 22px 12px; color:#1e3a5f; font-size:15px; font-weight:500; }
+.mobile-source-link { display:block; margin:4px 22px 12px; color:#1e3a5f; font-size:15px; font-weight:500; }
 .mobile-language { display:flex; flex-wrap:wrap; gap:8px; padding:16px; pointer-events:auto; background:#fff; }
 .mobile-language button { border:1px solid #dbe1e9; border-radius:18px; padding:7px 10px; background:#fff; color:#1e3a5f; font-size:12px; }
 .mobile-language button[aria-pressed=true] { border-color:#2563eb; color:#2563eb; background:#eff6ff; }

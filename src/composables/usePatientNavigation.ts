@@ -18,6 +18,7 @@ export const patientNavigationItems = [
   { label: '保险指南', path: '/insurance' },
   { label: '新闻与咨询', path: '/news' },
   { label: '关于我们', path: '/about' },
+  { label: '我的服务', path: '/my-services' },
 ] as const
 
 export const patientNavigationGroups = {

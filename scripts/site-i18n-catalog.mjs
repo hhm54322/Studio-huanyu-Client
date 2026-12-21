@@ -67,12 +67,12 @@ export function publicFiles(seeds) {
       for(const alternative of brace[1].split(','))resolveImport(reference.replace(brace[0],alternative),parent)
       return
     }
-    const base = reference.startsWith('@/') ? path.join(root, 'src', reference.slice(2)) : path.resolve(path.dirname(parent), reference)
+    const base = (reference.startsWith('@/') ? path.join(root, 'src', reference.slice(2)) : path.resolve(path.dirname(parent), reference)).split(path.sep).join('/')
     if (base.includes('/src/i18n/') || base.includes('/src/seo/')) return
     if (reference.includes('*')) {
       const prefix = base.slice(0, base.indexOf('*')), folder = prefix.slice(0, prefix.lastIndexOf('/'))
       const expression = new RegExp('^' + base.split('**').map(part => part.split('*').map(value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*') + '$')
-      if (fs.existsSync(folder)) files(folder, ['.ts', '.vue', '.json']).filter(file => expression.test(file)).forEach(file => queue.push(file))
+      if (fs.existsSync(folder)) files(folder, ['.ts', '.vue', '.json']).filter(file => expression.test(file.split(path.sep).join('/'))).forEach(file => queue.push(file))
       return
     }
     const file = [base, `${base}.ts`, `${base}.vue`, `${base}.json`, path.join(base, 'index.ts')].find(file => fs.existsSync(file) && fs.statSync(file).isFile())
@@ -80,8 +80,9 @@ export function publicFiles(seeds) {
   }
   while (queue.length) {
     const file = queue.pop()
-    if (found.has(file)) continue
-    found.add(file)
+    const normalized = path.resolve(file)
+    if (found.has(normalized)) continue
+    found.add(normalized)
     if (!/\.(?:ts|vue)$/.test(file)) continue
     const content = fs.readFileSync(file, 'utf8')
     const descriptor = file.endsWith('.vue') ? parseVue(content).descriptor : undefined
@@ -138,11 +139,13 @@ export function extract(check = false) {
   const reachable = publicFiles()
   for (const file of reachable.filter(file => file.endsWith('.json'))) {
     // Used to correct the actual display strings above, not displayed itself.
-    if(file.endsWith('/publicCopyCorrections.json'))continue
+    const portableFile = file.split(path.sep).join('/')
+    if(portableFile.endsWith('/publicCopyCorrections.json'))continue
     const value = read(file)
-    jsonWalk(value, file, !file.includes('/docs/figma-source/') || !value.root)
+    jsonWalk(value, file, !portableFile.includes('/docs/figma-source/') || !value.root)
   }
   for (const file of [...reachable, path.join(root, 'src/router/index.ts')].filter(file => /\.(?:ts|vue)$/.test(file))) {
+    const portableFile = file.split(path.sep).join('/')
     const content = fs.readFileSync(file, 'utf8')
     const descriptor = file.endsWith('.vue') ? parseVue(content).descriptor : undefined
     const script = descriptor ? `${descriptor.scriptSetup?.content || ''}\n${descriptor.script?.content || ''}` : content
@@ -150,8 +153,8 @@ export function extract(check = false) {
     function visit(node) {
       const explicitCopy = Boolean(node.parent && ts.isCallExpression(node.parent) && /^(?:tx|tf|translateSiteCopy|formatSiteCopy)$/.test(node.parent.expression.getText()) && node.parent.arguments[0] === node)
       const sourceIdentity = node.parent && (
-        (file.endsWith('/DentalDoctorView.vue') && ts.isBinaryExpression(node.parent) && node.parent.left.getText() === 'node.name')
-        || (file.endsWith('/physicianFigmaSource.ts') && ts.isPropertyAssignment(node.parent) && node.parent.name === node && node.text?.includes('::'))
+        (portableFile.endsWith('/DentalDoctorView.vue') && ts.isBinaryExpression(node.parent) && node.parent.left.getText() === 'node.name')
+        || (portableFile.endsWith('/physicianFigmaSource.ts') && ts.isPropertyAssignment(node.parent) && node.parent.name === node && node.text?.includes('::'))
       )
       if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && !sourceIdentity) add(node.text, file, explicitCopy)
       if (ts.isTemplateExpression(node)) {

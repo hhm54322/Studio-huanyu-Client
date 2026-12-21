@@ -107,7 +107,7 @@ function selectHospital(index: number) {
           <div class="result-tile"><dt>{{ tx('预计在华安排') }}</dt><dd>{{ valueText(report.plan.duration) }}</dd></div>
         </dl>
         <div class="result-actions" data-figma-node="5249:182">
-          <RouterLink v-if="myService" class="result-button" :to="myService">我的服务 <img class="result-button-icon" src="/images/figma/free-report-2026-12-08/arrow.svg" width="16" height="16" alt="" /></RouterLink>
+          <RouterLink v-if="myService" class="result-button" :to="myService">{{ tx('我的服务') }} <img class="result-button-icon" src="/images/figma/free-report-2026-12-08/arrow.svg" width="16" height="16" alt="" /></RouterLink>
           <RouterLink class="result-button result-button--primary" :to="upgrade">{{ tx('预约视频面诊') }} <img class="result-button-icon" src="/images/figma/free-report-2026-12-08/arrow.svg" width="16" height="16" alt="" /></RouterLink>
           <RouterLink class="result-button" :to="upgrade">{{ tx('把报告发给专家复核') }} <img class="result-button-icon" src="/images/figma/free-report-2026-12-08/arrow.svg" width="16" height="16" alt="" /></RouterLink>
         </div>
