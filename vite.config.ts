@@ -75,7 +75,7 @@ const patientEntryPreloadPlugin = (): Plugin => ({
         '/': 'HomeView', '/why-china': 'WhyChinaView', '/trust': 'TrustView',
         '/insurance': 'InsuranceView', '/hospitals': 'HospitalView', '/doctors': 'PhysicianView',
         '/report': 'ReportView', '/cases': 'CaseView', '/dental': 'DentalView',
-        '/dental/implants': 'DentalImplantView', '/news': 'NewsView',
+        '/dental/implants': 'DentalImplantView', '/dental-implant': 'ImplantLandingView', '/news': 'NewsView',
         '/diseases-technologies': 'DiseaseTechnologyView', '/steps': 'StepView',
         '/steps/toolkit-detail': 'ToolkitDetailView', '/about': 'AboutView',
       }
@@ -111,7 +111,7 @@ const patientEntryPreloadPlugin = (): Plugin => ({
           .concat([...styles].map(file => ['preload', `/${file}`] as [string, string]))
         // Preload only the active home/dental route on mobile. Keep the large
         // desktop-only dental flow out of the phone's initial network queue.
-        if (route === '/' || route === '/dental') mobileEntries[route] = links()
+        if (route === '/' || route === '/dental' || route === '/dental-implant') mobileEntries[route] = links()
         if (route === '/dental') {
           for (const chunk of Object.values(bundle)) {
             if (chunk.type === 'chunk' && chunk.facadeModuleId?.endsWith('/src/components/common/DentalDesktopFlow.vue')) visit(chunk.fileName)
@@ -136,7 +136,7 @@ const patientEntryPreloadPlugin = (): Plugin => ({
       // Only the current route is preloaded; phones get a smaller home/dental
       // set without desktop-only dental code. CSS uses Vite's CORS mode.
       const scopeRoutes = Object.fromEntries(Object.entries(routes).map(([path, view]) => [path, Object.keys(patientCopyViews).find(key => patientCopyViews[key] === view)]))
-      const script = `(function(){const entries=${JSON.stringify(entries)};const mobileEntries=${JSON.stringify(mobileEntries)};const locales=${JSON.stringify(localeChunks)};const scopes=${JSON.stringify(scopeRoutes)};const route=location.pathname.replace(/\\/$/,'')||'/';let locale=(new URLSearchParams(location.search).get('lang')||'').toLowerCase().split(/[-_]/)[0];if(!['zh','en','id','ms','pt'].includes(locale)){try{locale=(localStorage.getItem('locale')||'zh').toLowerCase().split(/[-_]/)[0]}catch{locale='zh'}}const scope=route.startsWith('/dental/doctors/')?'dental-doctor':route.startsWith('/guides/')?'toolkit':scopes[route];const links=[];for(const key of new Set(['common',scope])){const href=scope&&locales[locale]?.[key];if(href)links.push(['modulepreload','/'+href,'patient-locale'])}if(matchMedia('(min-width: 701px)').matches){const article=route==='/steps/toolkit-detail'?entries[route+'?article='+new URLSearchParams(location.search).get('article')]||[]:[];links.push(...[...entries[route]||[],...article].map(link=>[...link,'patient-entry']))}else{links.push(...(mobileEntries[route]||[]).map(link=>[...link,'patient-entry']))}for(const [rel,href,kind] of links){if([...document.querySelectorAll('link')].some(link=>link.getAttribute('href')===href&&(link.rel===rel||rel==='preload'&&link.rel==='stylesheet')))continue;const link=document.createElement('link');link.rel=rel;link.href=href;link.crossOrigin='anonymous';if(rel==='preload')link.as='style';if(rel==='preload'&&link.as==='style'){link.dataset.huanyuStyleState='loading';link.addEventListener('load',()=>{link.dataset.huanyuStyleState='loaded'},{once:true});link.addEventListener('error',()=>{link.dataset.huanyuStyleState='error'},{once:true})}link.dataset.huanyuPreload=kind;document.head.appendChild(link)}})()`
+      const script = `(function(){const entries=${JSON.stringify(entries)};const mobileEntries=${JSON.stringify(mobileEntries)};const locales=${JSON.stringify(localeChunks)};const scopes=${JSON.stringify(scopeRoutes)};const route=location.pathname.replace(/\\/$/,'')||'/';const locale=window.__huanyuInitialLocale;const scope=route.startsWith('/dental/doctors/')?'dental-doctor':route.startsWith('/guides/')?'toolkit':scopes[route];const links=[];for(const key of new Set(['common',scope])){const href=scope&&locales[locale]?.[key];if(href)links.push(['modulepreload','/'+href,'patient-locale'])}if(matchMedia('(min-width: 701px)').matches){const article=route==='/steps/toolkit-detail'?entries[route+'?article='+new URLSearchParams(location.search).get('article')]||[]:[];links.push(...[...entries[route]||[],...article].map(link=>[...link,'patient-entry']))}else{links.push(...(mobileEntries[route]||[]).map(link=>[...link,'patient-entry']))}for(const [rel,href,kind] of links){if([...document.querySelectorAll('link')].some(link=>link.getAttribute('href')===href&&(link.rel===rel||rel==='preload'&&link.rel==='stylesheet')))continue;const link=document.createElement('link');link.rel=rel;link.href=href;link.crossOrigin='anonymous';if(rel==='preload')link.as='style';if(rel==='preload'&&link.as==='style'){link.dataset.huanyuStyleState='loading';link.addEventListener('load',()=>{link.dataset.huanyuStyleState='loaded'},{once:true});link.addEventListener('error',()=>{link.dataset.huanyuStyleState='error'},{once:true})}link.dataset.huanyuPreload=kind;document.head.appendChild(link)}})()`
       const recoverySource = readFileSync(fileURLToPath(new URL('./src/bootstrap/patientLoadRecovery.js', import.meta.url)), 'utf8')
       // The coordinator excludes reports/mobile from automatic retry and
       // never reloads any page once it is ready or the visitor has interacted.
@@ -216,6 +216,7 @@ export default defineConfig({
     },
   },
   server: {
+    proxy: { '/go/wa': 'http://127.0.0.1:3096' },
     port: 5173,
     host: true,
   },

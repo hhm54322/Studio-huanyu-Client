@@ -129,7 +129,7 @@ function keydown(event:KeyboardEvent){
   if(menuOpen.value){menuOpen.value=false;page.value?.querySelector<HTMLElement>('[data-figma-node="1620:589"]')?.focus({preventScroll:true})}
   hospitalMenuOpen.value=false;languageOpen.value=false
 }
-async function changeLanguage(code:Locale){if(await app.setLocale(code)){languageOpen.value=false;await router.replace({query:{...route.query,lang:code},hash:route.hash})}}
+async function changeLanguage(code:Locale){if(await app.selectLocale(code)){languageOpen.value=false;await router.replace({query:{...route.query,lang:code},hash:route.hash})}}
 function outside(event:MouseEvent){
   if(!(event.target as HTMLElement).closest('.hospital-languages,[data-figma-node="484:1582"]'))languageOpen.value=false
 }

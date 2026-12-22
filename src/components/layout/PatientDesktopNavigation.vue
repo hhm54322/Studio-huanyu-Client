@@ -82,7 +82,7 @@ function clickNavigation(path: string, event: MouseEvent) {
     window.dispatchEvent(new CustomEvent('dental-navigation-home'))
   }
 }
-async function changeLanguage(code: Locale) { if (!await app.setLocale(code)) return; close(); await router.replace({ query:{ ...route.query, lang:code }, hash:route.hash }) }
+async function changeLanguage(code: Locale) { if (!await app.selectLocale(code)) return; close(); await router.replace({ query:{ ...route.query, lang:code }, hash:route.hash }) }
 async function fitNavigation() {
   await nextTick()
   const node = navigation.value

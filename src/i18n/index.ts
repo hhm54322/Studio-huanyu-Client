@@ -7,7 +7,7 @@ import ru from './locales/ru.json'
 import mn from './locales/mn.json'
 import ms from './locales/ms.json'
 import pt from './locales/pt.json'
-import { savedLocale, type Locale } from './languages'
+import { initialAppLocale, type Locale } from './languages'
 import { siteCopyKey } from './copyKey'
 import { patientCopyScope } from './patientCopyScopes'
 import localeLoaders from 'virtual:huanyu-patient-copy'
@@ -16,7 +16,7 @@ export type { Locale } from './languages'
 
 const i18n = createI18n({
   legacy: false,
-  locale: savedLocale(),
+  locale: initialAppLocale(typeof location === 'undefined' ? '/' : location.pathname),
   fallbackLocale: 'zh',
   messages: { zh, en, id, ms, pt, ru, mn },
 })

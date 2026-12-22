@@ -9,7 +9,10 @@ const cache = new Map()
 function load(file) {
   if (cache.has(file)) return cache.get(file)
   const module = { exports: {} }
-  const requireLocal = name => name.startsWith('@/') ? load(path.join(root, 'src', name.slice(2) + '.ts')) : require(path.resolve(path.dirname(file), name))
+  const requireLocal = name => {
+    const target = name.startsWith('@/') ? path.join(root, 'src', name.slice(2)) : path.resolve(path.dirname(file), name)
+    return fs.existsSync(target + '.ts') ? load(target + '.ts') : require(target)
+  }
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText
   vm.runInThisContext(`(function(module,exports,require){${code}\n})`, { filename: file })(module, module.exports, requireLocal)
   cache.set(file, module.exports)
@@ -26,7 +29,7 @@ test('WhatsApp retains five-language text, accents, newlines and literal special
     for (const topic of Object.keys(topics.contactTopicAliases)) {
       assert.ok(catalog.topics[topic], `${locale}: missing ${topic}`)
       const text = catalog.whatsapp.topicMessage.replace('{disease}', catalog.topics[topic]) + '\n& + # % café 您好'
-      for (const base of ['https://wa.me/8615855159472', 'https://api.whatsapp.com/message/Y42GUI2UUXBVB1?autoload=1']) {
+      for (const base of ['https://wa.me/639672862651', 'https://api.whatsapp.com/message/Y42GUI2UUXBVB1?autoload=1']) {
         const url = new URL(util.whatsAppPrefillUrl(base, text))
         assert.equal(url.searchParams.get('text'), text)
         assert.equal(url.hostname, new URL(base).hostname)
@@ -67,7 +70,7 @@ test('search landing survives first-party navigation and reload, while consult p
   assert.deepEqual(captureLeadAcquisition(`${domain}/`, '', session, true), first)
   const context = { locale: 'en', topic: 'general', page: 'patient-home', contactPath: '/', entry: 'm08-whatsapp', attribution: { utm_source: 'later-campaign' }, acquisition: first }
   const source = util.contactSource(context)
-  const message = new URL(util.whatsAppPrefillUrl('https://wa.me/8615855159472', source)).searchParams.get('text')
+  const message = new URL(util.whatsAppPrefillUrl('https://wa.me/639672862651', source)).searchParams.get('text')
   assert.equal(message, source)
   const { searchQuery, ...prefillAcquisition } = first
   assert.deepEqual(acquisitionFromSource(message), { acquisition: prefillAcquisition, contactPage: 'patient-home', contactPath: '/', entry: 'm08-whatsapp', parameters: {} })
@@ -114,4 +117,17 @@ test('first landing campaign fields, language and platform survive changes to cu
   assert.equal(acquisitionPlatform(parsed.acquisition, parsed.parameters.utm_source), 'Google Ads')
   assert.deepEqual(parsed.parameters, { utm_source: 'google', utm_medium: 'cpc', utm_campaign: 'winter', utm_term: 'dental' })
   assert.doesNotMatch(source, /PRIVATE|later/)
+})
+
+test('implant WhatsApp keeps known attribution and only substitutes unknown in the outgoing message', () => {
+  for (const channel of ['unknown', 'paid', 'organic-search', 'referral', 'campaign']) {
+    const context = { locale: 'zh', topic: 'general', page: util.implantLandingRouteName, entry: 'm08-direct',
+      acquisition: { channel, landing: '/dental-implant', searchQuery: 'private example' } }
+    const text = new URL(util.implantWhatsAppHref('https://wa.me/123', context)).searchParams.get('text')
+    assert.equal(text.split('\n')[0], "Hello, I'm interested in All-on-4 half-arch implants (approx. US$3,680) in Shenzhen/Shanghai. I can send my dental photos or X-ray for a free assessment.")
+    assert.ok(text.includes('\nSource: HY1 | lang=zh | topic=dental'))
+    assert.ok(text.includes('channel=' + (channel === 'unknown' ? 'meta' : channel)))
+    assert.ok(!text.includes('private example'))
+    assert.ok(util.contactSource(context).includes('channel=' + channel))
+  }
 })

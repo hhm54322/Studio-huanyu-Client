@@ -20,7 +20,6 @@ export type ReportSubmissionPayload = {
     chiefComplaint: string
   }
   selectedRegions: string[]
-  channelRef?: string
 }
 
 export type ParsedFileSummary = {
@@ -174,6 +173,8 @@ export type AdvancedCareInsights = {
 }
 
 export type GeneratedReport = {
+  expertPreviews?: Array<{ role: string; department: string; locked: true; upgrade: string; portrait: string | null }>
+  aning?: import("./aning").AningReport
   id: string
   date: string
   subtitle: string
@@ -185,6 +186,8 @@ export type GeneratedReport = {
     name: string
     fee: string
     wait: string
+    prognosis?: string
+    feeReview?: boolean
     tech: string
     service: string
     visa: string
@@ -276,24 +279,8 @@ export type ReportSubmissionResponse = {
   report: GeneratedReport
 }
 
-export type PortalServiceReport = {
-  type: 'free' | 'professional'
-  submissionNo: string
-  createdAt: string
-  status?: string
-  reply?: string
-}
-
-export type PortalServicesResponse = {
-  signedIn: boolean
-  email?: string
-  reports?: PortalServiceReport[]
-  orders?: Array<{ number: string; title: string; status: string; createdAt: string }>
-}
-
 export type ProfessionalReportPayload = {
   locale: string
-  channelRef?: string
   patient: {
     fullName: string
     gender: string
@@ -332,6 +319,17 @@ export type ProfessionalReportPayload = {
 }
 
 export type ProfessionalReport = {
+  expertMatches?: Array<{
+    name: string
+    hospital: string
+    department: string
+    title: string
+    focus?:string
+    portrait: string | null
+    evidence: Array<{source: string; checkedAt: string; facts: Record<string,string>}>
+    source: 'partner_directory'
+    availabilityConfirmed: false
+  }>
   id: string
   date: string
   title: string
@@ -473,7 +471,9 @@ export const getReportSubmission = async (submissionNo: string) => {
 export const createProfessionalReportSubmission = async (
   payload: ProfessionalReportPayload,
   files: File[],
+  orderId?: string,
 ) => {
+  if (!orderId) throw new Error('PAYMENT_REQUIRED')
   const formData = new FormData()
   formData.append('payload', JSON.stringify(payload))
   files.forEach((file) => {
@@ -483,7 +483,7 @@ export const createProfessionalReportSubmission = async (
   const response = await api.post<ProfessionalReportSubmissionResponse>(
     '/professional-report-submissions',
     formData,
-    { headers: { 'Content-Type': 'multipart/form-data' } },
+    { headers: { 'Content-Type': 'multipart/form-data', 'X-Report-Order': orderId } },
   )
   return response.data
 }
@@ -495,7 +495,28 @@ export const getProfessionalReportSubmission = async (submissionNo: string) => {
   return response.data
 }
 
-export const getPortalServices = async () => {
-  const response = await api.get<PortalServicesResponse>('/portal/me')
-  return response.data
+
+export type ReportOrder = {
+  id: string
+  free_no: string
+  status: 'pending' | 'reported' | 'paid' | 'uploading' | 'generating' | 'failed' | 'completed' | 'cancelled'
+  amount: string | null
+  currency: string | null
+  paid_at: string | null
+  professional_no: string | null
+  created_at: string
+  updated_at: string
+}
+
+export async function startReportUpgrade(submissionNo: string) {
+  return (await api.post<ReportOrder>('/report-orders', { submissionNo })).data
+}
+
+export async function readReportOrder(id: string) {
+  return (await api.get<ReportOrder>('/report-orders/' + encodeURIComponent(id))).data
+}
+
+export async function notifyOfflinePayment(id: string) {
+  await api.post('/report-orders/' + encodeURIComponent(id) + '/paid-notice', {})
+  return readReportOrder(id)
 }

@@ -1,9 +1,10 @@
+import { trackMarketingPage } from '@/utils/marketingPixel'
 import { createRouter, createWebHistory } from 'vue-router'
 import { watch } from 'vue'
 import { translateSiteCopy } from '@/i18n/siteCopy'
 import i18n from '@/i18n'
 import { patientCopyScope } from '@/i18n/patientCopyScopes'
-import { resolveLocale, savedLocale } from '@/i18n/languages'
+import { defaultPatientLocale, patientPageLocale, resolveLocale, savedLocale } from '@/i18n/languages'
 import { useAppStore } from '@/stores/app'
 import { pendingPatientDesignRoutes } from '@/data/patientEntryAvailability'
 import { guideKeys } from '@/data/guideRoutes'
@@ -112,6 +113,12 @@ const router = createRouter({
           path: 'dental/implants',
           name: 'patient-dental-implant',
           component: () => import('@/views/patient/DentalImplantView.vue'),
+          meta: { title: '种植牙' },
+        },
+        {
+          path: 'dental-implant',
+          name: 'patient-dental-implant-landing',
+          component: () => import('@/views/patient/ImplantLandingView.vue'),
           meta: { title: '种植牙' },
         },
         {
@@ -242,13 +249,14 @@ router.onError((error, to) => {
 })
 
 router.afterEach((_to, _from, failure) => {
+  if (!failure) trackMarketingPage()
   if (!failure && _to.meta.side !== 'hospital') applyPageSeo(_to.fullPath, i18n.global.locale.value)
   if (!failure && document.documentElement.dataset.huanyuAppReady === 'true') window.__huanyuPatientLoad?.ready()
 })
 
 // Resolve the complete target-page copy before committing navigation. A slow
 // or failed pack never exposes untranslated UI or overwrites a newer choice.
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
   // Unreleased destinations must fail gracefully when a stale bookmark or
   // external link opens them directly; aborting the first navigation leaves
   // the shell in its loading-error state.
@@ -257,8 +265,11 @@ router.beforeEach(async (to) => {
     return { path: '/diseases-technologies', replace: true }
   }
   if (to.meta.side !== 'hospital') {
-    const language = resolveLocale(to.query.lang) || resolveLocale(i18n.global.locale.value) || savedLocale()
-    if (!resolveLocale(to.query.lang) && language !== 'zh') {
+    const requested = resolveLocale(to.query.lang)
+    const inPatientSite = Boolean(from.name) && from.meta.side !== 'hospital'
+    const preferred = requested || (inPatientSite && resolveLocale(i18n.global.locale.value)) || savedLocale()
+    const language = patientPageLocale(to.path, preferred)
+    if (language !== preferred || (!requested && (language !== defaultPatientLocale || to.query.lang !== undefined))) {
       return { path: to.path, query: { ...to.query, lang: language }, hash: to.hash }
     }
     if (!await useAppStore().setLocale(language, patientCopyScope(to.path))) {

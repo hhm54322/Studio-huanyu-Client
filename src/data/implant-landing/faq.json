@@ -1,0 +1,124 @@
+{
+  "zh": [
+    {
+      "id": "5433:1691",
+      "text": "是的——您的治疗方案会在出发前提供完整的报价。您的书面详细计划会列出种植系统、牙冠、诊断、专业费用以及包含的协调服务。机票、住宿或可选升级仅在明确列出时才包含在内，因此您可以在预订前确认预计总费用。",
+      "css": "font-family:\"PingFang SC\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;",
+      "runs": [
+        {
+          "text": "是的——您的治疗方案会在出发前提供完整的报价。",
+          "css": "font-family:\"PingFang SC\",\"PingFang SC\",Arial,sans-serif;font-weight:600"
+        },
+        {
+          "text": "您的书面详细计划会列出种植系统、牙冠、诊断、专业费用以及包含的协调服务。机票、住宿或可选升级仅在明确列出时才包含在内，因此您可以在预订前确认预计总费用。",
+          "css": ""
+        }
+      ]
+    },
+    {
+      "id": "5433:1698",
+      "text": "是的——您的治疗方案会在出发前提供完整的报价。您的书面详细计划会列出种植系统、牙冠、诊断、专业费用以及包含的协调服务。机票、住宿或可选升级仅在明确列出时才包含在内，因此您可以在预订前确认预计总费用。",
+      "css": "font-family:\"PingFang SC\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;"
+    },
+    {
+      "id": "5433:1705",
+      "text": "典型的All-on-4植牙疗程需要两次就诊，历时3-6个月：第一次就诊大约需要5-7天，之后在家进行一段时间的愈合，第二次就诊大约需要10-15天，届时将完成最后几颗牙齿的植入。您的医生会在评估您的CBCT影像和口腔健康状况后，确认具体就诊安排。",
+      "css": "font-family:\"PingFang SC\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;",
+      "runs": [
+        {
+          "text": "典型的All-on-4植牙疗程需要",
+          "css": ""
+        },
+        {
+          "text": "两次就诊，历时3-6个月",
+          "css": "font-family:\"PingFang SC\",\"PingFang SC\",Arial,sans-serif;font-weight:600"
+        },
+        {
+          "text": "：第一次就诊大约需要5-7天，之后在家进行一段时间的愈合，第二次就诊大约需要10-15天，届时将完成最后几颗牙齿的植入。您的医生会在评估您的CBCT影像和口腔健康状况后，确认具体就诊安排。",
+          "css": ""
+        }
+      ]
+    },
+    {
+      "id": "5433:1712",
+      "text": "本保修涵盖您签署的协议中列明的物品和情况，但须遵守协议条款及后续要求。如果您发现任何问题，请联系您的协调员进行远程评估，以便我们明确下一步措施。保修范围、除外责任和理赔流程将在治疗前解释清楚，而非治疗后。",
+      "css": "font-family:\"PingFang SC\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;"
+    },
+    {
+      "id": "5433:1719",
+      "text": "有可能。VIIV 和其他技术或许能为部分骨量严重缺失的患者提供治疗选择。具体适用性取决于您的 CBCT 检查结果、病史和临床检查；任何负责任的临床医生都不能仅凭照片就确定治疗方案。",
+      "css": "font-family:\"PingFang SC\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;"
+    },
+    {
+      "id": "5433:1726",
+      "text": "治疗过程中会使用局部麻醉。术后出现一些肿胀或不适是正常现象，您的医生会向您解释用药、术后护理和注意事项。恢复情况因人而异，也因治疗方式而异；如果您出现任何疑虑，请联系医疗团队。",
+      "css": "font-family:\"PingFang SC\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;"
+    },
+    {
+      "id": "5433:1733",
+      "text": "是的。英语协调服务涵盖您的初次评估、治疗就诊和远程随访。您在出行前就会知道该联系谁，回国后也可以继续通过 WhatsApp 进行沟通。",
+      "css": "font-family:\"PingFang SC\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;"
+    }
+  ],
+  "en": [
+    {
+      "id": "5433:1792",
+      "text": "Yes—your treatment package is quoted in full before departure. Your written, itemised plan lists the implant system, crowns, diagnostics, professional fees and included coordination services. Flights, accommodation or optional upgrades are included only when expressly listed, so you can confirm the expected total before booking.",
+      "css": "font-family:\"Road Rage\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;",
+      "runs": [
+        {
+          "text": "Yes—your treatment package is quoted in full before departure. ",
+          "css": "font-family:\"Roboto\",\"PingFang SC\",Arial,sans-serif;font-weight:600"
+        },
+        {
+          "text": "Your written, itemised plan lists the implant system, crowns, diagnostics, professional fees and included coordination services. Flights, accommodation or optional upgrades are included only when expressly listed, so you can confirm the expected total before booking.",
+          "css": "font-family:\"Roboto\",\"PingFang SC\",Arial,sans-serif;font-weight:400"
+        }
+      ]
+    },
+    {
+      "id": "5433:1800",
+      "text": "Prices reflect differences in local operating and laboratory costs. A lower price should not mean a lower specification: compare the implant system, crown material, diagnostics, clinician and aftercare. We set these out in your written plan for a like-for-like comparison.",
+      "css": "font-family:\"Roboto\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;"
+    },
+    {
+      "id": "5433:1808",
+      "text": "A typical All-on-4 journey involves around two visits over 3–6 months: approximately 5–7 days for the first visit, a healing period at home, then 10–15 days for the second visit and final teeth. Your clinician confirms the actual schedule after assessing your CBCT and oral health.",
+      "css": "font-family:\"Roboto\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;",
+      "runs": [
+        {
+          "text": "A typical All-on-4 journey involves ",
+          "css": ""
+        },
+        {
+          "text": "around two visits over 3–6 months",
+          "css": "font-family:\"Roboto\",\"PingFang SC\",Arial,sans-serif;font-weight:700"
+        },
+        {
+          "text": ": approximately 5–7 days for the first visit, a healing period at home, then 10–15 days for the second visit and final teeth. Your clinician confirms the actual schedule after assessing your CBCT and oral health.",
+          "css": ""
+        }
+      ]
+    },
+    {
+      "id": "5433:1816",
+      "text": "The warranty covers the items and circumstances stated in your signed agreement, subject to its conditions and required follow-up. If you notice a problem, contact your coordinator for a remote assessment and a clear next step. Coverage, exclusions and the claims process are explained before treatment—not after.",
+      "css": "font-family:\"Roboto\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;"
+    },
+    {
+      "id": "5433:1824",
+      "text": "Possibly. VIIV and other techniques may provide options for selected patients with severe bone loss. Suitability depends on your CBCT, medical history and clinical examination; no responsible clinician can confirm treatment from photographs alone.",
+      "css": "font-family:\"Roboto\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;"
+    },
+    {
+      "id": "5433:1833",
+      "text": "Local anaesthesia is used during treatment. Some swelling or discomfort afterwards is normal, and your clinician will explain medication, aftercare and warning signs. Recovery varies by person and procedure; contact the clinical team if symptoms concern you.",
+      "css": "font-family:\"Roboto\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;"
+    },
+    {
+      "id": "5433:1841",
+      "text": "Yes. English-speaking coordination covers your initial review, treatment visits and remote follow-up. You will know who to contact before you travel, and can continue the same WhatsApp conversation after returning home.",
+      "css": "font-family:\"Roboto\",\"PingFang SC\",Arial,sans-serif;font-weight:400;font-size:13px;line-height:20px;color:rgba(75,85,99,1);text-align:left;white-space:pre-wrap;"
+    }
+  ]
+}

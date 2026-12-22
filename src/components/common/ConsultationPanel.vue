@@ -3,13 +3,14 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, ArrowRight, CheckCircle2, MessageCircle, Phone, X } from 'lucide-vue-next'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
-import { contactSource, whatsAppPrefillUrl, type WhatsAppContext } from '@/utils/whatsappContact'
+import { contactSource, type WhatsAppContext } from '@/utils/whatsappContact'
 import { contactTopicAliases } from '@/data/contactTopics'
 import { consultationCountries, reportOptions, budgetOptions, timeOptions, handoffReasons, normalizeConsultationPhone, type HandoffReason } from '@/utils/consultationFlow'
 import { createConsultation, getConsultationErrorKey, type ConsultationPayload } from '@/services/patientSubmissions'
 
 const { t, locale } = useI18n()
-const { whatsappHref: baseWhatsAppHref, contactMetadata } = useWhatsAppContact('m06-consultation')
+withDefaults(defineProps<{ showTrigger?: boolean }>(), { showTrigger:true })
+const { entryHref, contactMetadata } = useWhatsAppContact('m06-consultation')
 const topicOptions = Object.keys(contactTopicAliases)
 const countryOptions = [...consultationCountries, 'OTHER']
 const totalGuidedSteps = 5
@@ -47,11 +48,10 @@ function summaryLines() {
     ...(submissionReference.value ? [`${t('conversion.flow.reference')}: ${submissionReference.value}`] : []),
     `${t('conversion.whatsapp.sourceLabel')}: ${contactSource(context(usedGuide.value ? 'm08-whatsapp' : 'm06-whatsapp'))}`]
 }
-const consultationWhatsAppHref = computed(() => whatsAppPrefillUrl(baseWhatsAppHref.value, summaryLines().join('\n')))
-const directWhatsAppHref = computed(() => directLink(directIntent.value))
+const consultationWhatsAppHref = computed(() => entryHref(usedGuide.value ? 'm08-whatsapp' : 'm06-whatsapp'))
+const directWhatsAppHref = computed(() => entryHref('m08-direct'))
 function directLink(reason: HandoffReason) {
-  return whatsAppPrefillUrl(baseWhatsAppHref.value, [t('conversion.flow.directMessage', { intent: t(`conversion.flow.intent.${reason}`) }),
-    `${t('conversion.whatsapp.sourceLabel')}: ${contactSource(context('m08-direct'))}`].join('\n'))
+  return entryHref('m08-direct-' + reason)
 }
 function resetFlow() {
   const metadata = contactMetadata.value
@@ -146,7 +146,7 @@ onUnmounted(() => { disposed = true; window.removeEventListener('open-consultati
 </script>
 
 <template>
-  <button class="consult-float" type="button" :aria-label="t('conversion.flow.openAria')" @click="openPanel()">
+  <button v-if="showTrigger && !open" class="consult-float" type="button" :aria-label="t('conversion.flow.openAria')" @click="openPanel()">
     <MessageCircle class="h-5 w-5" /><span>{{ t('conversion.navigation.ask') }}</span>
   </button>
   <Teleport to="body">
@@ -250,6 +250,7 @@ onUnmounted(() => { disposed = true; window.removeEventListener('open-consultati
 
 <style scoped>
 .consult-float { position: fixed; right: 22px; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 45; display: flex; height: 52px; align-items: center; gap: 8px; border: 0; border-radius: 26px; padding: 0 20px; background: var(--hy-orange); color: #fff; font-size: 14px; font-weight: 750; box-shadow: 0 14px 34px rgba(10, 52, 82, .2), 0 8px 22px rgba(255, 138, 52, .3); cursor: pointer; transition: transform .25s ease, box-shadow .25s ease; }
+@media print { .consult-float { display:none!important } }
 .consult-float:hover { transform: translateY(-3px); box-shadow: 0 18px 38px rgba(10, 52, 82, .24), 0 10px 26px rgba(255, 138, 52, .35); }
 .consult-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: flex-end; background: rgba(4, 28, 46, .48); backdrop-filter: blur(6px); }
 .consult-panel { position: relative; width: min(100%, 500px); min-height: 0; height: 100%; max-height: 100dvh; overflow-y: auto; box-sizing: border-box; padding: 70px 52px 44px; background: #fff; box-shadow: -20px 0 60px rgba(5, 38, 63, .18); }

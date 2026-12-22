@@ -14,7 +14,7 @@ const production = process.env.HUANYU_QA_PRODUCTION_URL || 'http://127.0.0.1:531
 const routes = ['/', '/why-china', '/trust', '/insurance', '/hospitals', '/doctors', '/cases', '/dental', '/diseases-technologies', '/steps', '/steps/toolkit-detail', '/about', '/report', '/professional-report']
 const pendingDesignRoutes = ['/equipment', '/visa']
 const email = 'gh20260826@qq.com'
-const whatsapp = 'https://wa.me/8615855159472'
+const whatsapp = 'https://wa.me/639672862651'
 const facebook = 'https://www.facebook.com/share/19QEe4vFdQ/?mibextid=wwXIfr'
 
 async function fixed(page) {

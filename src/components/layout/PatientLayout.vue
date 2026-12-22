@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import '@/i18n/patient-layout.css'
 import { useSiteCopy } from '@/i18n/siteCopy'
-const { tx } = useSiteCopy()
+import { pageSeo } from '@/seo/metadata'
+import { syncFaq } from '@/seo/faq'
+const { tx, locale } = useSiteCopy()
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -21,12 +23,22 @@ const sourceArticle = computed(() => articleDesktop.value && (route.path === '/s
 const sourceDirectory = computed(() => ['/hospitals', '/doctors'].includes(route.path))
 const sourceTrust = computed(() => articleDesktop.value && route.path === '/trust')
 const dentalPage = computed(() => route.path === '/dental' || route.name === 'patient-dental-doctor')
+const implantLanding = computed(() => route.name === 'patient-dental-implant-landing')
 const revisionSource = computed(() => articleDesktop.value && (route.name === 'patient-dental-implant' || route.name === 'patient-news'))
 function updateHomeViewport() {
   articleDesktop.value = window.innerWidth > 900
 }
 const shell = ref<HTMLElement | null>(null)
 const mainContent = ref<HTMLElement | null>(null)
+const missingHeading = ref(false)
+const seo = computed(() => pageSeo(route.fullPath, locale.value))
+function updateSemantics() {
+  const main = mainContent.value
+  if (!main) return
+  missingHeading.value = seo.value.indexable && !main.querySelector('h1:not([data-page-heading])')
+  syncFaq(main, seo.value.canonical)
+}
+watch(seo, () => void nextTick(updateSemantics))
 const sourceFooterOverlap = ref(0)
 let footerObserver: ResizeObserver | undefined
 let treeObserver: MutationObserver | undefined
@@ -43,6 +55,7 @@ function measureSourceFooter() {
 function scheduleFooterMeasure() { if (!footerFrame) footerFrame = requestAnimationFrame(measureSourceFooter) }
 function watchFooterAnchor() {
   if (!mainContent.value) return
+  updateSemantics()
   const anchor = mainContent.value.querySelector<HTMLElement>('[data-source-footer-placeholder]')?.parentElement || null
   if (anchor !== observedFooterAnchor) {
     footerObserver?.disconnect()
@@ -63,6 +76,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('resize', updateHomeViewport)
+  document.getElementById('patient-faq-schema')?.remove()
   footerObserver?.disconnect(); treeObserver?.disconnect()
   if (footerFrame) cancelAnimationFrame(footerFrame)
 })
@@ -89,11 +103,14 @@ onBeforeUnmount(() => {
     }"
   >
     <div class="patient-shell__body" :data-figma-node="route.name === 'patient-home' ? '4930:2933' : undefined">
-    <PatientHeader />
-    <main ref="mainContent" class="flex-1"><RouterView /></main>
-    <PatientFooter :style="{ marginTop: `-${sourceFooterOverlap}px` }" />
+    <PatientHeader v-if="!implantLanding" />
+    <main ref="mainContent" class="flex-1">
+      <h1 v-if="missingHeading && seo.indexable" data-page-heading class="sr-only">{{ seo.title.split(' | ')[0] }}</h1>
+      <RouterView :key="route.name === 'patient-professional-report' ? String(route.query.sourceSubmissionNo||'')+':'+String(route.query.submissionNo||'') : undefined" />
+    </main>
+    <PatientFooter v-if="!implantLanding" :style="{ marginTop: `-${sourceFooterOverlap}px` }" />
     <ConsultationPanel />
-    <WhatsAppContact :home-revision="route.name === 'patient-home'" />
+    <WhatsAppContact v-if="!implantLanding" :home-revision="route.name === 'patient-home'" />
     <div v-if="app.localeLoadError" class="patient-language-error" role="alert">{{ tx(app.localeLoadError) }}</div>
     </div>
   </div>
@@ -126,7 +143,6 @@ onBeforeUnmount(() => {
 .patient-shell--dental :deep(.dental-desktop-flow [data-figma-name="Header"]),
 .patient-shell--dental :deep(.dental-doctor-page [data-figma-name="Header"]) { visibility:hidden!important; pointer-events:none!important; }
 .patient-shell--source-article :deep(.content-article [data-figma-name="Header"]) { visibility:hidden!important; pointer-events:none!important; }
-.patient-shell--source-article :deep(.consult-float) { display:none; }
 .patient-shell--disease :deep(.footer-intro .brand-logo__mark) { font-size:14px; font-weight:700; line-height:20px; letter-spacing:0; }
 .patient-shell--disease :deep(.footer-intro .brand-logo__copy strong) { font-weight:700; line-height:28px; }
 .patient-shell--disease :deep(.footer-column h3),
@@ -147,7 +163,6 @@ onBeforeUnmount(() => {
 .patient-shell--cases :deep(.language-button b),
 .patient-shell--cases :deep(.header-logo .brand-logo__mark),
 .patient-shell--cases :deep(.header-logo .brand-logo__copy strong) { letter-spacing:0; }
-.patient-shell--cases :deep(.consult-float) { display:none; }
 .patient-shell--hospitals :deep(.footer-intro .brand-logo__mark) { font-size:14px; font-weight:700; line-height:20px; letter-spacing:0; }
 .patient-shell--hospitals :deep(.footer-intro .brand-logo__copy strong) { font-weight:700; line-height:28px; }
 .patient-shell--hospitals :deep(.footer-column h3),
@@ -158,20 +173,12 @@ onBeforeUnmount(() => {
 .patient-shell--hospitals :deep(.language-button b),
 .patient-shell--hospitals :deep(.header-logo .brand-logo__mark),
 .patient-shell--hospitals :deep(.header-logo .brand-logo__copy strong) { letter-spacing:0; }
-.patient-shell--hospitals :deep(.consult-float) { display:none; }
 .patient-shell--why-china :deep(.footer-intro .brand-logo__mark) { font-size:14px; font-weight:700; line-height:20px; }
 .patient-shell--why-china :deep(.footer-intro .brand-logo__copy strong) { font-weight:700; line-height:28px; }
 .patient-shell--why-china :deep(.footer-column h3),
 .patient-shell--why-china :deep(.ask-aning) { font-weight:590; }
 .patient-shell--why-china :deep(.footer-service b),
 .patient-shell--why-china :deep(.desktop-nav>a:nth-child(n+4)) { font-weight:510; }
-.patient-shell--disease :deep(.consult-float),
-.patient-shell--cost :deep(.consult-float),
-.patient-shell--why-china :deep(.consult-float),
-.patient-shell--about :deep(.consult-float),
-.patient-shell--trust :deep(.consult-float),
-.patient-shell--insurance :deep(.consult-float),
-.patient-shell--dental :deep(.consult-float) { display: none; }
 @media (min-width: 701px) {
   .patient-shell--home :deep(.consult-float) { display: none; }
 }

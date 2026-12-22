@@ -5,7 +5,8 @@ import { attributionFields, readAttribution, type ContactAttribution } from '@/u
 const storageKey = 'huanyu.lead-acquisition.v1'
 const publicPaths = new Set(seoPublicPaths)
 const channels = ['organic-search', 'paid', 'campaign', 'referral', 'unknown'] as const
-type Channel = typeof channels[number]
+type DetectedChannel = typeof channels[number]
+type Channel = DetectedChannel | 'meta'
 
 export type LeadAcquisition = {
   channel: Channel
@@ -55,7 +56,7 @@ function decodedPath(url: URL | undefined) {
   try { return decodeURI(url.pathname) } catch { return undefined }
 }
 
-function channelFor(url: URL, referrer: URL | undefined, campaign: ContactAttribution | undefined): Channel {
+function channelFor(url: URL, referrer: URL | undefined, campaign: ContactAttribution | undefined): DetectedChannel {
   const query = url.searchParams
   const medium = campaign?.utm_medium || ''
   const tagged = Boolean(campaign && Object.keys(campaign).length)
@@ -67,10 +68,10 @@ function channelFor(url: URL, referrer: URL | undefined, campaign: ContactAttrib
   return referrer ? 'referral' : 'unknown'
 }
 
-export function readLeadAcquisition(value: unknown): LeadAcquisition | undefined {
+export function readLeadAcquisition(value: unknown, allowMetaSource = false): LeadAcquisition | undefined {
   if (!value || typeof value !== 'object') return
   const { channel, landing, landingLanguage: language, referrer, paidPlatform, referrerPath, searchQuery, campaign } = value as Partial<LeadAcquisition>
-  if (!channel || !channels.includes(channel)) return
+  if (!channel || (channel === 'meta' ? !allowMetaSource : !channels.includes(channel))) return
   const safeLanding = typeof landing === 'string' && publicPaths.has(landing) ? landing : undefined
   const landingLanguage = safeLanding ? resolveLocale(language) : undefined
   const safeReferrer = typeof referrer === 'string' && hostPattern.test(referrer) && !siteHosts.has(referrer) ? referrer : undefined
@@ -140,7 +141,7 @@ export function acquisitionFromSource(source: string) {
     acquisition: readLeadAcquisition({
       channel: fields.get('channel'), landing: fields.get('landing'), landingLanguage: fields.get('landing_lang'),
       referrer: fields.get('ref'), referrerPath: fields.get('ref_path'), searchQuery: fields.get('search_query'), paidPlatform: fields.get('ads'),
-    }),
+    }, true),
     contactPage: fields.get('page'),
     contactPath: publicPaths.has(fields.get('contact_path') || '') ? fields.get('contact_path') : undefined,
     entry: fields.get('entry'),

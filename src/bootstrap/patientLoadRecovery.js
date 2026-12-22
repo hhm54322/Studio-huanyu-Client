@@ -21,10 +21,7 @@ function installPatientLoadRecovery(version, routes) {
     pt: ['A carregar…', 'O carregamento está a demorar. Verifique a ligação.', 'Não foi possível carregar a página. Tente novamente.', 'Recarregar', 'Fechar'],
   }
   function copy() {
-    let language = new URLSearchParams(location.search).get('lang')
-    try { language ||= localStorage.getItem('locale') } catch { /* Storage is optional. */ }
-    const code = String(document.documentElement.dataset.patientLocale || language || 'zh').toLowerCase().split(/[-_]/)[0]
-    return strings[code] || strings.zh
+    return strings[document.documentElement.dataset.patientLocale] || strings[window.__huanyuInitialLocale] || strings.en
   }
   function show(error = false) {
     if (!document.body) { document.addEventListener('DOMContentLoaded', () => show(error), { once: true }); return }

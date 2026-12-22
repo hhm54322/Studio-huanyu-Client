@@ -38,8 +38,9 @@ async function charts(page) {
 }
 async function open(browser,width=1440,locale='zh') {
   const p=await browser.newPage({viewport:{width,height:1000},deviceScaleFactor:2,reducedMotion:'reduce'})
-  await p.addInitScript(l=>localStorage.setItem('locale',l),locale)
-  await p.goto(base,{waitUntil:'networkidle',timeout:90000})
+  const url=new URL(base)
+  url.searchParams.set('lang',locale)
+  await p.goto(url.href,{waitUntil:'networkidle',timeout:90000})
   await p.locator('#process-stage-01').waitFor({timeout:90000})
   await p.evaluate(()=>document.fonts.ready)
   return p

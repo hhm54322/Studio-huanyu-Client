@@ -134,7 +134,7 @@ const mobileStyles = {
       <h2 data-figma-node="4542:6057">{{ copy(6057) }}</h2>
       <article class="news-feature" data-figma-node="4542:6060">
         <div class="news-feature__image">
-          <img :src="image(6062)" width="587" height="368" alt="" loading="lazy" data-figma-node="4542:6062" />
+          <img :src="image(6062)" width="587" height="368" :alt="copy(6083)" loading="lazy" data-figma-node="4542:6062" />
           <span>{{ copy(6064) }}</span>
         </div>
         <div class="news-feature__description" data-figma-node="4542:6065">
@@ -175,7 +175,7 @@ const mobileStyles = {
         <div v-if="filtered.length" class="news-articles" data-figma-node="4542:6136">
           <article v-for="article in filtered" :key="article[0]" :data-figma-node="node(article[0]).id" class="news-card">
             <div class="news-card__photo">
-              <img :src="image(article[1])" width="389" height="244" alt="" loading="lazy" :data-figma-node="node(article[1]).id" />
+              <img :src="image(article[1])" width="389" height="244" :alt="copy(article[3])" loading="lazy" :data-figma-node="node(article[1]).id" />
               <span v-if="article[2]" :data-figma-node="node(article[2]).id">{{ copy(article[2]) }}</span>
             </div>
             <div class="news-card__description">

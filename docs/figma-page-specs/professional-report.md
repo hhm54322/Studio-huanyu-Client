@@ -61,3 +61,7 @@
 - Verification run: 2026-09-24
 - Figma verification: blocked by the missing dedicated source frame.
 - Remaining differences: exact Figma hierarchy, dimensions, spacing, typography, colors, effects, assets, states, responsive structure, and screenshot comparison are unresolved because the design file contains no `/professional-report` source frame.
+
+### 2026-12-22 线下收款
+
+按本轮用户指定的 PDF、图 2 及现有样式实施。入口接收免费报告编号，先展示订单和 WhatsApp，后台核款完成才读取基本资料并开放上传。成功后展示专业报告及实名专家资料，失败时允许同一订单重试。价格未定时不使用历史套餐金额。

@@ -1,3 +1,4 @@
+import { channelReferral } from '@/utils/channelReferral'
 import axios from 'axios'
 
 const api = axios.create({
@@ -31,7 +32,7 @@ export type ConsultationPayload = {
 }
 
 export const createConsultation = async (payload: ConsultationPayload) => {
-  const response = await api.post<SubmissionResponse>('/consultations', payload)
+  const response = await api.post<SubmissionResponse>('/consultations', { ...payload, channelRef: channelReferral() })
   return response.data
 }
 

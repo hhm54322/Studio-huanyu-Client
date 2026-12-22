@@ -159,3 +159,67 @@ Direct exports are byte-preserved. Figma returned `Failed to export` for six par
 ## 2026-12-01 手机布局复测
 
 - 使用本地模拟的报告响应，检查录入页、生成结果与专业版示例的 13 个标签。五语 390px 及宽度专项记录见 `artifacts/mobile-audit-20261201/report-i18n/states.json`、`artifacts/mobile-audit-20261201/report/results.json`。
+
+### 2026-12-15 费用对比功能修复（实时设计核验待完成）
+
+连接停在 tab-discovery。当前 IAB 无源标签，open_in_codex 不提供隐藏打开选项。未打开可见页。用已有导出 (87) 做辅助比对，不能替代本次实时导出。artifacts/figma-source-gate/report-cost-check.json 对报告 5249:54 记录了页脚 5249:1012 及新增 5394:1603、5394:1604 的变化，不更新原锁。比较区域和所引依赖没有发生变化。
+
+复用原 report-native-properties.json、report-node-mapping.json 的 5249:245、250、341–384。344 为 1054×521，345 为 574×491，346 网格居中，349–352 正方形边长 316/238/160/82 旋转 45 度，边线 #e5eaef。353–367 使用 2px 线、8px 点，曲线 #2563eb/#dd6b20/#f4a261，368–371 轴字 14px #6b7280，372–381 图例可切换。沿用表格和折叠块。临床数据不足时仅显示各字段的信息覆盖情况，不从文字推算疗效或国家排名。未做页面改版。
+
+### 2026-12-15 免费评估结果模板更新
+
+甲方《来华就医可行性评估报告_阿宁（新））》取代上文免费结果页的旧章节和四轴信息覆盖图。表单和付费专业报告不在本次变更范围。FreeReportResult.vue 按 PDF 内容顺序排版，ReportCoverage.vue 改为五轴方案比较，未知数据保留缺口。打印随内容长度分页。医疗费用按明细加总，生活费单列，禁止将样稿价格、评分或患者预后当默认值。旧报告由 src/utils/aning.ts 适配，不覆盖存档。隐藏页用两份脱敏测试结果验证 320 / 390 / 1440 像素宽度、图例开关、FAQ 展开。未验收打印分页。
+
+### 阿宁 PDF 结果页再校对
+
+沿用 12 月 15 日确定的唯一结果稿。27 页，594.96 × 841.92 pt，SHA-256 31d5b4b26ec2ddf41d38152e99060c962c09086a6fe8e39fc4cbc4811bdc76d4。原表单 Figma 检查停在 tab-discovery，不以旧结果帧代替当前 PDF。
+
+- P1–2 → FreeReportResult .cover / .intro / .metrics。页眉文字白色 9.75、18、11.25、9.375 pt，评分 45 pt #d5660a，正文 11.625 pt #1f2b39，指标 9.375 / 14.25 pt。色条按原稿装饰，不表示医疗概率。
+- P3–5 → #budget。章节 16.5 pt #0f3d6e，图标 13.5 pt，方案金额 20.25 pt，说明 10.125 pt，轮廓 #e9eef4，强调 #f07c1a。费用图仅基于完整基准明细。
+- P6–11 → 国家表、等待条、ReportCoverage 五维图及对照表。缺少证据的疗效维度断开。
+- P12–17 → .hospital、.roles、.doctor。首家橙色，岗位说明 9.75 pt，理由 10.875 pt。按真实候选数量渲染。
+- P18–21 → .timeline、#materials、.cover。P22–27 → 比较表、服务包、问答、家属、页脚。打印按实际正文流动，不复刻空页。原稿为 Type3 字形，替代字体和 SVG 图标按语义重建。
+
+本地验证证据位于工作区 tmp/aning-review。按 320/390/430/768/1440 检查模拟鼻咽癌及单院牙科结果，十章节渲染，无页面水平溢出，FAQ 可切换。result.pdf 和 dental-result.pdf 分别为 18 和 12 页，按内容分页，无空白页。heads.png 为两份模拟数据首页。复核原始 PDF 文件 SHA-256 一致。全站 audit:figma 仍有历史证据问题，未通过。未以模拟数据验证临床内容、真实模型和上线状态。
+
+### 免费报告 PDF 下载与逐页验收
+
+甲方确认继续以同一份 27 页 PDF 为依据，未提供原始 JSON。上文 18 页与 12 页为旧浏览器打印结果。本次免费报告下载统一经过 `src/reportPdf/report.ts` 绑定字段和 `compose.mjs` 排版，各科室共用，未调用浏览器打印。网页仍为响应式阅读视图。表单和专业版不在本次校对范围。
+
+- `scripts/compile-report-master.py` 锁定上述 SHA-256，读取原稿字号、字形、字距、基线和颜色。删除文字、注释、链接、可变图表以及文档标识。输出 `stationery.pdf` 的静态框线、卡片、图形和字体资源，以及 `typography.json` 的样式与字宽。提取的分行校样文字放在站点外。没有将页面栅格化或切片用作正文。补充字库取自 @fontsource/noto-sans-sc 5.3.2 的简体 400 WOFF，FontTools 解压为 TTF，非等宽字由 hmtx 生成 widths.json，附 OFL。字库未覆盖的生僻字符仍可能导致下载失败。
+- `flow.mjs` 按列宽、金额、单词和标点排版，超长文字转续页。机构不足时裁去未用区域。图表根据数据生成，未知维度不补分。FAQ 首项展开，其余答案使用可点击的三角形 PDF 批注，需阅读器支持。浅色文字以原生透明组绘制。
+- 实测在本地生产构建用测试接口返回报告，页面操作下载。重建字段先校验结构，另对相同数据执行服务端 `reconcile` 后下载比对。核对币种、常规费用合计、疗效资料缺口。不代表完整线上模型生成、医学审核或真实报价。原稿的疗效、承诺、金额仅用于离线测试。其他测试在 320、390、430、768、1440 px 检查网页横向溢出、FAQ 和下载，不据此判定网页与纸面像素相同。
+- 复核证据在工作区 `deliverables/reports/report-review/index.html`。PyMuPDF 按 144 DPI 以 RGB 渲染双方，整页任一通道不同即计入，严格小于 1% 才通过。逐页 CSV、差异图和原始文件一并保留。不忽略文字或变动区域，不平移、缩放或调容差。校样直接输入分行及图表尺寸，只用于定位字体和基线问题，不替代下载验收。
+
+从客户端仓库复核现有下载件（Python 需 PyMuPDF、Pillow、fonttools）。比对脚本在任何一页失败时返回 1。
+
+```sh
+D=../deliverables/reports/report-review
+python3 scripts/check-report-content.py "$D/blank.pdf" "$D/npc.pdf" "$D/variant.pdf"
+python3 scripts/audit-report-pixels.py "$D/source.pdf" "$D/recovered.pdf" "$D/recovered-diff"
+python3 scripts/audit-report-pixels.py "$D/source.pdf" "$D/checked.pdf" "$D/checked-diff"
+```
+
+本轮未通过。后端校验后 24/27，P4 为 4.478233%，P7 为 1.247979%，P10 为 11.557267%。原稿字段下载 26/27，P4 为 4.393201%。排版校样 27/27，最大 0.612637%。原稿的图表高度与金额比例不符，P7 中国常规费用与 P5 合计不同，生成端没有已验证疗效评分来源。保留等比绘制、明细合计和缺值断开。实际模型输出和其他病例的页数与文字会随输入而变。模拟牙科 26 页、模拟鼻咽癌 28 页。六份下载各有七条问答批注，均有可提取文字，未增加位图对象。
+
+### 2026-12-21 免费报告复验
+
+本轮校验依据仍为甲方提供的 27 页 PDF。只改下载排版和数据绑定，未修改网页设计。原稿字段校验件走实际下载入口。按甲方允许忽略数据差异的口径，保留价格柱的真实等比高度，先检查柱宽、横向位置、底线和渐变编号，扣除两次绘图之间的柱高差面积。第 4 页原始差异 3.154554%，版式差异 0.870310%。其余 26 页按整页 RGB 差异计。27 页均低于 1%，最高第 27 页 0.974121%。该结果只针对同输入校验件。模型生成的两例另验实际套版页序、边界、计费、分项评分、资料链接和可检索正文，不混入同内容校验数据。
+
+从工作区根目录执行以下命令，需 PyMuPDF、Pillow、NumPy 及 fontTools。校验用数据只保存在本地。差异图仅用于验收，不嵌入生成报告。
+
+```sh
+C=Studio-huanyu-Client
+D=deliverables/reports/automatic
+python3 "$C/scripts/audit-report-layout.py" deliverables/reports/report-review/source.pdf "$D/recovered.pdf" "$D/layout"
+python3 "$C/scripts/check-report-content.py" "$C/src/reportPdf/stationery.pdf" "$D/npc.pdf" "$D/dental.pdf"
+for k in npc dental; do
+  python3 "$C/scripts/check-report-generation.py" "$C/src/reportPdf/stationery.pdf" "tmp/auto/$k.json" "$D/$k.pdf"
+done
+```
+
+鼻咽癌实测为 27 页正文及 3 页附注，牙科为 25 页正文及 2 页附注。单院版不生成两页空医院卡片。附注列出来源、估价口径与分项评分。相同的公开资料可能出现于多处，链接按独立网址统计。校验件和模拟病例仅供内部版式核验，不能用作临床依据。
+
+### 2026-12-22 报告升级和信息分层
+
+本次按用户明确授权，采用甲方 27 页 PDF、三张批注图和现有网站样式。图 3 在摘要指标之后、第一节之前增加十项页内导航，图 1 在五项评分之后以独立行展示带研究时间的样本量，图 2 在资料清单下保留升级、WhatsApp 与阿宁三个操作。专家预览由服务端提供匿名数据。右下阿宁沿用原咨询面板，在患者布局内统一挂载。原 PDF 母版不替换成整页图片，新增研究样本另附出处。

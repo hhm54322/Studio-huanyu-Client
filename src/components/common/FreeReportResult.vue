@@ -1,411 +1,783 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import {
+  LockKeyhole, ArrowUpRight, List, Wallet, Globe2, ChartNoAxesCombined, Hospital, Stethoscope, CalendarDays,
+  Search, Package, MessagesSquare, HandHeart, ArrowLeft, Download, Target,
+  ClipboardCheck, MessageCircleHeart, BadgeCheck, CircleDot, MapPin,
+  Clock, FileCheck2, UserRound, ShieldCheck, Check, Minus, Plus, Info,
+} from 'lucide-vue-next'
 import type { RouteLocationRaw } from 'vue-router'
-import AccordionPanel from '@/components/common/AccordionPanel.vue'
-import { publicContacts } from '@/data/publicContacts'
-import { useSiteCopy } from '@/i18n/siteCopy'
 import type { GeneratedReport } from '@/services/reportSubmissions'
-import { comparisons, familyNotes, questions } from '@/data/freeReportCopy'
-
+import { publicContacts as contact } from '@/data/publicContacts'
+import { comparisons, questions, familyNotes } from '@/data/freeReportCopy'
+import { useSiteCopy } from '@/i18n/siteCopy'
+import { comparison } from '@/utils/reportComparison'
+import { amount, mid, sum, type Range } from '@/utils/aning'
+import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
+import ReportCoverage from './ReportCoverage.vue'
+const { entryHref } = useWhatsAppContact('report-result')
 const props = defineProps<{
   report: GeneratedReport
   patientName: string
   patientRegion: string
   upgrade: RouteLocationRaw
-  myService?: RouteLocationRaw
 }>()
-const emit = defineEmits<{ back: []; download: []; consultation: []; sample: [] }>()
+const emit = defineEmits<{
+  back: []
+  consultation: []
+  sample: []
+}>()
 const { tx, locale } = useSiteCopy()
-const formattedDate = computed(() => {
-  const generatedAt = Date.parse(props.report.generatedAt || '')
-  if (Number.isFinite(generatedAt)) {
-    return new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(generatedAt)
-  }
-  const legacy = props.report.date.match(/^(\d{4})年(\d{1,2})月$/)
-  const date = legacy ? new Date(Date.UTC(Number(legacy[1]), Number(legacy[2]) - 1, 1)) : null
-  return date ? new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(date) : props.report.date
-})
-const openFaq = ref<number | null>(null)
-const openHospital = ref<number | null>(null)
-const sourcesOpen = ref(false)
-const pending = '待进一步核实'
-const groups = computed(() => {
-  const costs = props.report.plan.costBreakdown
-  return costs ? [costs.coreMedical, costs.living, costs.supportServices] : []
-})
-const risk = computed(() => props.report.layoutSections?.find(section => section.key === 'outcome')
-  ?.blocks.find(block => block.tone === 'danger'))
-const records = computed(() => props.report.layoutSections?.find(section => section.key === 'records'))
-const nextStep = computed(() => props.report.layoutSections?.find(section => section.key === 'next'))
-const preparation = computed(() => props.report.plan.preparation?.length
-  ? props.report.plan.preparation
-  : (nextStep.value?.blocks.find(block => block.type === 'list')?.items ?? []).map(title => ({ title, description: undefined })))
-const timeline = computed(() => props.report.plan.timeline?.length
-  ? props.report.plan.timeline
-  : (nextStep.value?.blocks.find(block => block.type === 'timeline')?.timeline ?? []).map(item => ({
-    title: item.title, description: item.description || '', time: /^Step\s+\d+$/i.test(item.time) ? undefined : item.time,
-  })))
-const hospitals = computed(() => props.report.hospitals.filter(hospital => !unavailable(hospital.name)))
-const technologies = computed(() => (props.report.advancedCare?.therapies ?? []).filter(item => !unavailable(item.name)).slice(0, 4))
-const countryReference = computed(() => props.report.plan.costBreakdown?.summary.referenceCountry)
-const referenceCost = computed(() => props.report.plan.costBreakdown?.summary.referenceCost)
-const totalCost = computed(() => props.report.plan.costBreakdown?.summary.chinaTotal || props.report.plan.totalCost)
-const packageTiers = [
-  { name: '书面评估基础包', icon: 'FileText' },
-  { name: '标准面诊包', icon: 'Video' },
-  { name: '深度面诊包', icon: 'MessageSquare' },
+const data = computed(() => props.report.aning!)
+const b = computed(() => data.value.budget)
+const t = computed(() => data.value.team)
+const w = computed(() => data.value.world)
+const pending = computed(() => tx('待进一步核实'))
+const risk = computed(
+  () =>
+    data.value.alert || props.report.layoutSections
+      ?.find((s) => s.key === 'outcome')
+      ?.blocks.find((x) => x.tone === 'danger')?.description,
+)
+const issueDate = computed(() =>
+  props.report.generatedAt
+    ? new Date(props.report.generatedAt).toLocaleDateString(locale.value)
+    : props.report.date,
+)
+const medical = computed(() => sum(b.value.medical))
+const living = computed(() => sum(b.value.living))
+const standardPrice = computed(
+  () =>
+    amount(medical.value) ||
+    props.report.plan.costBreakdown?.coreMedical.subtotal ||
+    pending.value,
+)
+const usd = (r: Range) =>
+  r
+    ? amount([r[0] / data.value.rate, r[1] / data.value.rate], 'USD')
+    : pending.value
+const values = computed(() => [
+  [tx('来华治疗总预算'), standardPrice.value, tx('仅计医疗，生活费用另列')],
+  [tx('在华停留时间'), b.value.stay],
+  [tx('抵达后多久见到医生'), b.value.firstVisit],
+  [tx('主要治疗完整周期'), b.value.course],
+])
+const colors = [
+  '#f07c1a',
+  '#0f3d6e',
+  '#729bbf',
+  '#a7bdcf',
+  '#6ead96',
+  '#dcad57',
 ]
-
-function unavailable(value?: string) {
-  return !value?.trim() || /^(?:[-—–]+|资料不足|暂不|暂无|需预审|需进一步|待确认|待补充|未返回|pending\b|unavailable\b|not available\b)/i.test(value.trim())
+const slices = computed(() => {
+  let offset = 0
+  return b.value.medical.map((row, i) => {
+    const size = mid(medical.value)
+      ? (mid(row.cny) / mid(medical.value)) * 100
+      : 0
+    const start = offset
+    offset += size
+    return { ...row, start, size, color: colors[i % colors.length] }
+  })
+})
+const choices = computed(() => {
+  const rows = w.value.routes
+  const us = [...rows]
+    .reverse()
+    .find((r) =>
+      /美国|united states|amerika serikat|estados unidos|USA/i.test(r.country),
+    )
+  const jp = [...rows]
+    .reverse()
+    .find((r) => /日本|japan|jepang|japão|jepun/i.test(r.country))
+  return [
+    ...new Set(
+      [rows[0], rows[1], jp, us, ...rows].filter(
+        (r): r is (typeof rows)[number] => !!r,
+      ),
+    ),
+  ].slice(0, 4)
+})
+const radar = computed(() =>
+  choices.value.length === 4
+    ? [choices.value[0]!, choices.value[3]!, choices.value[2]!]
+    : choices.value.slice(0, 3),
+)
+const peak = computed(() =>
+  Math.max(1, ...choices.value.map((x) => mid(x.usd))),
+)
+const waits = computed(() =>
+  w.value.routes.filter(
+    (r, i, a) => a.findIndex((x) => x.country === r.country) === i,
+  ).sort((a, b) => (a.days ? mid(a.days) : Infinity) - (b.days ? mid(b.days) : Infinity)),
+)
+const longest = computed(() =>
+  Math.max(1, ...waits.value.map((x) => mid(x.days))),
+)
+const oldRows = computed(() =>
+  props.report.plan.costBreakdown ? comparison(props.report).rows : [],
+)
+const qa = computed(() => [
+  questions[0]!,
+  [
+    tx('这份报告里的费用准不准？'),
+    tx('这里只是初步预算，需按检查结果和医院书面报价核对。'),
+  ],
+  questions[2]!,
+  questions[4]!,
+  questions[1]!,
+  [
+    t.value.advancedQuestion || tx('更贵的技术一定更好吗？'),
+    t.value.advancedAnswer || tx('请医生结合适应条件、风险和预期获益评估。'),
+  ],
+  questions[3]!,
+  [tx('大概要在中国待多久？'), b.value.stay || pending.value],
+])
+const open = ref(0)
+const labels = ['书面评估基础包', '标准面诊包', '深度面诊包']
+const axes = [
+  '病理与病情',
+  '治疗路径与方案',
+  '费用明细',
+  '医院与专家',
+  '新药与新技术',
+  '检查清单',
+]
+function goToSection(key:string){
+  const el=document.getElementById(key)
+  if(!el)return
+  el.setAttribute('tabindex','-1')
+  el.focus({preventScroll:true})
+  el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
-function valueText(value?: string) {
-  return tx(value?.trim() || pending)
-}
-function amount(value?: string) {
-  if (!value || unavailable(value) || !/(?:[$￥¥]|\b(?:USD|RMB|CNY)\b)\s*\d|\d(?:[.,]\d+)?(?:\s*万)?\s*(?:元|美元)/i.test(value)) return tx(pending)
-  return locale.value === 'zh' ? value : value.replace(/（(?:约|~)\s*([$][^）]+)）/g, ' (≈ $1)')
-}
-function selectFaq(index: number) {
-  openFaq.value = openFaq.value === index ? null : index
-}
-function selectHospital(index: number) {
-  openHospital.value = openHospital.value === index ? null : index
+const contents = [
+  ['budget', '治疗预算'], ['world','各国费用'], ['compare','方案对比'], ['hospitals','候选医院'],
+  ['specialists','专科团队'], ['pathway','就医流程'], ['upgrade','报告升级'], ['services','服务包'],
+  ['faq','常见问题'], ['family','家属指南'],
+] as const
+const flow = ['线下付款','上传病历','获取专业报告','沟通下一步']
+const steps = [
+  '通过 WhatsApp 确认费用和付款方式。',
+  '确认到账后，在网站上传病历资料。',
+  '查看个性化评估与匹配的专家。',
+  '与协调员确认就诊安排。',
+]
+const val = (s?: string) => (s ? tx(s) : pending.value)
+const downloading = ref(false)
+const downloadFailed = ref(false)
+async function downloadPdf() {
+  if (downloading.value) return
+  downloading.value = true
+  downloadFailed.value = false
+  try {
+    const { reportPdf } = await import('@/reportPdf/report')
+    const blob = await reportPdf({
+      report: props.report, patient: props.patientName, locale: locale.value, date: issueDate.value,
+      alert: risk.value, choices: choices.value, radar: radar.value, waits: waits.value,
+      qa: qa.value.map(([q,a]) => [q!,a!]), flow, steps, labels, metrics: values.value,
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'Univadoc-report.pdf'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000)
+  } catch (error) {
+    if (import.meta.env.DEV) console.error(error)
+    downloadFailed.value = true
+  } finally {
+    downloading.value = false
+  }
 }
 </script>
 
 <template>
-  <div class="result-page" data-figma-node="5249:100" data-free-report-result>
-    <div class="result-shell">
-      <nav class="result-breadcrumb" :aria-label="tx('可行性评估报告')" data-report-section="breadcrumb" data-figma-node="5249:101">
-        <button type="button" @click="emit('back')"><img class="result-back-icon" src="/images/figma/free-report-2026-12-08/back.svg" width="24" height="24" alt="" /> {{ tx('返回') }}</button>
-        <span aria-hidden="true">|</span>
-        <span>{{ tx('可行性评估报告') }}</span>
+  <div class="aning" data-free-report-result>
+    <article>
+      <nav class="tools">
+        <button @click="emit('back')"><ArrowLeft /> {{ tx('返回') }}</button
+        ><button :disabled="downloading" :aria-busy="downloading" @click="downloadPdf">
+          <Download /> {{ tx('下载PDF发给家人或主治医生') }}
+        </button>
       </nav>
-
-      <section class="result-panel result-summary" data-report-section="summary" data-figma-node="5249:151">
-        <div class="result-summary__identity">
-          <span class="result-pill">{{ tx('已生成') }}<template v-if="formattedDate"> · {{ formattedDate }}</template></span>
-          <h1 data-figma-node="5249:155">{{ tx('你的来华就医可行性报告') }}</h1>
-          <dl class="result-metadata" data-figma-node="5249:156">
-            <div><dt>{{ tx('病例') }}</dt><dd>{{ valueText(report.disease) }}</dd></div>
-            <div v-if="patientName"><dt>{{ tx('患者') }}</dt><dd>{{ patientName }}<template v-if="patientRegion && patientRegion !== '-'"> · {{ patientRegion }}</template></dd></div>
-            <div><dt>{{ tx('报告编号') }}</dt><dd>{{ report.id }}</dd></div>
-          </dl>
+      <p v-if="downloadFailed" class="note" role="alert">{{ tx('下载失败，请重试') }}</p>
+      <header class="cover">
+        <small>{{ tx('寰宇云医 · 你的专属就医评估') }}</small>
+        <h1>
+          {{ tx('你好') }}{{ locale === 'zh' ? '，' : ', ' }}{{ patientName }}{{ locale === 'zh' ? '。' : '.' }}<br />{{
+            tx(report.disease.split(/[（(]/)[0] || report.disease)
+          }}
+          · {{ tx('你的来华就医评估报告已经准备好了') }}
+        </h1>
+        <p>
+          {{
+            tx(
+              '能不能来、要花多少钱、去哪家医院、看哪位医生、大概要多久？这份报告帮你逐项了解。',
+            )
+          }}
+        </p>
+        <div class="chips">
+          <span>{{ tx('病例') }} · {{ report.disease }}</span
+          ><span>{{ tx('患者代号') }} · {{ patientName }}</span
+          ><span>{{ tx('报告编号') }} · {{ report.id }}</span
+          ><span>{{ tx('出具日期') }} · {{ issueDate }}</span
+          ><span>1 USD ≈ {{ data.rate }} CNY</span
+          ><a :href="entryHref('report-result-top')" target="_blank" rel="noreferrer"
+            >{{ tx('把病历发给我们') }} →</a
+          >
         </div>
-        <button class="result-button" type="button" data-figma-node="5249:158" @click="emit('download')"><img class="result-button-icon" src="/images/figma/free-report-2026-12-08/download.svg" width="16" height="16" alt="" />{{ tx('下载PDF发给家人或主治医生') }}</button>
-        <aside v-if="risk?.description" class="result-notice result-risk" role="note">
-          <h2>{{ tx(risk.title) }}</h2><p>{{ tx(risk.description) }}</p>
+      </header>
+      <p v-if="risk" class="note" role="alert">{{ risk }}</p>
+      <div class="intro">
+        <aside>
+          <strong>{{ b.score || '—' }}</strong><small>/ 100</small>
+          <h4>{{ tx('来华就医可行性评分') }}</h4>
+          <div class="score-track"><i :style="{width: b.score + '%'}" /></div>
         </aside>
-        <div class="result-score" data-figma-node="5249:164">
-          <div class="result-score__value"><span>{{ tx('可行性评分') }}</span><strong v-if="report.score > 0"><b>{{ report.score }}</b> / 100</strong><strong v-else>{{ tx(pending) }}</strong></div>
-          <div><h2>{{ tx('初步评估') }}</h2><p>{{ valueText(report.treatment) }}</p></div>
+        <div class="card">
+          <h3><MessageCircleHeart /> {{ tx('阿宁对你说') }}</h3>
+          <p class="message">{{ b.message }}</p>
+          <p class="note">
+            <Target /> {{ b.next }}
+            <a href="#materials">{{ tx('看看要准备哪些资料') }} →</a>
+          </p>
+          <p class="notice"><ShieldCheck /> {{ b.uncertainty }}</p>
         </div>
-        <dl class="result-grid result-grid--three" data-figma-node="5249:172">
-          <div class="result-tile"><dt>{{ tx('预计总花费') }}</dt><dd>{{ amount(totalCost) }}</dd></div>
-          <div class="result-tile result-reference"><dt>{{ tx('其他地区治疗费用') }}<template v-if="!unavailable(countryReference) && amount(referenceCost) !== tx(pending)"> · {{ tx(countryReference) }}</template></dt><dd>{{ amount(referenceCost) }}</dd></div>
-          <div class="result-tile"><dt>{{ tx('预计在华安排') }}</dt><dd>{{ valueText(report.plan.duration) }}</dd></div>
-        </dl>
-        <div class="result-actions" data-figma-node="5249:182">
-          <RouterLink v-if="myService" class="result-button" :to="myService">{{ tx('我的服务') }} <img class="result-button-icon" src="/images/figma/free-report-2026-12-08/arrow.svg" width="16" height="16" alt="" /></RouterLink>
-          <RouterLink class="result-button result-button--primary" :to="upgrade">{{ tx('预约视频面诊') }} <img class="result-button-icon" src="/images/figma/free-report-2026-12-08/arrow.svg" width="16" height="16" alt="" /></RouterLink>
-          <RouterLink class="result-button" :to="upgrade">{{ tx('把报告发给专家复核') }} <img class="result-button-icon" src="/images/figma/free-report-2026-12-08/arrow.svg" width="16" height="16" alt="" /></RouterLink>
-        </div>
-        <p class="result-muted" data-figma-node="5249:194">{{ tx('系统生成的初步评估，专家复核待安排。') }}</p>
-      </section>
-
-      <div class="result-group" data-report-section="cost-heading" data-figma-node="5249:195">
-        <span aria-hidden="true">1</span><h2>{{ tx('费用认知') }}</h2><p>{{ tx('了解来华就医的预算及地区差异') }}</p>
       </div>
-      <section class="result-panel" data-report-section="cost-overview" data-figma-node="5249:200">
-        <header><h3>{{ tx('费用概览') }}</h3><p>{{ tx('以下为预估区间，最终以医院正式报价、检查结果和治疗强度为准。') }}</p></header>
-        <dl class="result-grid result-grid--two" data-figma-node="5249:204">
-          <div class="result-tile result-tile--blue"><dt>{{ tx('医疗费用') }}</dt><dd>{{ amount(groups[0]?.subtotal) }}</dd></div>
-          <div class="result-tile result-tile--orange"><dt>{{ tx('生活费用') }}</dt><dd>{{ amount(groups[1]?.subtotal) }}</dd></div>
-        </dl>
-        <p>{{ tx('出发前请分别确认医院费用、旅行费用和平台服务费用。') }}</p>
-      </section>
+      <div class="grid metrics">
+        <div v-for="(v, i) in values" :key="i" class="metric">
+          <small>{{ v[0] }}</small>
+          <h3>{{ v[1] || pending }}</h3>
+          <div class="stripe" aria-hidden="true"></div><small>{{ v[2] }}</small>
+        </div>
+      </div>
 
-      <section class="result-panel" data-report-section="country-comparison" data-figma-node="5249:245">
-        <header><h3>{{ tx('各地的费用和技术对比') }}</h3><p>{{ tx('以下为同类诊疗方向的初步参考。请向医院确认费用范围、等待时间和接诊条件。') }}</p></header>
-        <div v-if="report.countries.length" class="result-table-wrap" tabindex="0" role="region" :aria-label="tx('各地的费用和技术对比')">
-          <table class="result-table result-table--wide" data-figma-node="5249:250">
-            <thead><tr><th scope="col">{{ tx('国家/地区') }}</th><th scope="col">{{ tx('预计费用') }}</th><th scope="col">{{ tx('医疗技术') }}</th><th scope="col">{{ tx('诊疗效率') }}</th><th scope="col">{{ tx('预后数据') }}</th></tr></thead>
-            <tbody>
-              <tr v-for="(country, index) in report.countries" :key="index" :class="{ 'result-row--selected': country.recommended }">
-                <th scope="row">{{ country.flag }} {{ valueText(country.name) }}</th>
-                <td>{{ amount(country.fee) }}</td><td>{{ valueText(country.tech) }}</td><td>{{ valueText(country.wait) }}</td><td>{{ tx(pending) }}</td>
+      <nav class="report-index" :aria-label="tx('报告目录')">
+        <b><List aria-hidden="true" :size="19" />{{ tx('报告目录') }}</b>
+        <div><a v-for="([key,name],i) in contents" :key="key" :href="'#'+key"
+          @click.prevent="goToSection(key)"><span>{{ String(i+1).padStart(2,'0') }}</span>{{ tx(name) }}</a></div>
+      </nav>
+      <section id="budget">
+        <h2><Wallet />{{ tx('一、来华治疗要花多少钱') }}</h2>
+        <p class="info">
+          {{
+            tx(
+              '以下为模型估算，供规划使用。治疗方案需经医生评估，最终金额以医院账单为准。',
+            )
+          }}
+        </p>
+        <div v-if="b.planComparison || b.standardDescription || b.alternativeDescription" class="note">
+          <b v-if="b.planComparison">{{ b.planComparison }}</b>
+          <p v-if="b.standardDescription">{{ b.standard }} · {{ b.standardDescription }}</p>
+          <p v-if="b.alternativeDescription">{{ b.alternative }} · {{ b.alternativeDescription }}</p>
+        </div>
+        <div class="grid plans">
+          <div
+            v-for="(name, i) in [b.standard, b.alternative]"
+            :key="i"
+            class="card"
+          >
+            <b><CircleDot v-if="i" /><BadgeCheck v-else /> {{ i ? tx('备选方案') : tx('常规方案') }} · {{ val(name) }}</b>
+            <h3>
+              {{ i ? amount(b.alternativeCny) || pending : standardPrice }}
+            </h3>
+            <small>{{ usd(i ? b.alternativeCny : medical) }}</small>
+            <p>{{ i ? b.alternativeNote : b.standardNote }}</p>
+          </div>
+        </div>
+        <div class="ringArea card" :class="{ partial: !medical }">
+          <div v-if="!medical"><Wallet /> {{ standardPrice }}</div>
+          <svg
+            v-else
+            viewBox="0 0 200 200"
+            role="img"
+            :aria-label="tx('医疗费用构成')"
+          >
+            <circle
+              v-for="(slice, i) in slices"
+              :key="i"
+              cx="100"
+              cy="100"
+              r="78"
+              fill="none"
+              :stroke="slice.color"
+              stroke-width="39"
+              pathLength="100"
+              :stroke-dasharray="slice.size + ' 100'"
+              :stroke-dashoffset="-slice.start"
+              transform="rotate(-90 100 100)"
+            />
+            <text
+              x="100"
+              y="96"
+              text-anchor="middle"
+              fill="#123d63"
+              font-size="12"
+            >
+              CNY
+            </text>
+            <text
+              x="100"
+              y="114"
+              text-anchor="middle"
+              fill="#123d63"
+              font-size="11" :textLength="standardPrice.length > 20 ? 106 : undefined" lengthAdjust="spacingAndGlyphs"
+            >
+              {{ standardPrice.slice(4) }}
+            </text>
+          </svg>
+          <div class="parts">
+            <p v-for="(r, i) in slices" :key="i">
+              <span :style="{ color: r.color }">●</span> <span>{{ r.chartLabel || r.item }}</span>
+              <strong>{{ amount(r.cny) || pending }}</strong>
+              <b v-if="medical">{{ Math.round(r.size) }}%</b>
+            </p>
+            <p>
+              {{ tx('在华生活') }} ·
+              {{
+                amount(living) ||
+                report.plan.costBreakdown?.living.subtotal ||
+                pending
+              }}
+              · {{ tx('另计') }}
+            </p>
+          </div>
+        </div>
+        <p class="note"><Info /> {{ b.costAdvice }}</p>
+        <h3 v-if="choices.some(r => r.usd)">{{ tx('同一个病，不同选择，差多少钱') }}</h3>
+        <div class="bars" v-if="choices.some(r => r.usd)">
+          <div v-for="(r, i) in choices" :key="i">
+            <MapPin /><strong>{{ r.country }}</strong
+            ><small>{{ r.method }}</small
+            ><i
+              :style="{
+                height: (mid(r.usd) / peak) * 130 + 'px',
+                background: ['#f07c1a','#19578d','#6794bf','#92979d'][i],
+              }"
+            /><b>{{ amount(r.usd, 'USD') || pending }}</b>
+          </div>
+        </div>
+        <p v-if="choices.some(r => r.usd)">
+          {{
+            tx('费用图按区间中点绘制。没有报价的项目留空，生活费不计入治疗费。')
+          }}
+        </p>
+        <h3>{{ tx('这笔钱具体花在哪里') }}</h3>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th
+                  v-for="x in ['类别', '项目', '人民币', '美元', '说明']"
+                  :key="x"
+                >
+                  {{ tx(x) }}
+                </th>
+              </tr>
+            </thead>
+            <tbody v-for="(group, i) in [b.medical, b.living]" :key="i">
+              <tr v-for="(l, j) in group" :key="j">
+                <td>{{ i ? tx('在华生活') : tx('治疗本身') }}</td>
+                <td>{{ l.item }}</td>
+                <td>{{ amount(l.cny) || pending }}</td>
+                <td>{{ usd(l.cny) }}</td>
+                <td>{{ l.note }}</td>
+              </tr>
+              <tr class="sum">
+                <th colspan="2">
+                  {{ i ? tx('生活费用另计') : tx('治疗费用合计') }}
+                </th>
+                <td>
+                  {{
+                    i
+                      ? amount(living) ||
+                        report.plan.costBreakdown?.living.subtotal ||
+                        pending
+                      : standardPrice
+                  }}
+                </td>
+                <td colspan="2">{{ usd(i ? living : medical) }}</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p v-else>{{ tx(pending) }}</p>
-        <div class="result-notice" data-figma-node="5249:341">
-          <h4>{{ tx('综合对比雷达图') }}</h4>
-          <p>{{ tx('取得可比的费用、技术、诊疗效率和预后数据后可进行图表对比。') }}</p>
-        </div>
-        <div class="result-disclosure" data-figma-node="5249:384">
-          <button type="button" :aria-expanded="sourcesOpen" aria-controls="free-report-sources" @click="sourcesOpen = !sourcesOpen">
-            {{ tx('数据来源与说明') }} <span aria-hidden="true">{{ sourcesOpen ? '−' : '+' }}</span>
-          </button>
-          <AccordionPanel :open="sourcesOpen">
-            <div id="free-report-sources" class="result-disclosure__body">
-              <p>{{ tx('比较内容来自本次预评估，独立来源与统计口径仍待核实。') }}</p>
-              <p>{{ tx('预后需要医生结合病情、检查结果及治疗路径评估。') }}</p>
-            </div>
-          </AccordionPanel>
+        <div class="info">
+          <b>{{ tx('关于价格的提醒') }}</b>
+          <p v-for="(line, i) in b.reminders" :key="i">
+            {{ i + 1 }}. {{ line }}
+          </p>
         </div>
       </section>
 
-      <section class="result-panel" data-report-section="cost-details" data-figma-node="5249:396">
-        <header><h3>{{ tx('费用明细') }}</h3><p>{{ tx('按医疗、生活及配套服务列出预估明细。') }}</p></header>
-        <div class="result-table-wrap" tabindex="0" role="region" :aria-label="tx('费用明细')">
-          <table class="result-table result-table--cost" data-figma-node="5249:401">
-            <thead><tr><th scope="col">{{ tx('费用项目') }}</th><th scope="col">{{ tx('预计费用') }}</th><th scope="col">{{ tx('说明') }}</th></tr></thead>
-            <tbody v-for="group in groups" :key="group.title">
-              <tr class="result-row--selected"><th scope="rowgroup">{{ tx(group.title) }}</th><td>{{ amount(group.subtotal) }}</td><td>{{ tx(group.tip) }}</td></tr>
-              <tr v-for="(line, index) in group.items" :key="index"><th scope="row">{{ tx(line.item) }}</th><td>{{ amount(line.cost) }}</td><td>{{ tx(line.note) }}</td></tr>
-            </tbody>
-            <tbody v-if="!groups.length">
-              <tr v-for="(line, index) in report.plan.breakdown" :key="index"><th scope="row">{{ tx(line.item) }}</th><td>{{ amount(line.cost) }}</td><td></td></tr>
+      <section id="world">
+        <h2><Globe2 />{{ tx('二、在世界各地治，分别要多少钱') }}</h2>
+        <p class="info">
+          {{
+            tx(
+              '按国家与治疗方式比较自费医疗预算，不含机票和住宿。各地收治条件和统计范围可能不同。',
+            )
+          }}
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th
+                  v-for="x in [
+                    '国家',
+                    '治疗方式',
+                    '费用',
+                    '技术特点',
+                    '多久能开始治',
+                    '疗效数据',
+                  ]"
+                  :key="x"
+                >
+                  {{ tx(x) }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(r, i) in w.routes" :key="i">
+                <th>{{ r.country }}</th>
+                <td>{{ val(r.method) }}</td>
+                <td>
+                  <b>{{
+                    amount(r.local, r.currency) || oldRows[i]?.fee || pending
+                  }}</b
+                  ><small v-if="(r.currency !== 'USD' || !r.local) && r.usd">{{
+                    amount(r.usd, 'USD')
+                  }}</small>
+                </td>
+                <td>{{ r.tech }}</td>
+                <td>{{ r.wait }}</td>
+                <td>{{ val(r.outcome) }}</td>
+              </tr>
             </tbody>
           </table>
         </div>
-        <p v-if="report.plan.costBreakdown?.currencyNote" class="result-muted">{{ tx(report.plan.costBreakdown.currencyNote) }}</p>
-        <RouterLink class="result-button" :to="upgrade">{{ tx('升级到专业版') }} <img class="result-button-icon" src="/images/figma/free-report-2026-12-08/arrow.svg" width="16" height="16" alt="" /></RouterLink>
-      </section>
-
-      <div class="result-group" data-report-section="care-heading" data-figma-node="5249:485">
-        <span aria-hidden="true">2</span><h2>{{ tx('治疗认知') }}</h2><p>{{ tx('去哪家治、怎么治、要多久？') }}</p>
-      </div>
-      <section class="result-panel" data-report-section="hospitals" data-figma-node="5249:490">
-        <header><h3>{{ tx('为你匹配的医院') }}</h3><p>{{ tx('候选机构供预审参考，正式接诊由医院确认。') }}</p></header>
-        <div v-if="hospitals.length" class="result-grid result-grid--three" data-figma-node="5249:494">
-          <article v-for="(hospital, index) in hospitals" :key="index" class="result-tile result-hospital" :class="{ 'result-tile--orange': index === 0 }">
-            <h4>
-              <button v-if="hospital.detailItems?.length || hospital.preparation" type="button" :aria-expanded="openHospital === index" :aria-controls="'free-hospital-'+index" @click="selectHospital(index)">
-                {{ valueText(hospital.name) }}<span aria-hidden="true">{{ openHospital === index ? '−' : '+' }}</span>
-              </button>
-              <template v-else>{{ valueText(hospital.name) }}</template>
-            </h4>
-            <p v-if="hospital.city || hospital.department">{{ [hospital.city, hospital.department].filter(Boolean).map(value => tx(value)).join(' · ') }}</p>
-            <p>{{ valueText(hospital.reason) }}</p>
-            <AccordionPanel :open="openHospital === index">
-              <dl :id="'free-hospital-'+index" class="result-hospital__details">
-                <template v-for="(detail, n) in hospital.detailItems" :key="n"><dt>{{ tx(detail.label) }}</dt><dd>{{ valueText(detail.value) }}</dd></template>
-                <template v-if="hospital.preparation && !hospital.detailItems?.length"><dt>{{ tx('需准备资料') }}</dt><dd>{{ valueText(hospital.preparation) }}</dd></template>
-              </dl>
-            </AccordionPanel>
-          </article>
-        </div>
-        <p v-else>{{ tx(pending) }}</p>
-        <div class="result-notice"><p>{{ tx('医院推荐以实际病情和资料复核结果为准。') }}</p><RouterLink class="result-link" :to="upgrade">{{ tx('升级到专业版') }} →</RouterLink></div>
-      </section>
-
-      <section class="result-panel" data-report-section="timeline" data-figma-node="5249:538">
-        <header><h3>{{ tx('你的就医路径与时间线') }}</h3><p>{{ valueText(report.plan.direction) }}</p></header>
-        <ol v-if="timeline.length" class="result-timeline" data-figma-node="5249:542">
-          <li v-for="(step, index) in timeline" :key="index"><span aria-hidden="true">{{ index + 1 }}</span><div><h4>{{ tx(step.title) }}<small v-if="step.time"> · {{ tx(step.time) }}</small></h4><p v-if="step.description">{{ tx(step.description) }}</p></div></li>
-        </ol>
-        <p v-else>{{ tx('具体时间以医院排期和面诊结果为准。') }}</p>
-        <details v-if="report.concerns.length" class="result-notice">
-          <summary>{{ tx('主要风险与应对方式') }}</summary>
-          <dl v-for="(item, index) in report.concerns" :key="index"><dt>{{ tx(item.concern) }}</dt><dd>{{ tx(item.solution) }}</dd></dl>
-        </details>
-      </section>
-
-      <div class="result-group" data-report-section="review-heading" data-figma-node="5249:574"><span aria-hidden="true">3</span><h2>{{ tx('谁审核了这份报告？') }}</h2></div>
-      <section class="result-panel" data-report-section="review" data-figma-node="5249:578">
-        <header><h3>{{ tx('专家审核状态') }}</h3></header>
-        <div class="result-tile result-tile--blue" data-figma-node="5249:582"><h4>{{ tx('待专家复核') }}</h4><p>{{ tx('可提交已有资料，咨询专家如何继续评估。') }}</p></div>
-      </section>
-
-      <section class="result-panel" data-report-section="preparation" data-figma-node="5249:591">
-        <header><h3>{{ tx('出发前优先准备的资料与检查') }}</h3><p>{{ tx('请与接诊医生确认需要复用或补做的检查。') }}</p></header>
-        <ol v-if="preparation.length" class="result-timeline" data-figma-node="5249:595">
-          <li v-for="(item, index) in preparation" :key="index"><span aria-hidden="true">{{ index + 1 }}</span><div><h4>{{ tx(item.title) }}</h4><p v-if="item.description">{{ tx(item.description) }}</p></div></li>
-        </ol>
-        <p v-else>{{ tx(pending) }}</p>
-        <details v-if="records?.summary" class="result-notice">
-          <summary>{{ tx('上传资料解读') }}</summary>
-          <p>{{ tx(records.summary) }}</p>
-          <p v-for="(block, index) in records.blocks.filter(item => item.description)" :key="index">{{ tx(block.description) }}</p>
-        </details>
-        <details v-if="report.paymentAndInsurance?.length" class="result-notice">
-          <summary>{{ tx('支付与保险准备') }}</summary>
-          <ul><li v-for="(note, i) in report.paymentAndInsurance" :key="i">{{ tx(note) }}</li></ul>
-        </details>
-      </section>
-
-      <section class="result-panel" data-report-section="faq" data-figma-node="5249:623">
-        <header><h3>{{ tx('你可能想问的') }}</h3></header>
-        <div class="result-faq" data-figma-node="5249:627">
-          <div v-for="(question, index) in questions" :key="question[0]" class="result-disclosure">
-            <button type="button" :aria-expanded="openFaq === index" :aria-controls="'free-faq-'+index" @click="selectFaq(index)">{{ tx(question[0]) }} <span aria-hidden="true">{{ openFaq === index ? '−' : '+' }}</span></button>
-            <AccordionPanel :open="openFaq === index"><p :id="'free-faq-'+index" class="result-disclosure__body">{{ tx(question[1]) }}</p></AccordionPanel>
+        <p v-if="w.waitSummary">{{ w.waitSummary }}</p>
+        <p v-if="w.warning" class="note">{{ w.warning }}</p>
+        <h3>{{ tx('把等待时间单独拉出来看') }}</h3>
+        <div v-for="(r, i) in waits" :key="i" class="wait">
+          <b>{{ r.country }} · {{ r.method }}</b>
+          <div>
+            <i
+              v-if="r.days"
+              :style="{
+                width: (mid(r.days) / longest) * 100 + '%',
+                background: colors[i % colors.length],
+              }"
+            />{{ r.days?.join('–') }} {{ r.days ? tx('天') : '' }} {{ r.wait }}
           </div>
         </div>
       </section>
+      <section id="compare">
+        <h2><ChartNoAxesCombined />{{ tx('三、一张图看懂各国差别') }}</h2>
+        <ReportCoverage :routes="radar" :samples="data.pricing?.studySamples" />
+        <div class="info">
+          <p v-for="(x, i) in w.interpretation" :key="i">
+            {{ i + 1 }}. {{ x }}
+          </p>
+        </div>
+      </section>
 
-      <div class="result-group" data-report-section="upgrade-heading" data-figma-node="5249:664"><span aria-hidden="true">4</span><h2>{{ tx('升级你的报告') }}</h2><p>{{ tx('比较免费评估和专业版的内容') }}</p></div>
-      <section class="result-panel" data-report-section="plan-comparison" data-figma-node="5249:669">
-        <header><h3>{{ tx('免费评估和专业版报告的区别') }}</h3></header>
-        <div class="result-table-wrap" tabindex="0" role="region" :aria-label="tx('免费评估和专业版报告的区别')">
-          <table class="result-table result-table--wide" data-figma-node="5249:674">
-            <thead><tr><th scope="col">{{ tx('报告内容') }}</th><th scope="col">{{ tx('免费评估') }}</th><th scope="col">{{ tx('专业版报告') }}</th></tr></thead>
-            <tbody><tr v-for="row in comparisons" :key="row[0]"><th scope="row">{{ tx(row[0]) }}</th><td>{{ tx(row[1]) }}</td><td>{{ tx(row[2]) }}</td></tr></tbody>
+      <section id="hospitals">
+        <h2><Hospital />{{ tx('四、建议去的医院') }}</h2>
+        <div v-for="(h, i) in t.hospitals" :key="i" class="hospital card">
+          <h3><Hospital /> {{ h.name }} <small>{{ [h.level, h.serviceLabel].filter(Boolean).join(' · ') }}</small></h3>
+          <b v-if="h.highlight">{{ h.highlight }}</b>
+          <div class="grid">
+            <div
+              v-for="(x, j) in [h.volume, h.wait, h.fee, h.city]"
+              :key="j"
+              class="metric"
+            >
+              <component :is="[BadgeCheck, Clock, Wallet, MapPin][j]" /><small>{{
+                tx(
+                  [
+                    h.volumeLabel || '病例量或机构定位',
+                    '从接诊到开始治疗',
+                    h.feeLabel || '费用或转诊',
+                    '所在城市',
+                  ][j]!,
+                )
+              }}</small
+              ><b>{{ val(x) }}</b>
+            </div>
+          </div>
+          <p
+            v-for="(x, j) in [h.profile, h.tech, h.mdt, h.international, h.fit]"
+            :key="j"
+          >
+            <b
+              >{{
+                tx(
+                  [
+                    '医院情况',
+                    '治疗技术',
+                    '会诊方式',
+                    '国际患者服务',
+                    '最适合',
+                  ][j]!,
+                )
+              }}
+              · </b
+            >{{ val(x) }}
+          </p>
+          <p v-if="h.reason" class="note">
+            {{ tx('为什么推荐它') }} · {{ h.reason }}
+          </p>
+          <div class="chips">
+            <b>{{ tx('会帮你对接') }}</b
+            ><span v-for="d in h.contacts?.length ? h.contacts : h.doctors.map(d => d.role || d.department)" :key="d">{{ d }}</span>
+          </div>
+        </div>
+        <template v-for="h in t.hospitals" :key="h.name"><p v-if="h.choiceSummary">{{ h.choiceSummary }}</p></template>
+        <p v-if="t.selection" class="info">{{ t.selection }}</p>
+      </section>
+
+      <section id="specialists">
+        <h2><Stethoscope />{{ tx('五、会由哪些医生给你看') }}</h2>
+        <b v-if="t.teamCaption">{{ t.teamCaption }}</b>
+        <p v-if="t.teamOverview" class="info">{{ t.teamOverview }}</p>
+        <h3 v-if="t.rolesHeading">{{ t.rolesHeading }}</h3>
+        <div class="grid roles">
+          <div v-for="(r, i) in t.roles" :key="i" class="card">
+            <b><em>{{ i + 1 }}</em>{{ r.title }}</b>
+            <p>{{ r.description }}</p>
+          </div>
+        </div>
+        <p v-if="t.coordination">{{ t.coordination }}</p>
+        <div v-if="report.expertPreviews?.length" class="locked-team">
+          <div v-for="(preview,i) in report.expertPreviews" :key="i" class="locked-entry">
+            <div class="anonymous">
+              <img v-if="preview.portrait" :src="preview.portrait" alt="" width="72" height="84" />
+              <UserRound v-else aria-hidden="true" :size="35" />
+              <LockKeyhole class="seal" :size="24" aria-hidden="true" />
+            </div>
+            <div><b>{{ preview.department || preview.role }}</b>
+              <p>{{ tx('升级后查看匹配的医生、专长及可核实的病例和论文资料。') }}</p>
+              <RouterLink :to="upgrade">{{ tx('升级专业报告') }} <ArrowUpRight :size="16" /></RouterLink>
+            </div>
+          </div>
+        </div>
+        <div
+          v-for="(group, i) in [
+            ...(report.expertPreviews?.length ? [] : t.hospitals),
+            { name: tx('全程陪着你的还有这几位'), doctors: t.support },
+          ]"
+          :key="i"
+        >
+          <h3 v-if="group.doctors.length">{{ group.name }}</h3>
+          <div v-for="(d, j) in group.doctors" :key="j" class="doctor">
+            <UserRound /><b>{{ d.role }} <small>{{ d.department }}</small></b>
+            <p>{{ d.duty }}</p>
+            <p v-if="d.why" class="note">{{ d.why }}</p>
+          </div>
+        </div>
+        <p class="info">
+          {{
+            tx(
+              '按专科匹配、同类病例经验、国际患者接诊、语言和排期筛选。具体医生和时间由医院确认。',
+            )
+          }}
+        </p>
+      </section>
+
+      <section id="pathway">
+        <h2><CalendarDays />{{ tx('六、从现在到治疗的四个步骤') }}</h2>
+        <strong>{{ t.duration }}</strong>
+        <div v-for="(s, i) in t.timeline" :key="i" class="timeline">
+          <b>{{ i + 1 }} · {{ s.time }} · {{ s.title }}</b>
+          <p>{{ s.description }}</p>
+        </div>
+        <h3 id="materials"><ClipboardCheck /> {{ tx('出发前，请尽量带上这些东西') }}</h3>
+        <div v-for="(m, i) in t.preparation" :key="i" class="metric left">
+          <b><em>{{ i + 1 }}</em>{{ m.title }}</b>
+          <p>{{ m.description }}</p>
+        </div>
+        <div class="cover">
+          <h2><FileCheck2 />{{ tx('把病历交给我们，换一份专业版报告') }}</h2>
+          <p>{{ t.upgradeIntro || t.upgrade }}</p>
+          <p v-if="t.costFactors">{{ t.costFactors }}</p>
+          <p>
+            <b>{{ tx('必交') }}</b> ·
+            {{
+              [t.requiredRecords, t.requiredTests].filter(Boolean).join(' · ') || t.preparation
+                .filter((x) => !/既往|以往|之前/.test(x.title))
+                .map((x) => x.title)
+                .join(' · ')
+            }}
+          </p>
+          <p>
+            <b>{{ tx('有就交') }}</b> · {{ val(t.optional) }}
+          </p>
+          <p>
+            <b>{{ tx('说明一下') }}</b> · {{ val(t.background) }}
+          </p>
+          <div class="grid">
+            <div v-for="(x, i) in flow" :key="i" class="card">
+              <b>{{ i + 1 }} · {{ tx(x) }}</b>
+              <p>{{ tx(steps[i]!) }}</p>
+            </div>
+          </div>
+          <div class="upgrade-actions">
+            <RouterLink :to="upgrade">{{ tx('升级专业报告') }} <ArrowUpRight :size="18" /></RouterLink>
+            <a :href="entryHref('report-result-body')" data-contact-entry="report-result-body" target="_blank" rel="noopener noreferrer">WhatsApp · {{ tx('人工咨询') }}</a>
+            <button type="button" @click="emit('consultation')"><MessagesSquare :size="17" />{{ tx('问阿宁') }}</button>
+          </div>
+        </div>
+      </section>
+      <section id="upgrade">
+        <h2><Search />{{ tx('七、免费初步评估和专业版报告，差在哪') }}</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ tx('报告内容') }}</th>
+                <th>{{ tx('免费初步评估') }}</th>
+                <th>{{ tx('专业版报告') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(r, i) in comparisons" :key="i">
+                <th>{{ tx(axes[i]!) }}</th>
+                <td>{{ tx(r[1]) }}</td>
+                <td>{{ tx(r[2]) }}</td>
+              </tr>
+            </tbody>
           </table>
         </div>
-      </section>
-
-      <section class="result-panel" data-report-section="technology" data-figma-node="5249:729">
-        <header><h3>{{ tx('新药和新技术预览') }}</h3><p>{{ tx('由专家结合你的检查结果、适应条件及可及性进一步核对。') }}</p></header>
-        <ol v-if="technologies.length" class="result-timeline" data-figma-node="5249:733">
-          <li v-for="(item, index) in technologies" :key="index"><span aria-hidden="true">{{ index + 1 }}</span><div><h4>{{ tx(item.name) }}</h4><p>{{ valueText(item.summary) }}</p></div></li>
-        </ol>
-        <p v-else>{{ tx(pending) }}</p>
-        <div class="result-actions"><RouterLink class="result-button result-button--primary" :to="upgrade">{{ tx('解锁完整分析') }}</RouterLink><button class="result-button" type="button" @click="emit('sample')">{{ tx('查看专业版报告示例') }}</button></div>
-      </section>
-
-      <section class="result-panel" data-report-section="packages" data-figma-node="5249:763">
-        <header><h3>{{ tx('选择适合你的服务') }}</h3><p>{{ tx('价格和服务范围以正式报价为准。') }}</p></header>
-        <div class="result-grid result-grid--three result-package-grid" data-figma-node="5249:767">
-          <article v-for="(tier, index) in packageTiers" :key="tier.icon" class="result-tile result-package" :class="{ 'result-tile--orange': index === 1 }">
-            <template v-for="offer in [report.freeAssessmentVersion === 1 ? report.packages.find(p => p.icon === tier.icon) : undefined]" :key="tier.icon">
-              <h4>{{ tx(tier.name) }}</h4>
-              <strong>{{ offer?.price || tx('咨询报价') }}</strong>
-              <p v-if="offer?.subtitle">{{ tx(offer.subtitle) }}</p>
-              <ul v-if="offer?.featureDetails?.length"><li v-for="feature in offer.featureDetails" :key="feature.label"><span aria-hidden="true">{{ feature.status === 'excluded' ? '−' : '✓' }}</span> {{ tx(feature.label) }}</li></ul>
-              <RouterLink class="result-button" :class="{ 'result-button--primary': index === 1 }" :to="upgrade">{{ tx('查看套餐') }} →</RouterLink>
-            </template>
-          </article>
+        <div class="grid">
+          <div
+            v-for="(x, i) in [tx('免费初步评估'), tx('专业版报告')]"
+            :key="i"
+            class="card"
+          >
+            <h3>{{ x }}</h3>
+            <p v-for="(label, j) in ['费用', '方案', '医院', '预后']" :key="j">
+              {{ tx(label) }} ·
+              {{
+                tx(
+                  (i
+                    ? [
+                        '按病历和医院报价核实',
+                        '结合检查结果比较方案',
+                        '核对接诊与排期',
+                        '结合分期解读证据',
+                      ]
+                    : ['初步区间', '治疗方向', '候选名单', '群体资料参考'])[j]!,
+                )
+              }}
+            </p>
+          </div>
         </div>
-        <div class="result-actions result-actions--center"><button type="button" class="result-link" @click="emit('consultation')">{{ tx('联系客服') }}</button><span aria-hidden="true">|</span><a class="result-link" :href="publicContacts.emailHref">{{ tx('邮件咨询') }}</a></div>
+        <p class="note">{{ t.upgrade }}</p>
+        <p v-if="t.quoteNote">{{ t.quoteNote }}</p>
       </section>
-
-      <section class="result-panel result-mdt" data-report-section="mdt" data-figma-node="5249:942">
-        <header><h3>{{ tx('病情复杂？听取多位专家意见') }}</h3><p>{{ tx('多学科会诊由不同专科的专家共同评估复杂病例。') }}</p></header>
-        <div class="result-grid result-grid--two"><div class="result-tile"><h4>{{ tx('什么情况下建议做MDT？') }}</h4><p>{{ tx('涉及多个专科、治疗方案有取舍，或希望获得第二意见时，可咨询是否适合会诊。') }}</p></div><div class="result-tile"><h4>{{ tx('会诊包含什么？') }}</h4><p>{{ tx('由服务团队根据病情确认参与专科、会诊形式和费用。') }}</p></div></div>
-        <div class="result-actions result-actions--center"><RouterLink class="result-button result-button--primary" :to="upgrade">{{ tx('预约MDT视频会诊') }} →</RouterLink><button class="result-button" type="button" @click="emit('consultation')">{{ tx('先咨询阿宁帮助你预约') }} →</button></div>
+      <section id="services">
+        <h2><Package />{{ tx('八、三种服务包') }}</h2>
+        <p>{{ tx('价格和服务范围以正式报价为准。') }}</p>
+        <div
+          v-for="(pack, i) in report.packages.slice(0, 3)"
+          :key="i"
+          class="card offer"
+          :class="{ featured: pack.highlight }"
+        >
+          <b>{{ tx(labels[i]!) }}</b>
+          <h3>{{ pack.price || tx('费用请与协调员确认。') }}</h3>
+          <p>{{ val(pack.subtitle) }}</p>
+          <p v-for="x in pack.features" :key="x">
+            <Minus v-if="/^不含/.test(x)" /><Check v-else /> {{ tx(x) }}
+          </p>
+          <RouterLink :to="upgrade">{{ tx('查看套餐') }} →</RouterLink>
+        </div>
+        <p class="note">
+          {{
+            tx(
+              '多学科会诊适合涉及多个专科、方案难以取舍或需要第二意见的情况。参与科室、形式和费用需事先确认。',
+            )
+          }}
+        </p>
       </section>
-
-      <section class="result-panel result-family" data-report-section="family" data-figma-node="5249:964">
-        <header><h3>{{ tx('给家属的话') }}</h3></header>
-        <div class="result-family__notes"><div v-for="note in familyNotes" :key="note[0]"><h4>{{ tx(note[0]) }}</h4><p>{{ tx(note[1]) }}</p></div></div>
+      <section id="faq">
+        <h2><MessagesSquare />{{ tx('九、你可能想问的') }}</h2>
+        <div v-for="(x, i) in qa" :key="i" class="question">
+          <button
+            :aria-expanded="open === i"
+            @click="open = open === i ? -1 : i"
+          >
+            {{ x[0] && tx(x[0]) }} <Minus v-if="open === i" /><Plus v-else />
+          </button>
+          <p v-show="open === i">{{ x[1] && tx(x[1]) }}</p>
+        </div>
       </section>
-      <footer class="result-legal" data-report-section="disclaimer" data-figma-node="5249:983">
-        <p>{{ tx('寰宇云医 Univadoc 提供的报告为就医信息参考，医疗决定由你和接诊医生共同作出。') }}</p>
-        <p>{{ tx('若你选择使用平台的付费服务，寰宇云医将收取相应服务费。') }}</p>
+      <section id="family">
+        <h2><HandHeart />{{ tx('十、想对陪伴你的家人说几句') }}</h2>
+        <div class="grid family">
+          <div v-for="(r, i) in familyNotes" :key="i" class="card">
+            <b>{{ tx(r[0]) }}</b>
+            <p>{{ i === 1 && t.family ? t.family : tx(r[1]) }}</p>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <h3>{{ tx('寰宇云医 Univadoc · 陪海外患者来中国看病') }}</h3>
+        <div class="chips">
+          <RouterLink
+            v-for="(href, i) in [
+              '/diseases-technologies',
+              '/why-china#cost',
+              '/report',
+              '/professional-report',
+              '/hospitals',
+              '/steps',
+              '/cases',
+              '/insurance',
+            ]"
+            :key="href"
+            :to="href === '/professional-report' ? upgrade : href"
+            >{{
+              tx(
+                [
+                  '疾病中心',
+                  '费用对比',
+                  '免费初步评估',
+                  '专业版报告',
+                  '医院与医生库',
+                  '就医步骤',
+                  '患者案例',
+                  '保险指南',
+                ][i]!,
+              )
+            }}</RouterLink
+          >
+        </div>
+        <p>
+          <a :href="contact.emailHref">{{ contact.email }}</a> ·
+          <a :href="entryHref('report-result-footer')" target="_blank" rel="noreferrer"
+            >WhatsApp</a
+          >
+        </p>
+        <RouterLink :to="upgrade">{{ tx('升级专业报告') }} →</RouterLink>
+        <p>
+          ©
+          {{
+            report.generatedAt?.slice(0, 4) || report.date.slice(0, 4)
+          }}
+          Univadoc
+        </p>
       </footer>
-    </div>
+      <p class="info"><Info />
+        {{
+          tx(
+            '本报告为免费初步评估，仅供就医方向参考。治疗决定请和接诊医生共同作出。',
+          )
+        }}
+      </p>
+    </article>
   </div>
 </template>
-
-<style scoped>
-.result-page { background:#f8fafc; color:#13202a; font:14px/1.55 "PingFang SC",Helvetica,Arial,sans-serif; overflow-wrap:anywhere; }
-.result-shell { display:grid; gap:24px; max-width:1120px; width:calc(100% - 48px); margin:auto; padding:24px 0; }
-.result-breadcrumb,.result-actions,.result-group,.result-metadata,.result-metadata>div { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
-.result-breadcrumb { gap:12px; color:#6b7280; }
-.result-breadcrumb button { display:flex; align-items:center; min-height:24px; gap:8px; color:#6f7786; }
-.result-breadcrumb span:last-child { color:#a65316; }
-.result-back-icon,.result-button-icon { flex:none; }
-.result-button--primary .result-button-icon { filter:brightness(0) invert(1); }
-.result-panel { display:grid; gap:16px; min-width:0; padding:32px; border:1px solid #e6ecf2; border-radius:24px; background:#fff; }
-.result-panel header { display:grid; gap:12px; }
-.result-panel h3 { font-size:20px; font-weight:600; line-height:1.25; }
-.result-panel h4,.result-group h2,.result-score h2 { font-size:16px; font-weight:600; line-height:1.5; }
-.result-panel p,.result-muted { color:#6b7280; }
-.result-summary { border-color:#ffedd5; padding:32px; gap:20px; background:linear-gradient(180deg,#fff,#fdf9f7); }
-.result-summary__identity { display:grid; justify-items:start; gap:12px; }
-.result-pill { display:inline-block; padding:6px 10px; border-radius:999px; background:#dd6b201a; color:#9a4a1e; font-size:12px; }
-.result-summary h1 { font-size:24px; font-weight:700; line-height:1.25; }
-.result-metadata { gap:4px 14px; color:#6b7280; }
-.result-metadata dt::after { content:" ·"; }
-.result-metadata dd { margin:0; }
-.result-score { display:grid; grid-template-columns:minmax(95px,auto) 1px minmax(0,1fr); gap:40px; align-items:center; padding:24px; border:1px solid #dd6b201a; border-radius:16px; background:#dd6b2008; }
-.result-score::before { content:""; grid-column:2; grid-row:1; align-self:stretch; background:#e5eaef; }
-.result-score__value { display:grid; grid-column:1; grid-row:1; gap:12px; }
-.result-score__value > span { color:#6b7280; line-height:14px; }
-.result-score strong,.result-tile dd,.result-package strong { display:block; margin:0; font-weight:600; font-size:24px; line-height:1.25; }
-.result-score strong:has(b) { font-size:16px; font-weight:400; line-height:40px; }
-.result-score strong b { font-size:40px; font-weight:600; color:#dd6b20; }
-.result-score>div:last-child { display:grid; gap:16px; }
-.result-grid { display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
-.result-grid--two { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.result-grid--three { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.result-tile { min-width:0; display:grid; gap:12px; align-content:start; padding:24px; border:1px solid #e5eaef; border-radius:16px; background:#fff; }
-.result-tile dt { color:#6b7280; }
-.result-summary .result-tile dd { grid-row:1; }
-.result-reference dd,.result-tile--blue dd { color:#2563eb; }
-.result-tile--orange dd { color:#b95616; }
-.result-tile--orange,.result-notice { border-color:#dd6b201a; background:#dd6b2008; }
-.result-tile--blue { border-color:#2563eb1a; background:#2563eb08; }
-.result-actions { gap:12px; }
-.result-actions--center { justify-content:center; }
-.result-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; justify-self:start; min-height:42px; max-width:100%; padding:9px 15px; border:1px solid #13202a; border-radius:12px; background:#fff; color:#13202a; cursor:pointer; font-weight:600; text-align:center; }
-.result-button--primary { color:#fff; background:#bc5018; border-color:#bc5018; }
-.result-button:hover { box-shadow:0 4px 10px #13202a20; }
-.result-link { color:#9a4a1e; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
-.result-group p { font-size:12px; color:#6b7280; }
-.result-group>span,.result-timeline li>span { display:grid; place-items:center; flex:none; width:26px; height:26px; background:#dd6b20; color:white; border-radius:8px; font-size:14px; }
-.result-table-wrap { min-width:0; width:100%; overflow-x:auto; border:1px solid #e5eaef; border-radius:14px; }
-.result-table { width:100%; border-collapse:collapse; text-align:start; }
-.result-table--wide { min-width:680px; }
-.result-table--cost { min-width:450px; }
-.result-table :is(th,td) { padding:14px 15px; text-align:start; border-block-end:1px solid #e5eaef; vertical-align:top; }
-.result-table thead,.result-row--selected { background:#fff7ed; }
-.result-table th { font-weight:600; }
-.result-notice { display:grid; gap:8px; padding:16px; border:1px solid #dd6b201a; border-radius:16px; }
-.result-notice summary { cursor:pointer; }
-.result-notice dl { margin-top:8px; }
-.result-notice dt { font-weight:600; }
-.result-risk { border-color:#fecaca; background:#fef2f2; color:#991b1b; }
-.result-risk p { color:inherit; }
-.result-notice ul { margin-top:8px; padding-inline-start:20px; list-style:disc; }
-.result-hospital { padding:20px; }
-.result-hospital button,.result-disclosure button { display:flex; width:100%; gap:16px; align-items:center; justify-content:space-between; text-align:start; cursor:pointer; }
-.result-hospital button span,.result-disclosure button span { flex:none; font-size:20px; }
-.result-hospital__details { padding-block:4px; }
-.result-hospital__details dt { font-weight:600; }
-.result-hospital__details dd { margin:0 0 8px; color:#4b5563; }
-.result-timeline { display:grid; gap:16px; max-width:856px; }
-.result-timeline li { display:flex; align-items:flex-start; gap:12px; }
-.result-timeline li>span { position:relative; width:24px; height:24px; border-radius:50%; }
-.result-timeline li:not(:last-child)>span::before { content:""; position:absolute; width:1px; top:24px; bottom:-14px; background:#dd6b204d; }
-.result-timeline small { font-size:inherit; color:#64748b; font-weight:400; }
-.result-timeline li p { margin-block-start:4px; }
-.result-faq { display:grid; gap:12px; }
-.result-disclosure { border:1px solid #e5eaef; border-radius:12px; overflow:hidden; }
-.result-disclosure button { min-height:62px; padding:16px 22px; font-weight:600; }
-.result-disclosure__body { padding:0 22px 16px; color:#4b5563; }
-.result-package-grid { gap:24px; }
-.result-package { grid-template-rows:auto auto auto 1fr auto; }
-.result-package ul { display:grid; gap:8px; }
-.result-package .result-button { align-self:end; }
-.result-package li span { color:#9a4a1e; }
-.result-mdt { background:#13202a url('/images/figma/free-report-2026-12-08/mdt-5249-942.webp') center / cover no-repeat; color:white; border:0; }
-.result-mdt p { color:#e2e8f0; }
-.result-mdt .result-tile { padding:24px; border:0; border-radius:10px; background:#ffffff1a; }
-.result-family { border-color:#ffedd5; background:#fffcf5; }
-.result-family__notes>div { display:grid; gap:6px; padding:15px 0; border-block-end:1px solid #ffedd5; }
-.result-legal { padding-block:4px; color:#677280; }
-.result-page :is(button,a,[tabindex]):focus-visible { outline:2px solid #2563eb; outline-offset:-2px; }
-@media(max-width:760px) {
-  .result-shell { width:calc(100% - 32px); gap:16px; padding-block:16px 24px; }
-  .result-panel { padding:18px; border-radius:16px; }
-  .result-grid--two,.result-grid--three,.result-score { grid-template-columns:minmax(0,1fr); }
-  .result-score { gap:12px; padding:16px; }
-  .result-score::before { display:none; }
-  .result-score>div:last-child { gap:8px; padding-block-start:12px; border-block-start:1px solid #e5eaef; }
-}
-@media print {
-  .result-shell { width:100%; }
-  .result-panel { break-inside:auto; }
-  .result-tile,.result-table tr { break-inside:avoid; }
-  .result-breadcrumb,.result-actions,.result-button { display:none!important; }
-  .result-table :is(th,td) { padding:6px; }
-  .result-table { min-width:0; }
-  .result-table-wrap { overflow:visible; }
-  .result-mdt,.result-mdt p { color:#13202a; background:white; }
-}
-</style>
+<style src="./aning.css"></style>

@@ -4,6 +4,8 @@
 const publicRoutes = new Set(__PUBLIC_ROUTES__)
 const shellUrl = __SHELL_URL__
 const localizedShells = __SEO_SHELLS__
+const defaultLocale = __PATIENT_DEFAULT_LOCALE__
+const supportedLocales = __PATIENT_LOCALES__
 const privateQuery = new RegExp(__PRIVATE_QUERY_PATTERN__, 'i')
 const prefix = 'huanyu-public-shell-'
 const cacheName = prefix + shellUrl.split('/').pop()
@@ -42,8 +44,8 @@ self.addEventListener('fetch', event => {
   if (url.pathname === '/dental' && url.searchParams.get('detail') === '1') return
   if ([...url.searchParams.keys()].some(key => privateQuery.test(key))) return
   const path = url.pathname.replace(/\/$/, '') || '/'
-  const requestedLanguage = (url.searchParams.get('lang') || 'zh').toLowerCase().split(/[-_]/)[0]
-  const language = ['zh', 'en', 'id', 'ms', 'pt'].includes(requestedLanguage) ? requestedLanguage : 'zh'
+  const requestedLanguage = (url.searchParams.get('lang') || '').trim().toLowerCase().split(/[-_]/)[0]
+  const language = supportedLocales.includes(requestedLanguage) ? requestedLanguage : defaultLocale
   const localizedShell = localizedShells[path + '?lang=' + language]
   if (!localizedShell) return
   event.respondWith((async () => {

@@ -15,7 +15,7 @@ export function useContactAnalytics(metadata: (entry: string) => WhatsAppContext
     const anchor = target?.closest<HTMLAnchorElement>('a[data-contact-entry]')
     if (!anchor) return
     try {
-      const expected = new URL(publicContacts.whatsappHref), actual = new URL(anchor.href)
+      const expected = new URL(publicContacts.whatsappHref, location.origin), actual = new URL(anchor.href)
       if (actual.origin !== expected.origin || actual.pathname !== expected.pathname) return
       const context = metadata(anchor.dataset.contactEntry || '')
       tracker?.track({ ...context, topic: resolveContactTopic(anchor.dataset.contactTopic) || context.topic,
