@@ -20,6 +20,7 @@ declare module 'vue' {
     ConsultationPanel: typeof import('./src/components/common/ConsultationPanel.vue')['default']
     ContentArticleCanvas: typeof import('./src/components/common/ContentArticleCanvas.vue')['default']
     CountUpNumber: typeof import('./src/components/common/CountUpNumber.vue')['default']
+    DentalCaseGrid: typeof import('./src/components/common/DentalCaseGrid.vue')['default']
     DentalDesktopFlow: typeof import('./src/components/common/DentalDesktopFlow.vue')['default']
     DentalDoctorPageContent: typeof import('./src/components/common/DentalDoctorPageContent.vue')['default']
     DentalDoctorSourceDialog: typeof import('./src/components/common/DentalDoctorSourceDialog.vue')['default']

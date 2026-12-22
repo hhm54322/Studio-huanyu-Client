@@ -1,7 +1,8 @@
 import document from './dentalPhysicians.json'
-import supplements from './dentalCaseSupplements.json'
+import gallery from './dentalCaseGallery.json'
 
 export interface DentalPhysicianCase {
+  node: string
   id: string
   title: string
   description?: string
@@ -23,13 +24,10 @@ const originalPhysicians: DentalPhysician[] = [{
 export const dentalPhysicians: DentalPhysician[] = [
   ...originalPhysicians.map(original => document.records.find(record => record.name === original.name) ?? original),
   ...document.records.filter(record => !originalPhysicians.some(original => original.name === record.name)),
-].map(doctor => ({ ...doctor, cases: '3', caseStudies: [
-  ...('sourceProfile' in doctor && doctor.sourceProfile ? [{ id: 'tan-original', title: '种植修复（单颗/多颗缺失的种植与上部修复）', description: '', images: [
-    { src: '/images/figma/dental-revision/image-6c39aa3f0dc96d05e237ff0fb5e000bb77e1c99b.webp', alt: '原有种植修复案例图片一' },
-    { src: '/images/figma/dental-revision/image-bafaa0021c58d76a43f7d2761e8c9bed0263c785.webp', alt: '原有种植修复案例图片二' },
-  ] }] : []),
-  ...supplements.records.filter(item => item.doctorId === doctor.id),
-] }))
+].map(doctor => {
+  const caseStudies = gallery.filter(item => item.doctorId === doctor.id)
+  return { ...doctor, cases: String(caseStudies.length), caseStudies }
+})
 export const dentalPhysicianById = (id: number) => dentalPhysicians.find(doctor => doctor.id === id)
 export const dentalPhysicianTreatment = document.treatment
 export const dentalPhysicianServices = document.services

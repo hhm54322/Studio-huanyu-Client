@@ -25,7 +25,6 @@ const activeTab = computed(() => parseDentalDoctorTab(route.query.tab))
 const loaded = shallowRef(getDentalDoctorPage(activeTab.value) || getDentalDoctorPage('profile')!)
 const loading = ref(false), error = ref(false), width = ref(innerWidth)
 const rootElement = ref<HTMLElement>(), institution = ref(false)
-const image = ref<{ src: string; alt: string }>(), imageDialog = ref<HTMLDialogElement>()
 const contentHeight = ref(0), stickyCardHeight = ref(0)
 let request = 0, disposed = false
 let geometryObserver: ResizeObserver | undefined
@@ -224,12 +223,11 @@ async function keydown(event: KeyboardEvent) {
 }
 watch(() => [route.params.slug,activeTab.value], () => {
   if (!dentalPhysicians.some(item => item.slug === route.params.slug)) { void router.replace('/dental');return }
-  image.value=undefined;institution.value=false;void loadTab()
+  institution.value=false;void loadTab()
 }, {immediate:true})
 watch(rightHeight,observeGeometry)
-watch(image, async value => { await nextTick();if(value)imageDialog.value?.showModal();else imageDialog.value?.close() })
 onMounted(()=>{geometryObserver=new ResizeObserver(measureGeometry);window.addEventListener('resize',updateViewport,{passive:true});void observeGeometry()})
-onBeforeUnmount(()=>{disposed=true;request++;window.removeEventListener('resize',updateViewport);geometryObserver?.disconnect();imageDialog.value?.close()})
+onBeforeUnmount(()=>{disposed=true;request++;window.removeEventListener('resize',updateViewport);geometryObserver?.disconnect()})
 </script>
 
 <template>
@@ -237,16 +235,10 @@ onBeforeUnmount(()=>{disposed=true;request++;window.removeEventListener('resize'
     <p v-if="error" class="dental-doctor-page__error" role="alert">{{ tx("内容暂时未能加载，") }}<button type="button" @click="loadTab">{{ tx("重新加载") }}</button></p>
     <DentalSourceCanvas :key="`${doctor.id}-${loaded.id}`" :node="composition.root" :width="width" :actions="composition.actions" :attributes="composition.attributes" native-sticky :sticky-nodes="stickyNodes" @layout="observeGeometry" @activate="activate">
       <template #after="{node}">
-        <DentalDoctorPageContent v-if="customMode && node.id === composition.contentId" :key="`${doctor.id}-${customMode}`" :doctor="doctor" :mode="customMode" :source="loaded" @height="value=>contentHeight=value" @image="value=>image=value" />
+        <DentalDoctorPageContent v-if="customMode && node.id === composition.contentId" :key="`${doctor.id}-${customMode}`" :doctor="doctor" :mode="customMode" :source="loaded" @height="value=>contentHeight=value" />
       </template>
     </DentalSourceCanvas>
     <InstitutionDialog v-if="institution" :doctor="doctor" institution @close="institution=false" />
-    <Teleport to="body">
-      <dialog ref="imageDialog" class="dental-case-image" :aria-label="tx('案例图片预览')" @cancel.prevent="image=undefined" @click="event=>{if(event.target===imageDialog)image=undefined}">
-        <button type="button" class="dental-case-image__close" :aria-label="tx('关闭图片预览')" @click="image=undefined">×</button>
-        <img v-if="image" :src="image.src" :alt="tx(image.alt)" />
-      </dialog>
-    </Teleport>
   </div>
 </template>
 
@@ -256,8 +248,4 @@ onBeforeUnmount(()=>{disposed=true;request++;window.removeEventListener('resize'
 .dental-doctor-page :deep([data-dental-doctor-menu]::after) { content:'';position:absolute;left:-32px;top:-68px;width:888px;height:48px;background:#f3f4f6;z-index:-1;pointer-events:none; }
 .dental-doctor-page__error { position:fixed; z-index:40; top:12px; left:50%; transform:translateX(-50%); background:white; padding:12px 20px; border:1px solid #e5e7eb; border-radius:12px; }
 .dental-doctor-page :deep(button:focus-visible),.dental-doctor-page :deep(a:focus-visible) { outline:2px solid #2563eb; outline-offset:3px; }
-.dental-case-image { width:max-content; max-width:94vw; max-height:92vh; border:0; padding:40px 16px 16px; border-radius:16px; background:white; margin:auto; }
-.dental-case-image::backdrop { background:rgba(0,0,0,.65); }
-.dental-case-image img { display:block; max-width:88vw; max-height:80vh; width:auto; height:auto; object-fit:contain; }
-.dental-case-image__close { position:absolute; top:4px; right:10px; width:32px; height:32px; font-size:28px; cursor:pointer; border:0; background:transparent; }
 </style>
