@@ -1,558 +1,1628 @@
 .aning {
-  background: #f5f8fb;
-  color: #1f2b39;
-  overflow-wrap: anywhere;
+  --ink: #13202a;
+  --orange: #dd6b20;
+  --blue: #2563eb;
+  --line: #e5eaef;
+  --soft: #f9fafb;
+  --pale: #fdf9f7;
+  background: #f8fafc;
+  color: #4b5563;
   font:
-    15.5px/1.85 'PingFang SC',
-    'Microsoft YaHei',
+    400 14px/24px 'PingFang SC',
     sans-serif;
-  padding: 24px 0 64px;
+  padding: 24px 0;
+  overflow-wrap: anywhere;
 }
 .aning article {
-  width: min(100% - 36px, 960px);
+  width: min(1120px, 100% - 128px);
   margin: auto;
-  background: white;
-  padding: clamp(12px, 4vw, 42px);
-  border-radius: 18px;
 }
-.aning :is(h1, h2, h3, h4, strong, b) {
-  font-weight: 700;
-  line-height: 1.5;
-  color: #0f3d6e;
+.aning
+  :where(
+    article,
+    section,
+    .panel,
+    .grid,
+    .packages,
+    .overview,
+    .intro,
+    .summary,
+    .parts,
+    .specialist,
+    .unlock
+  ) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+.aning article,
+.aning section {
+  gap: 24px;
+}
+.aning .panel {
+  background: white;
+  border: 1px solid #ffedd5;
+  border-radius: 24px;
+  padding: 32px;
+}
+.aning .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.aning img {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.aning button {
+  cursor: pointer;
+  text-align: start;
+}
+.aning :is(h1, h2, h3, b, strong) {
+  color: var(--ink);
+  font-weight: 600;
+}
+.aning :is(h2, h3) {
+  font-size: 20px;
+  line-height: 1.4;
+}
+.aning section > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 24px;
+}
+.aning small,
+.aning .disclosure {
+  font:
+    400 12px/18px 'PingFang SC',
+    sans-serif;
+  color: #6b7280;
+}
+.aning em {
+  font:
+    600 14px/1 'SF Pro',
+    sans-serif;
+  background: var(--blue);
+  color: white;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  min-width: 24px;
+  height: 24px;
+  margin-right: 8px;
+}
+.aning h2 em {
+  min-width: 26px;
+  height: 26px;
+  background: var(--orange);
+  border-radius: 8px;
+  margin: 0;
+}
+.aning .tools,
+.aning .tools button,
+.aning .primary,
+.aning .intro a,
+.aning .upgrade-actions,
+.aning .upgrade-actions > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.aning .tools {
+  gap: 12px;
+  color: #6b7280;
+}
+.aning .tools img {
+  width: 24px;
+  height: 24px;
+}
+.aning .tools span {
+  border-left: 1px solid #d1d5db;
+  padding-left: 12px;
+  color: var(--orange);
+  line-height: 16px;
+}
+.aning .download {
+  margin-left: auto;
+  color: var(--blue);
+}
+.aning header.panel {
+  padding: 32px;
+  gap: 20px;
+  background: linear-gradient(white, var(--pale));
+}
+.aning .overview {
+  grid-template-columns: minmax(0, 1fr) 224px;
+  gap: 20px;
+  align-items: start;
+}
+.aning .summary {
+  gap: 12px;
+}
+.aning .summary small,
+.aning .plans b {
+  background: var(--pale);
+  color: var(--orange);
+  border-radius: 8px;
+  padding: 8px 10px;
+  width: fit-content;
+  font-weight: 500;
+  line-height: 1;
 }
 .aning h1 {
   font-size: 24px;
-  margin: 16px 0;
+  line-height: 36px;
 }
-.aning h2 {
-  font-size: 22px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-inline-start: 4px solid #f07c1a;
-  padding-left: 12px;
-  margin-bottom: 18px;
+.aning .summary p {
+  color: #6b7280;
 }
-.aning h3 {
-  font-size: 17px;
-  margin: 12px 0;
-}
-.aning section {
-  padding-top: 30px;
-  border-top: 1px solid #e2e8ef;
-  margin-top: 30px;
-}
-.aning p {
-  margin: 8px 0;
-}
-.aning small {
-  display: block;
-  color: #6d7a89;
-  font-size: 13px;
-}
-.aning .cover,
-.aning footer {
-  background:
-    radial-gradient(circle at 102% 0, #ffffff20 0 20%, transparent 20.1%),
-    linear-gradient(150deg, #0f3d6e 22%, #1e5c97 68%, #319cdc);
-  color: white;
-  padding: clamp(16px, 3vw, 34px);
-  border-radius: 15px;
-}
-.aning :is(.cover, footer) :is(h1, h2, h3, b, small) {
-  color: white;
-}
-.aning .chips,
-.aning .tools,
-.aning .legend {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin: 14px 0;
-}
-.aning .tools {
-  justify-content: space-between;
-  margin-top: 0;
-}
-.aning :is(button, a) {
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.aning .chips > * {
-  display: inline-block;
-  border-radius: 18px;
-  background: #ffffff21;
-  padding: 5px 12px;
-  font-size: 13px;
-}
-.aning .cover .chips a {
-  color: #331900;
-  background: #ffad5e;
-  text-decoration: none;
-}
-.aning .grid,
-.aning .intro,
-.aning .ringArea,
-.aning .bars,
-.aning .wait {
+.aning .metadata {
   display: grid;
-  gap: 16px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 18px 0;
+  gap: 12px 24px;
+  line-height: 20px;
 }
-.aning .intro,
-.aning .ringArea {
-  grid-template-columns: minmax(145px, 28%) minmax(0, 1fr);
-}
-.aning .intro aside {
-  border: 1px solid #ffd4ad;
-  padding: 22px 12px;
-  border-radius: 16px;
-  text-align: center;
-  background: linear-gradient(#fff7ef,#ffeddc);
-}
-.aning .intro strong {
-  font: 800 60px/1.2 Arial;
-  color: #d5660a;
-}
-.aning .card,
-.aning .metric,
-.aning .doctor {
-  border: 1px solid #e9eef4;
-  padding: 18px;
-  border-radius: 13px;
-}
-.aning .metric,
-.aning .info,
-.aning .note {
-  background: #eef4fb;
-  border-radius: 10px;
-  padding: 15px;
-  margin: 12px 0;
-}
-.aning .metric {
-  text-align: center;
-  background: #fafbfd;
-  margin: 6px 0;
-}
-.aning .left {
-  text-align: left;
-}
-.aning .note,
-.aning .sum,
-.aning .plans .card:first-child {
-  background: #fff7ef;
-  border-color: #ffd4ad;
-  color: #803906;
-}
-.aning .note {
-  border-inline-start: 4px solid #f07c1a;
-}
-.aning .ringArea {
-  align-items: center;
-}
-.aning .ringArea svg {
-  max-width: 235px;
-  width: 100%;
-  margin: auto;
-}
-.aning .bars {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: end;
-  text-align: center;
-}
-.aning .bars > div {
+.aning .metadata span {
   display: flex;
-  flex-direction: column;
-  justify-content: end;
-  gap: 6px;
-  font-size: 13px;
+  align-items: center;
+  gap: 8px;
 }
-.aning .bars i,
+.aning aside {
+  background: white;
+  border-radius: 16px;
+  border-top: 4px solid var(--orange);
+  box-shadow: 0 4px 10px -6px #0000000d;
+  padding: 28px;
+  text-align: center;
+}
+.aning aside strong {
+  font:
+    600 60px/60px 'SF Pro',
+    sans-serif;
+  color: var(--orange);
+}
+.aning aside p {
+  margin: 12px 0;
+  line-height: 16px;
+}
+.aning .score-track,
+.aning .wait div {
+  border-radius: 9px;
+  background: #f1f5f9;
+  height: 8px;
+}
+.aning .score-track i,
 .aning .wait i {
   display: block;
-  border-radius: 7px;
-  height: 12px;
-}
-.aning .wait {
-  grid-template-columns: 1fr 3fr;
-}
-.aning .scroll {
-  overflow: auto;
-  margin: 15px 0;
-  border-radius: 11px;
-  border: 1px solid #e6edf4;
-}
-.aning table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 620px;
-  font-size: 14px;
-  line-height: 1.65;
-}
-.aning :is(td, th) {
-  padding: 13px;
-  text-align: left;
-  vertical-align: top;
-}
-.aning thead {
-  background: #0f3d6e;
-  color: white;
-}
-.aning tr:nth-child(even):not(.sum) {
-  background: #f4f8fc;
-}
-.aning .legend {
-  justify-content: center;
-}
-.aning .legend button {
-  text-decoration: none;
-}
-.aning button[aria-pressed='false'] {
-  opacity: 0.6;
-  text-decoration: line-through;
-}
-.aning .hospital,
-.aning .offer {
-  margin-block: 24px;
-}
-.aning .hospital h3 {
-  margin: -18px -18px 15px;
-  background: #0f3d6e;
-  color: white;
-  border-radius: 12px 12px 0 0;
-  padding: 16px;
-}
-.aning .hospital:first-of-type h3 {
-  background: linear-gradient(115deg,#ed770f,#faa94c);
-}
-.aning .hospital span {
-  background: #edf4fa;
-}
-.aning .doctor {
-  border: 0;
-  border-inline-start: 3px solid #e9eef4;
-  margin: 8px 0;
-}
-.aning .cover .card {
-  background: #ffffff18;
-  border-color: #ffffff45;
-}
-.aning .featured {
-  border: 2px solid #ee7823;
-}
-.aning .offer h3 {
-  font-size: 25px;
-  color: #d5660a;
-}
-.aning .question {
-  border-bottom: 1px solid #dae3ec;
-  padding: 10px 0;
-}
-.aning .question button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 6px 0;
-  color: #123e67;
-  text-decoration: none;
-}
-.aning footer {
-  border-radius: 0;
-  border-top: 8px solid #f07c1a;
-  font-size: 14px;
-}
-.aning #materials {
-  scroll-margin-top: 100px;
-}
-.patient-shell__body:has([data-free-report-result]) > footer {
-  display: none;
-}
-
-.aning .lucide {
-  display: inline-block;
-  vertical-align: -.18em;
-  width: 1.15em;
-  height: 1.15em;
-  color: #d5660a;
-  flex-shrink: 0;
-}
-.aning h2 .lucide {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  padding: 6px;
-  background: #fff1df;
-}
-.aning .intro .card {
-  border-color: #ffd3ac;
-  background: #fff7ef;
-  line-height: 2;
-}
-.aning .intro h3 {
-  font-size: 12.5px;
-  color: #d5660a;
-  margin: 0 0 12px;
-  letter-spacing: .06em;
-}
-.aning .intro h4, .aning .intro aside small {
-  font-size: 13px;
-  color: #9a6329;
-  margin-top: 6px;
-}
-.aning .score-track {
-  background: #f5e4d0;
-  height: 6px;
-  border-radius: 8px;
-  margin: 24px 4px;
-}
-.aning .score-track i {
-  display: block;
   height: 100%;
-  background: #f07c1a;
+  background: linear-gradient(90deg, var(--orange), #ffad4f);
   border-radius: inherit;
 }
-.aning .intro :is(.note,.notice) {
-  background: white;
-  padding: 12px 15px;
-  color: #4a5a6d;
-  font-size: 14px;
-  border-radius: 8px;
-  border-left: 3px solid #f07c1a;
+.aning .primary,
+.aning .upgrade-actions > * {
+  padding: 10px 16px;
+  min-height: 42px;
+  background: var(--orange);
+  color: white;
+  font-weight: 600;
+  border-radius: 12px;
+  width: fit-content;
 }
-.aning .metrics .metric {
-  border-bottom: 4px solid #f07c1a;
+.aning .intro {
+  gap: 12px;
+  background: #dd6b2008;
+  border: 1px solid #dd6b201a;
+  border-radius: 16px;
+  padding: 24px;
+}
+.aning .intro h3 {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.aning .message {
+  white-space: pre-line;
+}
+.aning .intro > div {
+  background: white;
+  border-left: 2px solid var(--orange);
+  border-radius: 12px;
   padding: 16px;
 }
-.aning .metrics h3 {font-size:19px}
-.aning .metrics .metric:first-child {
-  background: #fff7ef;
-  border-color: #ffd4ad;
-  border-bottom-color: #0f3d6e;
+.aning .intro a {
+  color: var(--blue);
+  margin-top: 8px;
+  font-weight: 600;
+  width: fit-content;
+}
+.aning .metrics,
+.aning .hospital .grid,
+.aning .cover .grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.aning .metric,
+.aning .card,
+.aning .info,
+.aning .note,
+.aning .question,
+.aning .doctor {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  padding: 16px;
+}
+.aning .metrics .metric {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+}
+.aning .metrics h3 {
+  font-size: 24px;
+  margin: 8px 0;
 }
 .aning .metrics .metric:first-child h3,
 .aning .plans .card:first-child h3,
-.aning .sum :is(td,th) {color:#d5660a}
-.aning .stripe {
-  height: 8px;
-  background: linear-gradient(90deg,#f07c1a 0 27%,transparent 27% 29%,#f07c1a 29% 63%, transparent 63% 65%,#f07c1a 65%);
-  border-radius: 3px;
-  margin: 10px auto;
+.aning .offer h3,
+.aning .note b {
+  color: var(--orange);
 }
-.aning .metric:first-child .stripe {background:linear-gradient(90deg,#0f3d6e 0 32%,white 32% 34%,#0f3d6e 34% 65%,#eadbcd 65%)}
-.aning .plans .card:first-child, .aning .hospital:first-of-type {border: 2px solid #f07c1a;background:white}
-.aning .plans h3 {font-size:27px;line-height:1.22}
-.aning .plans p {border-top:1px solid #e9eef4;padding-top:10px;font-size:13.5px;color:#4a5a6d}
-.aning .plans b {color:#6d7a89;font-size:14px}
-.aning .plans .card:first-child .lucide {color:#208554}
-.aning .ringArea {grid-template-columns: 32% minmax(0,1fr)}
-.aning .parts p:not(:last-child) {
-  display:grid;
-  grid-template-columns:auto 1fr minmax(30%,auto) 3em;
-  gap:6px;
-  align-items:center;
-  font-size:13.5px;
-  border-bottom:1px solid #e9eef4;
-  padding-bottom:7px;
+.aning .note,
+.aning :is(.plans, .grid) .card:first-child:not(.roles *):not(.family *):not(.cover *) {
+  border-color: #ffedd5;
+  background: var(--pale);
 }
-.aning .parts b {font-size:11.5px;color:#6d7a89;text-align:right}
-.aning .bars>div {padding:14px 8px 0;border:1px solid #e9eef4;border-radius:12px;align-items:center}
-.aning .bars>div:first-child {border-color:#f07c1a}
-.aning .bars i {width:100%;border-radius:7px 7px 0 0}
-.aning .bars b {order: -1;color:#0f3d6e}
-.aning .bars .lucide {margin:auto}
-.aning .parts strong {overflow-wrap:anywhere}
-.aning .hospital:first-of-type h3 .lucide {color:white}
-.aning .notice a, .aning .note a {color:#a64b00}
-.aning [role="alert"] {background:#fff0eb;border-color:#bc3820;color:#8e2f15}
-.aning .bars>div:first-child b {color:#d5660a}
-.aning .hospital h3 small {display:inline-block;color:white;border:1px solid #ffffff80;border-radius:24px;padding:2px 10px}
-.aning .hospital .lucide {margin-right:6px}
-.aning .hospital h3 .lucide {color:white}
-.aning .hospital .grid {gap:10px;margin:0}
-.aning .hospital .metric {font-size:14px;padding:12px}
-.aning .hospital .metric small {display:inline}
-.aning .hospital .metric b {display:block}
-.aning .hospital p {font-size:14.5px;line-height:1.9}
-.aning .hospital .grid+p {background:#fafbfd;border:1px solid #e9eef4;padding:16px;border-radius:8px}
-.aning .roles {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px}
-.aning .roles .card {background:#fafbfd;padding:12px}
-.aning .roles .card:nth-child(5),.aning .family .card:nth-child(3):last-child {grid-column:1/-1}
-.aning em {
-  display:inline-grid;
-  place-items:center;
-  background:#f07c1a;
-  color:white;
-  border-radius:50%;
-  width:24px;
-  height:24px;
-  margin-right:10px;
-  font-size:13px;
-  font-style:normal;
+.aning .info p + p,
+.aning .note p + p {
+  margin-top: 8px;
 }
-.aning .roles em {display:grid;background:#0f3d6e;margin-bottom:10px}
-.aning .doctor {border:0;border-bottom:1px solid #e9eef4;border-radius:0;padding-inline:62px 0}
-.aning .doctor>.lucide {float:left;margin-left:-60px;color:#0f3d6e;background:#eef4fb;width:44px;height:44px;padding:10px;border-radius:50%}
-.aning .doctor small {display:inline;margin-left:6px}
-.aning .timeline {position:relative;margin-left:10px;border-left:3px solid #d3e2f2;padding:12px 0 12px 28px}
-.aning .timeline:before {content:'';position:absolute;left:-9px;top:19px;border-radius:50%;width:15px;height:15px;background:#f07c1a}
-.aning .left p {padding-left:34px;font-size:14px}
-.aning .offer:not(.featured) {border:0;border-top:1px solid #e9eef4;border-radius:0}
-.aning .question button {display:flex;justify-content:space-between;align-items:center;gap:12px}
-.aning footer {background:#0f3d6e;margin-top:36px}
-.aning .info {font-size:15px;color:#42536b}
-.aning .cover .card b {color:white}
-.aning .cover p b {color:white}
-.aning .cover:not(header) {background:linear-gradient(140deg,#0f3d6e,#246eaf);margin-top:24px}
-.aning .cover:not(header)>p {background:#ffffff1a;border-radius:8px;padding:12px}
-.aning .cover:not(header) .card {font-size:14px}
-.aning .cover:not(header) h2 {border:none;padding:0}
-@media screen and (max-width: 630px) {
-  .aning article {
-    width: calc(100% - 16px);
-  }
-  .aning .grid,
-  .aning .intro,
-  .aning .ringArea,
-  .aning .wait {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-  .aning .parts p:not(:last-child) {grid-template-columns: auto 1fr auto}
-  .aning .grid.roles {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .aning .parts strong {grid-column:2}
-  .aning .bars {
+.aning .plans .card,
+.aning #upgrade .card {
+  background: white;
+  padding: 24px;
+}
+.aning .plans .card:first-child,
+.aning #upgrade .card:last-child {
+  border-color: var(--orange);
+}
+.aning .plans b {
+  display: block;
+  background: #f1f5f9;
+  color: #334155;
+}
+.aning .plans .card:first-child b {
+  color: white;
+  background: var(--orange);
+}
+.aning .plans h3 {
+  margin: 12px 0 4px;
+  font-size: 24px;
+}
+.aning .plans p {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.aning .ringArea {
+  display: grid;
+  grid-template-columns: minmax(0, 420.5fr) minmax(0, 601.5fr);
+  align-items: center;
+  gap: 32px;
+  background: white;
+  padding: 0;
+  border: none;
+}
+.aning .ringArea svg {
+  width: min(100%, 288px);
+  justify-self: center;
+}
+.aning .parts {
+  gap: 12px;
+}
+.aning .parts p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.aning .parts strong {
+  margin-left: auto;
+}
+.aning .parts b {
+  color: #9ca3af;
+}
+.aning .bars {
+  display: flex;
+  align-items: end;
+  gap: 6%;
+  padding: 24px 5% 0;
+  background: repeating-linear-gradient(to top, #e5eaef 0 1px, transparent 1px 45px);
+}
+.aning .bars > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+.aning .bars i {
+  width: 100%;
+  border-radius: 20px 20px 0 0;
+  order: -1;
+  margin: 8px 0;
+}
+.aning .bars b {
+  order: -2;
+}
+.aning .scroll {
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.aning table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  text-align: start;
+  font-size: 13px;
+  line-height: 20px;
+}
+.aning th,
+.aning td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  overflow-wrap: normal;
+}
+.aning td small {
+  display: block;
+}
+.aning thead th {
+  background: #0f2e4e;
+  color: white;
+}
+.aning tbody tr:nth-child(even) {
+  background: var(--soft);
+}
+.aning tbody tr.sum {
+  color: var(--orange);
+  background: var(--pale);
+  font-weight: 600;
+}
+.aning .wait {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.aning .wait div {
+  height: 16px;
+  grid-row: 2;
+  grid-column: 1/-1;
+}
+.aning .coverage {
+  display: grid;
+  gap: 16px 32px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+}
+.aning .coverage svg {
+  width: min(100%, 448px);
+  justify-self: center;
+  align-self: center;
+  display: block;
+  margin: auto;
+}
+.aning .legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.aning .legend [aria-pressed='false'] {
+  opacity: 0.5;
+}
+.aning .coverage .scroll {
+  border-color: #f1f5f9;
+  border-radius: 16px;
+}
+.aning .coverage table {
+  min-width: 390px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.aning .coverage > p {
+  grid-column: 1/-1;
+  font-size: 14px;
+  line-height: 1.25;
+  color: #6b7280;
+}
+.aning .comparison-chart,
+.aning .comparison-values {
+  width: 100%;
+  min-width: 0;
+}
+.aning .comparison-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.aning .comparison-values .info {
+  border-radius: 16px;
+}
+.aning .comparison-values .info b {
+  display: block;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.aning .coverage :is(th, td) {
+  padding: 10px 12px;
+}
+.aning .coverage thead th {
+  line-height: 16px;
+}
+.aning .coverage :is(th, td):not(:first-child) {
+  text-align: center;
+  font-weight: 600;
+}
+.aning .coverage tbody th {
+  color: var(--ink);
+  font-weight: 500;
+}
+.aning .coverage thead th:nth-child(2) {
+  color: #f9b076;
+}
+.aning .coverage tbody td:nth-child(2) {
+  color: #f0751c;
+}
+.aning .sample-count small {
+  display: block;
+}
+.aning .score-detail {
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 16px;
+}
+.aning .score-detail summary {
+  cursor: pointer;
+}
+.aning .score-detail p {
+  font-size: 12px;
+  line-height: 18px;
+  text-align: start;
+}
+.aning .sample-count a {
+  display: block;
+  color: var(--blue);
+}
+.aning .hospital {
+  padding: 0 24px 24px;
+  background: white;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.aning .hospital h3 {
+  margin: 0 -24px 4px;
+  background: #0f2e4e;
+  border-radius: 12px 12px 0 0;
+  color: white;
+  padding: 16px 24px;
+}
+.aning .hospital:first-of-type {
+  border-color: var(--orange);
+}
+.aning .hospital:first-of-type h3 {
+  background: var(--orange);
+}
+.aning .hospital h3 small,
+.aning .chips span {
+  display: inline-block;
+  border-radius: 24px;
+  padding: 3px 10px;
+  background: #f1f5f9;
+  color: #0f2e4e;
+}
+.aning .hospital .metric b {
+  display: block;
+  font-size: 16px;
+}
+.aning .chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.aning .roles,
+.aning .materials-grid,
+.aning .packages {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.aning .locked-entry {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.aning .specialist,
+.aning .unlock {
+  padding: 32px;
+}
+.aning .specialist {
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+}
+.aning .specialist p {
+  grid-column: 1/-1;
+}
+.aning .anonymous,
+.aning .anonymous img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 16px;
+  background: #e3ebf4;
+}
+.aning .unlock {
+  background: linear-gradient(#f4f7ff, white);
+  border-radius: 0 20px 20px 0;
+}
+.aning .unlock a,
+.aning .offer a {
+  background: var(--blue);
+  color: white;
+  text-align: center;
+  padding: 12px;
+  border-radius: 12px;
+}
+.aning .dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.aning .dots button {
+  padding: 10px 0;
+}
+.aning .dots button:before {
+  content: '';
+  display: block;
+  border-radius: 10px;
+  width: 10px;
+  height: 10px;
+  background: var(--line);
+}
+.aning .dots [aria-pressed='true']:before {
+  background: var(--blue);
+  width: 32px;
+}
+.aning .timeline {
+  padding-left: 36px;
+  position: relative;
+}
+.aning .timeline em {
+  position: absolute;
+  left: 0;
+  background: var(--orange);
+}
+.aning #materials h3 {
+  grid-column: 1/-1;
+}
+.aning .cover {
+  background:
+    linear-gradient(#13202ae6, #13202af0),
+    url('/images/figma/report-1222/upgrade.webp') center/cover;
+  color: #e5eaef;
+}
+.aning .cover :is(h2, b) {
+  color: white;
+}
+.aning .cover .card,
+.aning .cover .records {
+  background: #ffffff14;
+  border: 1px solid #ffffff26;
+  padding: 16px;
+  border-radius: 16px;
+}
+.aning .records p + p {
+  margin-top: 12px;
+}
+.aning .records b {
+  display: inline-block;
+  border-radius: 16px;
+  padding: 2px 10px;
+  background: var(--orange);
+}
+.aning .upgrade-actions {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.aning .upgrade-actions > *:not(:first-child) {
+  border: 1px solid #ffffff80;
+  background: transparent;
+}
+.aning #upgrade thead th:last-child {
+  background: var(--blue);
+}
+.aning #upgrade tbody td:last-child {
+  color: var(--blue);
+}
+.aning #upgrade .card:last-child {
+  background: var(--pale);
+}
+.aning .packages {
+  gap: 24px;
+}
+.aning .offer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: white;
+  padding: 24px;
+  border-radius: 24px;
+}
+.aning .featured {
+  border: 2px solid var(--orange);
+}
+.aning .offer h3 {
+  font-size: 32px;
+}
+.aning .offer p {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+.aning .offer a {
+  margin-top: auto;
+}
+.aning .question button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-weight: 600;
+  color: var(--ink);
+}
+.aning .question span {
+  color: var(--orange);
+  font-size: 20px;
+}
+.aning .question p {
+  margin-top: 12px;
+}
+.aning #faq .panel {
+  gap: 12px;
+}
+.aning #faq .question {
+  padding: 0;
+  overflow: hidden;
+  background: white;
+  border-radius: 14px;
+}
+.aning #faq button {
+  gap: 16px;
+  padding: 18px 22px;
+  font-size: 16px;
+  line-height: 26px;
+}
+.aning #faq .question p {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 16px 22px 20px;
+  line-height: 25px;
+}
+.aning #family {
+  gap: 16px;
+  background: #fffcf5;
+}
+.aning .family {
+  display: block;
+}
+.aning .family .card {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 14px 0;
+}
+.aning .family .card + .card {
+  border-top: 1px solid var(--line);
+}
+.aning .metrics h3.detail {
+  font:
+    500 15px/24px 'PingFang SC',
+    sans-serif;
+}
+.aning .specialist:not(:has(.anonymous)) {
+  grid-template-columns: 1fr;
+}
+.aning .parts .note {
+  background: var(--pale);
+  color: #ab4c0c;
+}
+.aning :is(section[id], #materials) {
+  scroll-margin-top: 88px;
+  outline: none;
+}
+.aning .tools button:hover,
+.aning .legend button:hover {
+  color: var(--orange);
+}
+.aning .primary:hover,
+.aning .upgrade-actions > *:hover,
+.aning .unlock a:hover,
+.aning .offer a:hover {
+  filter: brightness(0.92);
+}
+@media (max-width: 1150px) {
+  .aning .metrics,
+  .aning .hospital .grid,
+  .aning .cover .grid,
+  .aning .roles,
+  .aning .materials-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .aning .card {
-    padding: 14px;
+  .aning .packages {
+    gap: 12px;
+  }
+  .aning .offer {
+    padding: 16px;
+  }
+  .aning .offer h3 {
+    font-size: 24px;
+  }
+}
+@media (max-width: 900px), (max-height: 440px) {
+  .aning {
+    padding-top: 0;
+  }
+  .aning article {
+    width: min(1120px, 100% - 32px);
+  }
+  .aning :is(section[id], #materials) {
+    scroll-margin-top: 132px;
+  }
+  .aning .coverage,
+  .aning .packages,
+  .aning .ringArea {
+    display: flex;
+    flex-direction: column;
+  }
+  .aning .coverage .scroll,
+  .aning .ringArea .parts {
+    width: 100%;
+  }
+  .aning .overview {
+    grid-template-columns: 1fr 176px;
+  }
+  .aning aside {
+    padding: 18px;
+  }
+  .aning .metadata {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .aning :is(section[id], #materials) {
+    scroll-margin-top: 120px;
+  }
+  .aning .tools {
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .aning .tools span {
+    padding-left: 8px;
+  }
+  .aning article,
+  .aning section {
+    gap: 16px;
+  }
+  .aning .panel,
+  .aning header.panel,
+  .aning .intro,
+  .aning .plans .card,
+  .aning .specialist,
+  .aning .unlock,
+  .aning .metrics .metric {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .aning .overview,
+  .aning .grid,
+  .aning .hospital .grid,
+  .aning .cover .grid,
+  .aning .locked-entry,
+  .aning .materials-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aning aside {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+  .aning aside strong {
+    font-size: 38px;
+    line-height: 44px;
+  }
+  .aning aside p {
+    margin: 0;
+    text-align: end;
+  }
+  .aning .score-track {
+    grid-column: 1/-1;
+  }
+  .aning .metrics h3,
+  .aning h1 {
+    font-size: 20px;
+    line-height: 1.45;
+  }
+  .aning h2,
+  .aning h3 {
+    font-size: 17px;
+  }
+  .aning section > h2 {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 4px 8px;
+  }
+  .aning h2 small {
+    grid-column: 2;
+  }
+  .aning .hospital {
+    padding: 0 12px 12px;
   }
   .aning .hospital h3 {
-    margin: -14px -14px 12px;
+    margin: 0 -12px;
+    padding: 12px;
+    font-size: 16px;
+  }
+  .aning .wait {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aning .bars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    background: none;
+    padding: 0;
+  }
+  .aning .bars > div {
+    align-items: start;
+    text-align: left;
+  }
+  .aning .bars i {
+    height: 14px !important;
+    width: var(--amount);
+    order: 1;
+  }
+  .aning .bars b {
+    order: 0;
+  }
+  .aning .upgrade-actions > * {
+    justify-content: center;
+    width: 100%;
+  }
+  .aning .legend {
+    gap: 4px;
+  }
+  .aning .legend button {
+    min-height: 36px;
+  }
+  .aning .coverage table {
+    min-width: 480px;
   }
 }
 @media print {
-  @page aning-report { size: A4; margin: 13mm 17mm; }
-  body:has(.aning) { page: aning-report; }
-  body:has(.aning) :is(header:not(.cover),nav,.fixed,[class*="floating"],[class*="whatsapp"],[class*="back-top"]) {display:none!important}
-  .aning article {max-width:none}
-  .aning .intro {grid-template-columns:30% minmax(0,1fr)}
-  .aning .intro .card {padding:16px}
-  .aning .intro aside {padding-top:24px}
-  .aning .cover {padding: 26px 20px}
-  .aning .intro .card {font-size:11.625pt}
-  .aning .roles.grid {grid-template-columns:repeat(4,minmax(0,1fr))}
-  .aning section:last-of-type {break-before:page}
-  .aning .intro aside {padding-inline:16px}
-  .aning :is(.plans,.roles,.metrics,.timeline,.info,.note,.notice,.hospital,.legend) {break-inside:avoid}
-  .aning .scroll {border-radius:0}
-  .aning thead {display:table-header-group}
-  .aning .question svg {display:none}
-  .aning .cover .chips button {display:none}
-  .aning tr {break-inside:avoid}
-  .aning p {orphans:2;widows:2}
-  body:has(.aning) .patient-shell__body > :not(main),
-  .aning .tools {
-    display: none !important;
-  }
-  .aning {
-    font-size: 11.25pt;
-    color: #192939;
-    background: white;
-    padding: 0;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
   .aning article {
     width: 100%;
-    padding: 0;
+  }
+  .aning .tools,
+  .aning .upgrade-actions,
+  .aning .dots {
+    display: none;
   }
   .aning .scroll {
     overflow: visible;
   }
   .aning table {
     min-width: 0;
-    table-layout: fixed;
-    font-size: 8pt;
   }
-  .aning :is(th, td) {
-    padding: 5px;
-  }
-  .aning :is(h2, h3) {
-    break-after: avoid;
-  }
-  .aning
-    :is(
-      tr,
-      .doctor,
-      .intro,
-      .cover,
-      .offer,
-      .metric,
-      .bars,
-      .question,
-      .ringArea,
-      footer,
-      svg,
-      .note,
-      .info,
-      .hospital
-    ) {
+  .aning tr,
+  .aning .card,
+  .aning .metric,
+  .aning .question {
     break-inside: avoid;
   }
-  .aning .question p {
-    display: block !important;
+}
+.aning .offer h3.unpriced {
+  font-size: 18px;
+}
+.aning .plans + .info,
+.aning #budget .panel > p.info,
+.aning #world .panel > p.info {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.aning #budget .info:has(+ .plans) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+  gap: 12px;
+}
+.aning #budget .info:has(+ .plans) b {
+  grid-column: 1/-1;
+}
+.aning #budget .info:has(+ .plans) p {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+  margin: 0;
+}
+.aning #world table {
+  min-width: 850px;
+}
+.aning #world th:first-child {
+  min-width: 82px;
+}
+.aning .coverage th:first-child {
+  min-width: 84px;
+}
+.aning .scroll {
+  overscroll-behavior-inline: contain;
+}
+.aning .criteria .card {
+  padding: 16px;
+}
+.aning .criteria p {
+  margin: 8px 0 0;
+}
+.aning .locked-entry {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+.aning .locked-entry .specialist {
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 24px 20px;
+}
+.aning .specialist .fit,
+.aning .specialist ul {
+  grid-column: 1/-1;
+}
+.aning .specialist .fit {
+  background: #f8fafc;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.aning .fit span {
+  display: inline-block;
+  margin-left: 12px;
+  padding: 7px 14px;
+  border-radius: 24px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.aning .fit small {
+  display: block;
+  margin-top: 10px;
+}
+.aning .specialist ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.aning .specialist li {
+  display: flex;
+  gap: 8px;
+}
+.aning .specialist li img {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  padding: 3.5px;
+  border-radius: 9px;
+  background: rgb(37 99 235 / 10%);
+  margin-top: 3px;
+}
+.aning .preview-count,
+.aning .locked-fields p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.aning .preview-count strong {
+  font-size: 36px;
+  line-height: 42px;
+  color: var(--blue);
+}
+.aning .position-track {
+  height: 9px;
+  border-radius: 9px;
+  background: #e3ebf4;
+  margin: -2px 0 32px;
+  position: relative;
+}
+.aning .position-track::after {
+  content: '';
+  position: absolute;
+  inset: 35px 0 auto;
+  border-bottom: 1px solid var(--line);
+}
+.aning .position-track i {
+  display: block;
+  background: var(--blue);
+  height: 100%;
+  border-radius: inherit;
+}
+.aning .locked-fields {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.aning .locked-fields p {
+  padding: 10px 14px;
+  margin: 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.aning .unlock img {
+  width: 15px;
+  height: 15px;
+  display: inline;
+  vertical-align: middle;
+}
+.aning .unlock small {
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .aning .locked-entry {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .aning section {
-    margin-top: 10px;
-    padding-top: 14px;
-  }
-  .aning .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .aning .bars {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .aning .card,
-  .aning .metric {
-    padding: 10px;
-  }
-  .aning .hospital h3 {
-    margin: -10px -10px 10px;
-  }
-  .aning svg[role='img'] {
-    max-height: 95mm;
-  }
+}
+.aning .plans .card {
+  border-radius: 16px;
+}
+.aning .plans .card:first-child {
+  background: #fffaf7;
+  border-color: var(--orange);
+}
+.aning .plans .card > b {
+  border-radius: 999px;
+  line-height: 18px;
+  padding: 4px 12px;
+}
+.aning .metrics .metric {
+  padding: 24px 20px;
+}
+.aning .metrics h3 {
+  line-height: 1.2;
+  margin: 12px 0;
+}
+.aning .metrics small {
+  display: block;
+  line-height: 18px;
+}
+.aning .plans + p.info {
+  color: #94a3b8;
+}
+.aning .summary > small {
+  border-radius: 999px;
+}
+.aning .locked-entry .specialist:not(:has(.anonymous)) {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.aning article>section[id]{scroll-margin-top:100px}
-.aning article>section[id]:focus{outline:none}
-.aning .report-index{margin:24px 0;padding:20px 22px;border-radius:16px;background:#f4f8fc;border:1px solid #e0e9f2}
-.aning .report-index b,.aning .report-index a,.aning .locked-entry a,.aning .upgrade-actions>*{display:flex;gap:8px;align-items:center}
-.aning .report-index>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 10px;margin-top:12px}
-.aning .report-index a{font-size:14px;color:#123d68;line-height:1.45;min-height:42px;padding:6px 4px;border-radius:8px}
-.aning .report-index a:hover,.aning .report-index a:focus-visible{background:white;color:#1251ab}
-.aning .report-index span{font-size:12px;font-weight:700;color:#ad4c0b}
-.aning .sample-count a{display:block;color:#1758ab;line-height:1.45;padding:4px 0}
-.aning .sample-count small{display:block;font-size:12px}
-.aning .locked-team{display:grid;gap:12px;margin:20px 0}
-.aning .locked-entry{display:flex;gap:18px;padding:18px;align-items:center;background:#f6f9fd;border:1px solid #e1e9f1;border-radius:14px}
-.aning .locked-entry p{margin:4px 0;line-height:1.55;font-size:14px}
-.aning .locked-entry a{color:#1556ab;font-weight:700;font-size:14px;width:fit-content;padding:6px 0}
-.aning .anonymous{position:relative;display:grid;place-items:center;flex:0 0 72px;height:84px;background:#dfe8f2;color:#6382a2;border-radius:12px}
-.aning .anonymous img{border-radius:12px;width:72px;height:84px}
-.aning .anonymous .seal{position:absolute;right:0;bottom:0;color:white;background:#133d66;padding:5px;border-radius:50%}
-.aning .upgrade-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
-.aning .upgrade-actions>*{justify-content:center;border-radius:10px;border:1px solid #ffffff9c;min-height:48px;padding:10px 18px;color:white;font-weight:600;font-size:15px;line-height:1.4}
-.aning .upgrade-actions>a:first-child{border-color:#ffac58;background:#ffac58;color:#402306}
-.aning .upgrade-actions>*:hover{box-shadow:0 0 0 2px white}
-@media(max-width:760px){
- .aning .report-index>div{grid-template-columns:repeat(2,minmax(0,1fr))}
- .aning .report-index{padding:14px}
- .aning .locked-entry{padding:12px;gap:12px}
- .aning .upgrade-actions>*{width:100%}
+@media (min-width: 1151px) and (min-height: 441px) {
+  .aning {
+    padding-top: 25px;
+  }
+  .aning section > h2 {
+    min-height: 26.3046875px;
+  }
+  .aning h2 em {
+    font:
+      700 14px/14px Helvetica,
+      sans-serif;
+  }
+  .aning h2 small {
+    color: #9ca3af;
+  }
+  .aning .disclosure {
+    color: #9ca3af;
+    font:
+      400 14px/24px 'PingFang SC',
+      sans-serif;
+    min-height: 48px;
+  }
+  .aning #specialists > .panel {
+    gap: 12.5px;
+  }
+  .aning #budget th[scope='rowgroup'] {
+    min-width: 94px;
+  }
+  .aning #budget td:nth-last-child(2),
+  .aning #budget td:nth-last-child(3) {
+    white-space: nowrap;
+  }
+  .aning .coverage .legend {
+    font-size: 12px;
+    line-height: 16px;
+    gap: 4px 16px;
+  }
 }
-@media print{.aning .report-index,.aning .upgrade-actions,.whatsapp-contact{display:none!important}}
+.aning .legend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.aning .coverage tbody tr {
+  background: #fff;
+}
+.aning .coverage .sample-count td {
+  padding-block: 3px;
+}
+.aning .coverage .sample-count small {
+  font-size: 11px;
+  line-height: 14px;
+}
+.aning .coverage .chart-key {
+  line-height: 1;
+}
+.aning .comparison-values .info b {
+  line-height: 14px;
+}
+@media (min-width: 1151px) and (min-height: 441px) {
+  .aning .coverage .comparison-values .info {
+    min-height: 185px;
+  }
+  .aning .comparison-chart svg {
+    height: 359px;
+  }
+  .aning .coverage .legend {
+    line-height: 14px;
+  }
+}
+.aning .path-intro h3,
+.aning #family h3,
+.aning #upgrade > .panel > h3 {
+  line-height: 20px;
+}
+.aning .path-intro p,
+.aning .family-intro {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1;
+  color: #6b7280;
+}
+.aning .family-intro {
+  margin-bottom: 16px;
+}
+.aning .upgrade-badge {
+  justify-self: start;
+  padding: 5px 12px;
+  border-radius: 24px;
+  color: #f9b076;
+  background: #dd6b2026;
+  border: 1px solid #dd6b2066;
+}
+.aning .cover .records {
+  padding: 24px;
+}
+.aning .cover .records p + p {
+  margin-top: 16px;
+}
+.aning .cover .grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.aning #upgrade .grid .card p {
+  margin-top: 8px;
+}
+.aning #upgrade .note {
+  padding: 24px;
+}
+@media (max-width: 700px) {
+  .aning .cover .grid {
+    grid-template-columns: 1fr;
+  }
+}
+.aning .score-detail ul {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  margin: 12px 0;
+  list-style: none;
+}
+.aning .score-detail li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.aning .question-list,
+.aning .wait-list,
+.aning .timeline-list {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.aning .question-list {
+  gap: 12px;
+}
+.aning #faq .panel {
+  gap: 16px;
+}
+.aning #materials {
+  border-color: #f1f5f9;
+}
+.aning .family-intro {
+  margin-bottom: 0;
+}
+.aning .cover,
+.aning .ringPanel {
+  gap: 0;
+}
+.aning .cover {
+  border: none;
+}
+.aning .cover > * + * {
+  margin-top: 16px;
+}
+.aning .wait-caption,
+.aning .service-intro {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #6b7280;
+}
+.aning .wait:has(div:empty) div {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .aning .timeline-list {
+    min-height: 244px;
+  }
+  .aning .packages {
+    min-height: 460px;
+  }
+  .aning :is(#upgrade, #services) .note {
+    min-height: 124px;
+  }
+  .aning #upgrade .grid {
+    min-height: 201px;
+  }
+  .aning .disclosure {
+    min-height: 48px;
+    display: grid;
+    place-items: center;
+  }
+}
+.aning .materials-grid {
+  display: grid;
+  gap: 16px;
+}
+.aning .materials-grid .metric {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f9fafb;
+  font-size: 14px;
+  line-height: 20px;
+}
+.aning .materials-grid em {
+  font:
+    600 12px/16px 'PingFang SC',
+    sans-serif;
+  margin: 0;
+}
+.aning .materials-grid p {
+  font-size: 12px;
+  line-height: 18px;
+  margin-top: 2px;
+}
+.aning .parts .swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.aning .parts p:not(.note) {
+  align-items: center;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 500;
+  background: #f9fafb;
+  border: 1px solid #e5eaef;
+  border-radius: 12px;
+  padding: 17px 16px;
+}
+.aning .parts b {
+  font-size: 12px;
+  font-weight: 500;
+}
+.aning .parts h3 {
+  margin-bottom: 8px;
+}
+.aning .parts p.note {
+  margin-top: 8px;
+}
+.aning .family .card {
+  padding: 15px 0;
+  display: grid;
+  gap: 12px;
+}
+.aning .family .card b {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+}
+.aning .family .card p {
+  margin: 0;
+  color: #4b5563;
+  font-size: 14px;
+  line-height: 1.4;
+}
+@media (min-width: 1151px) {
+  .aning .materials-grid .metric:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
+  .aning .packages {
+    gap: 24px;
+  }
+  .aning .service-intro,
+  .aning .wait-caption {
+    line-height: 1;
+  }
+  .aning .panel > h3,
+  .aning .parts h3 {
+    line-height: 1;
+  }
+  .aning .family .card p {
+    line-height: 1;
+  }
+}
+.aning .coverage td.schedule-note {
+  white-space: normal;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.aning .timeline-list {
+  max-width: 856px;
+  gap: 20px;
+}
+.aning .timeline {
+  padding-block: 4px;
+  display: grid;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1;
+}
+.aning .timeline em {
+  top: 0;
+  font:
+    600 12px/18px 'PingFang SC',
+    sans-serif;
+}
+.aning .timeline:not(:last-child)::before {
+  position: absolute;
+  content: '';
+  left: 12px;
+  top: 24px;
+  bottom: -20px;
+  border-left: 1px solid #ffedd5;
+}
+.aning .timeline p {
+  font-size: 14px;
+  color: #4b5563;
+  margin: 0;
+}
+@media (max-width: 1150px) {
+  .aning .timeline {
+    line-height: 1.45;
+  }
+}
+.aning .timeline {
+  padding-block: 2px;
+}
+.aning .materials-grid .metric {
+  padding-block: 13px;
+}
+.aning .coverage th:first-child {
+  min-width: 98px;
+}
+.aning .bars .scale {
+  display: none;
+}
+.aning .bars + p {
+  font-size: 12px;
+  line-height: 19.5px;
+  color: #64748b;
+}
+@media (min-width: 1151px) {
+  .aning .bars {
+    position: relative;
+    padding: 30px 5% 0 9%;
+    min-height: 341px;
+    background: none;
+    align-items: start;
+    gap: 5.7%;
+  }
+  .aning .bars .scale {
+    display: flex;
+    position: absolute;
+    inset: 24px auto auto 0;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 292px;
+    color: #666;
+    line-height: 12px;
+    font-size: 12px;
+  }
+  .aning .bars > div {
+    display: grid;
+    justify-items: center;
+    grid-template-rows: 280px auto;
+    position: relative;
+  }
+  .aning .bars i {
+    align-self: end;
+    max-width: 180px;
+    margin: 0;
+  }
+  .aning .bars b {
+    position: absolute;
+    bottom: calc(100% - 280px + var(--bar-height) + 6px);
+    font-size: 16px;
+    line-height: 16px;
+  }
+  .aning .bars strong {
+    font-size: 12px;
+    line-height: 16px;
+    margin-top: 8px;
+  }
+  .aning .offer {
+    gap: 8px;
+  }
+  .aning .offer p {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+.aning #upgrade .panel > p {
+  min-height: 48px;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 24px;
+}
+.aning #upgrade .scroll,
+.aning #upgrade .card,
+.aning #upgrade .note {
+  border-radius: 16px;
+}
+.aning #upgrade table {
+  table-layout: fixed;
+  font-size: 14px;
+}
+.aning #upgrade thead th:not(:last-child) {
+  width: 30.41825%;
+}
+.aning #upgrade :is(th, td) {
+  height: 53px;
+  padding: 12px 16px;
+}
+.aning #upgrade tbody tr {
+  background: white;
+}
+.aning #upgrade tbody td:last-child {
+  background: #f8fafc;
+  font-weight: 600;
+}
+.aning #upgrade .grid {
+  align-items: start;
+}
+.aning #upgrade .grid .card {
+  padding: 24px;
+}
+.aning #upgrade .grid .card h3 {
+  width: fit-content;
+  border-radius: 20px;
+  padding: 7px 12px;
+  background: #edf3f7;
+  font-size: 12px;
+  line-height: 12px;
+  margin-bottom: 16px;
+}
+.aning #upgrade .grid .card:last-child h3 {
+  color: white;
+  background: #dd6b20;
+}
+.aning #upgrade .grid .card p {
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1;
+  margin-top: 12px;
+}
+.aning #upgrade .grid .card:first-child p:first-of-type {
+  border-top: 1px solid #e5eaef;
+  padding-top: 16px;
+}
+.aning #upgrade .note p {
+  margin-top: 12px;
+}
+
+.aning .unlock .locked-fields img {
+  width: 14px;
+  height: 14px;
+}
+.aning .unlock a img {
+  width: 17px;
+  height: 17px;
+}
+.aning .roles.criteria {
+  gap: 12px;
+}
+.aning .criteria .card {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 16px;
+  background: #f9fafb;
+  border-radius: 16px;
+  align-items: center;
+  min-height: 101px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.aning .criteria em {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  font:
+    600 12px/16px 'PingFang SC',
+    sans-serif;
+}
+.aning .criteria p {
+  font-size: 12px;
+  line-height: 19.5px;
+}
+.aning .locked-entry {
+  border-radius: 24px;
+}
+.aning .locked-team {
+  display: grid;
+  gap: 13px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.aning .expert-role {
+  font-size: 12px;
+  line-height: 18px;
+  color: #9ca3af;
+}
+.aning .expert-role h3 {
+  font-size: 14px;
+  line-height: 20px;
+  margin-bottom: 8px;
+}
+.aning .specialist ul {
+  border-top: 1px solid #f1f5f9;
+  padding-top: 16px;
+}
+@media (min-width: 1151px) {
+  .aning .locked-entry {
+    min-height: 478px;
+  }
+  .aning .specialist li {
+    line-height: 24px;
+  }
+}

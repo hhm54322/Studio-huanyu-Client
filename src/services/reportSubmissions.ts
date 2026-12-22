@@ -173,7 +173,7 @@ export type AdvancedCareInsights = {
 }
 
 export type GeneratedReport = {
-  expertPreviews?: Array<{ role: string; department: string; locked: true; upgrade: string; portrait: string | null }>
+  expertPreviews?: Array<{ hospitalIndex?: number; role: string; department: string; locked: true; upgrade: string; portrait: string | null }>
   aning?: import("./aning").AningReport
   id: string
   date: string

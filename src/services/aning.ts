@@ -14,7 +14,23 @@ export type AningReport = {
   alert?: string
   budget: {
     disease: string
+    scoreBasis?: {
+      version: 1
+      checks: Record<
+        | 'site'
+        | 'domesticStudy'
+        | 'tariff'
+        | 'secondIssuer'
+        | 'publication'
+        | 'language'
+        | 'timing'
+        | 'request'
+        | 'records',
+        boolean
+      >
+    }
     score: number
+    factors?: { access: number; pathway: number; logistics: number; readiness: number }
     message: string
     next: string
     uncertainty: string
@@ -32,6 +48,7 @@ export type AningReport = {
     medical: Array<{ item: string; chartLabel?: string; cny: [number, number] | null; note: string }>
     living: Array<{ item: string; cny: [number, number] | null; note: string }>
     costAdvice: string
+    patientReminders?: string[]
     reminders: Array<string>
   }
   world: {
