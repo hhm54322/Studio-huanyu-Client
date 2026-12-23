@@ -15,7 +15,7 @@ export function mid(r: Range) {
 export function amount(r: Range, unit = 'CNY') {
   if (!r) return ''
   return (
-    unit + ' ' + r.map((n) => Math.round(n).toLocaleString('en-US')).join(' – ')
+    unit + ' ' + [...new Set(r.map((n) => Math.round(n).toLocaleString('en-US')))].join(' – ')
   )
 }
 // Preserve historical wording and partial amounts; never infer a missing currency.

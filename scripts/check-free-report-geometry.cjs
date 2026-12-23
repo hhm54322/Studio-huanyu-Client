@@ -31,6 +31,69 @@ async function check() {
     await p.goto('http://127.0.0.1:' + port + '/report?submissionNo=demo&lang=zh')
     await p.waitForSelector('.aning header')
     await p.evaluate(() => document.fonts.ready)
+    await p.evaluate(() =>
+      Promise.all(Array.from(document.querySelectorAll('.aning img'), (img) => img.decode())),
+    )
+    // Figma character overrides (2998–3013, 3042, 3049, 3159, 3682, 4238).
+    // Checking the parent box alone misses a change in colour within the same line.
+    const textRuns = await p.evaluate(() => {
+      const rules = [
+        ['.summary p', '#9ca3af', '400', '14px', '24px'],
+        ['.field-label', '#6b7280', '400', '14px', '20px'],
+        ['.metadata > span > span', '#13202a', '400', '14px', '20px'],
+        ['aside strong', '#dd6b20', '600', '60px', '60px'],
+        ['.score-unit', '#6b7280', '600', '16px', '24px'],
+        ['aside p', '#9ca3af', '400', '14px', '14px'],
+        ['.intro h3', '#13202a', '500', '18px', '18px'],
+        ['.intro .message', '#4b5563', '400', '14px', '24px'],
+        ['.intro b', '#dd6b20', '600', '14px', '24px'],
+        ['.intro a', '#2563eb', '600', '14px', '24px'],
+        ['.metrics small:first-child', '#6b7280', '500', '14px', '14px'],
+        ['.metrics small:last-child', '#9ca3af', '400', '12px', '18px'],
+        ['.parts .note b', '#dd6b20', '600', '12px', '20px'],
+        ['.hospital .note b', '#dd6b20', '600', '14px', '24px'],
+        ['.hospital > p:not(.note) b', '#13202a', '600', '14px', '24px'],
+        ['#upgrade .grid .card p b', '#13202a', '500', '14px', '14px'],
+      ]
+      return rules.flatMap(([selector, color, ...font]) => {
+        const expected = [
+          'rgb(' +
+            color
+              .slice(1)
+              .match(/../g)
+              .map((v) => parseInt(v, 16))
+              .join(', ') +
+            ')',
+          ...font,
+        ]
+        return [...document.querySelectorAll('.aning ' + selector)].map((el) => {
+          const style = getComputedStyle(el)
+          return {
+            selector,
+            expected,
+            actual: [style.color, style.fontWeight, style.fontSize, style.lineHeight],
+          }
+        })
+      })
+    })
+    assert.deepEqual(await p.locator('.aning .field-label').allTextContents(), [
+      '病例：',
+      '患者代号：',
+      '报告编号：',
+      '汇率参考：',
+    ])
+    assert.equal(await p.locator('.aning aside p').innerText(), '来华就医可行性评分')
+    assert.equal(await p.locator('.aning aside details').count(), 0)
+    assert.equal(await p.locator('.aning .score-unit').innerText(), '/ 100分')
+    assert.deepEqual(await p.locator('.aning .intro b').allTextContents(), [
+      '报告看完之后：',
+      '唯一还不确定的是什么：',
+    ])
+    assert.equal(await p.locator('.aning aside').evaluate((el) => el.offsetHeight), 166)
+    assert.deepEqual(
+      textRuns.filter((r) => r.actual.join() !== r.expected.join()),
+      [],
+    )
     const stats = await p.evaluate((source) => {
       const ref = document.createElement('div')
       ref.style = 'position:fixed;left:-4000px;top:0;width:1120px;display:flex;flex-direction:column;gap:24px'
@@ -191,7 +254,7 @@ async function check() {
     }, source)
 
     const max = Math.max(...stats.map((s) => s.max), ...inner.map((row) => row[4]))
-    console.log(JSON.stringify({ max, stats, inner }, null, 2))
+    console.log(JSON.stringify({ max, stats, inner, textRuns }, null, 2))
     assert(max < 1, 'Geometry outside 1% tolerance')
   } finally {
     await browser.close()

@@ -194,7 +194,7 @@ export type GeneratedReport = {
     follow: string
     recommended?: boolean
   }>
-  score: number
+  score: number | null
   advantages: Array<{ label: string; value: string }>
   concerns: Array<{ concern: string; solution: string }>
   hospitals: Array<{

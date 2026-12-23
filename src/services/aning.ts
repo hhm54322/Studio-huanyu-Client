@@ -15,6 +15,11 @@ export type AningReport = {
   budget: {
     disease: string
     scoreBasis?: {
+      version: 2 | 3 | 4
+      detail?: Record<string, Record<string, number>>
+      status: 'scored' | 'insufficient' | 'urgent' | 'mismatch'
+      checks: Record<'site' | 'technology' | 'pathway' | 'tariff' | 'secondIssuer' | 'timing' | 'international', boolean>
+    } | {
       version: 1
       checks: Record<
         | 'site'
@@ -29,12 +34,35 @@ export type AningReport = {
         boolean
       >
     }
-    score: number
-    factors?: { access: number; pathway: number; logistics: number; readiness: number }
+    score: number | null
+    factors?: Record<'access' | 'technology' | 'pathway' | 'cost' | 'timing' | 'support', number> | { access: number; pathway: number; logistics: number; readiness: number }
     message: string
     next: string
     uncertainty: string
     stay: string
+    schedule?: {
+      trips: [number, number][]
+      dailyLiving?: boolean
+      reference?: {
+        range: [number, number]
+        unit: 'day' | 'week' | 'month'
+        series: boolean
+        staged: boolean
+        healing?: boolean
+        study: boolean
+      }
+      arrival: [number, number] | null
+      treatmentDays: [number, number] | null
+      continuous: boolean
+    }
+    guide?: {
+      courseTitle: string
+      timingLabels?: string[]
+      captions: string[]
+      faq: [string, string][]
+      family: [string, string][]
+      serviceIntro: string[]
+    }
     firstVisit: string
     course: string
     standard: string
