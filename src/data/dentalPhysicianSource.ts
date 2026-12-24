@@ -60,7 +60,7 @@ export function createDentalPhysicianMatching(ids: number[]) {
     // The preview and detail tab share the physician's actual case collection.
     // Figma illustrations and numeric case counts are not clinical case data.
     const preview = dentalPhysicianCases(doctor)[0]
-    const hasCases = Boolean(doctor.sourceProfile || preview)
+    const hasCases = Boolean(preview)
     const previewPanel = at('2294:7088')
     const sourceGap = at('2294:7093').y - previewPanel.y - previewPanel.height
     const removedHeight = hasCases ? 0 : previewPanel.height + sourceGap
@@ -72,8 +72,8 @@ export function createDentalPhysicianMatching(ids: number[]) {
       resize(at('2294:7098'), { y: at('2294:7098').y - removedHeight })
     }
     if (preview) text('2294:7089', preview.title)
-    if (!doctor.sourceProfile) for (const [index, id] of ['2294:7091', '2294:7092'].entries()) {
-      const image = preview?.images.filter(item => item.src.trim())[index]
+    for (const [index, id] of ['2294:7091', '2294:7092'].entries()) {
+      const image = dentalPhysicianCases(doctor)[index]?.images[0]
       at(id).visible = Boolean(image)
       at(id).css += `;background-image:${image ? `url(${JSON.stringify(image.thumbnail || image.src)})` : 'none'};`
     }

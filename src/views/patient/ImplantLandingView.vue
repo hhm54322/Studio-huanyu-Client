@@ -191,13 +191,11 @@ onBeforeUnmount(() => {
 </div></div>
 </div>
 
-<footer><div class="wrap">
-  <div class="flogo">Univadoc</div>
+<div class="implant-contact"><div class="wrap">
   <p><a v-bind="link('social')" target="_blank" rel="noopener noreferrer">Univadoc · WhatsApp</a> · <button class="ask" type="button" @click="askAning">{{ t('conversion.navigation.ask') }}</button></p>
   <p>{{ copy.foot2 }}</p>
   <p class="disc">{{ copy.disc }}</p>
-  <p>© Univadoc. <span>{{ copy.rights }}</span></p>
-</div></footer>
+</div></div>
 
 <a class="float" id="floatBtn" ref="floating" :class="{ expanded }" @click="expandOnTouch" v-bind="link('sticky')" target="_blank" rel="noopener noreferrer" :aria-label="copy.float">
   <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"></path></svg>
@@ -320,10 +318,9 @@ h2::after{content:"";display:block;width:56px;height:4px;border-radius:4px;backg
 .final .cta{margin:24px auto 0}
 .final .cta-sub{margin-left:auto;margin-right:auto}
 .phone{display:inline-flex;gap:8px;align-items:center;background:#fff;border-radius:999px;padding:15px 26px;font-weight:850;font-size:17.5px;color:var(--navy);margin-top:18px;min-height:54px}
-footer{background:var(--navy);color:#cfe0ee;padding:30px 0 36px;font-size:13.5px}
-footer .flogo{color:#fff;font-weight:850;font-size:20px;margin-bottom:10px}
-footer p{margin-top:6px}
-footer .disc{opacity:.72;font-size:12px;margin-top:14px;max-width:760px}
+.implant-contact{background:var(--navy);color:#cfe0ee;padding:30px 0 36px;font-size:13.5px}
+.implant-contact p{margin-top:6px}
+.implant-contact .disc{opacity:.72;font-size:12px;margin-top:14px;max-width:760px}
 /* floating side tab: collapsed icon at right edge, expands on hover/tap/focus */
 .float{position:fixed;right:0;top:56%;transform:translateY(-50%);z-index:60;display:flex;align-items:center;background:linear-gradient(180deg,#2bc765,#1cab52);color:#fff;font-weight:850;font-size:16.5px;padding:15px 14px 15px 16px;border-radius:18px 0 0 18px;box-shadow:-8px 12px 30px rgba(20,140,70,.38);min-height:62px}
 .float svg{width:32px;height:32px;flex:none}
@@ -372,7 +369,7 @@ section{padding:36px 0 6px}
 .step{padding:15px}
 .final{margin-top:38px;padding:40px 0 44px}
 .phone{font-size:16px;padding:14px 20px;max-width:100%;text-align:center}
-footer{padding:26px 0 30px}
+.implant-contact{padding:26px 0 30px}
 .float{padding:13px 11px 13px 14px;min-height:58px;border-radius:16px 0 0 16px;font-size:16px}
 .float svg{width:30px;height:30px}
 }

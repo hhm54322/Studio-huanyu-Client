@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DentalCaseGrid from '@/components/common/DentalCaseGrid.vue'
 import { useSiteCopy } from '@/i18n/siteCopy'
 const { tx, tf } = useSiteCopy()
 
@@ -463,9 +464,9 @@ onBeforeUnmount(() => {
             <button ref="modalCloseButton" type="button" class="dental-modal-close" :aria-label="tx('关闭医生详情')" @click="closeDoctor"><img src="/images/figma/doctor-modal-close.svg" alt="" /></button>
             <h2>{{ tx("医生详情") }}</h2>
             <header class="dental-modal-profile"><div class="dental-modal-profile__portrait"><img :src="selectedDoctor.portrait" :alt="tx(selectedDoctor.name)" /></div><div class="dental-modal-profile__details"><div class="dental-modal-profile__identity"><h3>{{ tx(selectedDoctor.name) }}</h3><p>{{ tx(selectedDoctor.title) }}</p></div><span><img src="/images/figma/doctor-modal-hospital.svg" alt="" />{{ tx(selectedDoctor.hospital) }}</span><small><img src="/images/figma/doctor-modal-experience.svg" alt="" />{{ tx(displayDentalExperience(selectedDoctor.experience)) }}</small></div></header>
-            <nav class="dental-modal-tabs"><button type="button" :class="{ active: doctorTab === 'profile' }" @click="doctorTab = 'profile'">{{ tx('医生简介') }}</button><button v-if="dentalPhysicianCases(selectedDoctor).length" type="button" :class="{ active: doctorTab === 'cases' }" @click="doctorTab = 'cases'">{{ tx('案例集') }}</button><button v-if="selectedDoctor.reviews.length" type="button" :class="{ active: doctorTab === 'reviews' }" @click="doctorTab = 'reviews'">{{ tx('患者评价') }}</button></nav>
+            <nav class="dental-modal-tabs"><button type="button" :class="{ active: doctorTab === 'profile' }" @click="doctorTab = 'profile'">{{ tx('医生简介') }}</button><button v-if="dentalPhysicianCases(selectedDoctor).length" type="button" :class="{ active: doctorTab === 'cases' }" @click="doctorTab = 'cases'">{{ tx('案例集') }} · {{ dentalPhysicianCases(selectedDoctor).length }}</button><button v-if="selectedDoctor.reviews.length" type="button" :class="{ active: doctorTab === 'reviews' }" @click="doctorTab = 'reviews'">{{ tx('患者评价') }}</button></nav>
             <div v-if="doctorTab === 'profile'" class="dental-modal-panel"><p>{{ tx(selectedDoctor.bio || selectedDoctor.specialty) }}</p><template v-if="selectedDoctor.credentials.length"><h4>{{ tx('专业资质') }}</h4><ul><li v-for="credential in selectedDoctor.credentials" :key="credential"><img src="/images/figma/doctor-modal-credential.svg" alt="" />{{ tx(credential) }}</li></ul></template></div>
-            <div v-else-if="doctorTab === 'cases'" class="dental-modal-list dental-modal-list--cases"><article v-for="item in dentalPhysicianCases(selectedDoctor)" :key="item.id"><b>{{ tx(item.title) }}</b><p v-if="item.description">{{ tx(item.description) }}</p><img v-for="picture in item.images" :key="picture.src" :src="picture.thumbnail || picture.src" :alt="tx(picture.alt)" style="max-width:100%;height:auto" /></article></div>
+            <DentalCaseGrid v-else-if="doctorTab === 'cases'" :cases="dentalPhysicianCases(selectedDoctor)" />
             <div v-else class="dental-modal-list dental-modal-list--reviews"><article v-for="review in selectedDoctor.reviews" :key="review.content"><h3>{{ tx(review.service) }}</h3><p>{{ tx(review.content) }}</p><small>{{ tx(review.source) }}</small></article></div>
           </section>
         </div>

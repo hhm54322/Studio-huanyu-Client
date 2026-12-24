@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DentalCaseGrid from '@/components/common/DentalCaseGrid.vue'
 import { loadDentalDetail } from '@/data/dentalFigmaDetails'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import HomeSourceNode, { type HomeSourceAction, type HomeSourceNodeData as SourceNode } from './HomeSourceNode.vue'
@@ -152,11 +153,11 @@ onBeforeUnmount(()=>{disposed=true;tabRequest++;window.removeEventListener('resi
           <button type="button" class="mobile-dental-close" data-dialog-close :aria-label="tx('关闭医生详情')" @click="emit('close')">×</button>
           <h2 id="dental-source-dialog-title">{{tx('医生详情')}}</h2>
           <header class="mobile-dental-identity"><img :src="mobileDoctor.portrait" :alt="tx(mobileDoctor.name)" /><div><strong>{{tx(mobileDoctor.name)}}</strong><p>{{tx(mobileDoctor.title)}}</p><p>{{tx(mobileDoctor.hospital)}} · {{tx(mobileDoctor.experience)}}</p></div></header>
-          <nav class="mobile-dental-tabs" role="tablist" :aria-label="tx('医生资料')"><button v-for="(tab,index) in mobileTabs" :key="tab" :id="`dental-source-tab-${index}`" type="button" role="tab" :aria-selected="active===index" @click="changeTab(index)">{{tx(tab)}}</button></nav>
+          <nav class="mobile-dental-tabs" role="tablist" :aria-label="tx('医生资料')"><button v-for="(tab,index) in mobileTabs" :key="tab" :id="`dental-source-tab-${index}`" type="button" role="tab" :aria-selected="active===index" @click="changeTab(index)">{{tx(tab)}}{{ index===2 ? ' · '+dentalPhysicianCases(mobileDoctor).length : '' }}</button></nav>
           <div class="mobile-dental-body" role="tabpanel">
             <template v-if="active===0"><p>{{tx(mobileDoctor.bio||mobileText('2294:7790'))}}</p><h3>{{tx('专业资质')}}</h3><ul><li v-for="id in ['2294:7799','2294:7805','2294:7811','2294:7817']" :key="id">{{tx(mobileText(id))}}</li></ul></template>
             <template v-else-if="active===1"><article v-for="item in dentalPhysicianTreatment" :key="item.title"><h3>{{tx(item.time)}} · {{tx(item.title)}}</h3><p>{{tx(item.description)}}</p></article></template>
-            <template v-else-if="active===2"><article v-for="item in dentalPhysicianCases(mobileDoctor)" :key="item.id"><h3>{{tx(item.title)}}</h3><p v-if="item.description">{{tx(item.description)}}</p><img v-for="pic in item.images" :key="pic.src" :src="pic.thumbnail||pic.src" :alt="tx(pic.alt)" /></article></template>
+            <DentalCaseGrid v-else-if="active===2" :cases="dentalPhysicianCases(mobileDoctor)" />
             <template v-else-if="active===3"><article v-for="row in [['231:1464','231:1465','231:1471'],['231:1479','231:1480','231:1486'],['231:1494','231:1495','231:1501']]" :key="row[0]"><h3>{{tx(mobileText(row[0]!))}}</h3><p>{{tx(mobileText(row[1]!))}}</p><small>{{tx(mobileText(row[2]!))}}</small></article></template>
             <template v-else><article v-for="item in dentalPhysicianServices" :key="item.title"><h3>{{tx(item.title)}}</h3><p>{{tx(item.description)}}</p></article></template>
           </div>

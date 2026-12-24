@@ -50,7 +50,9 @@ function measureSourceFooter() {
   const anchor = main?.querySelector<HTMLElement>('[data-source-footer-placeholder]')?.parentElement
   if (!main || !anchor) { sourceFooterOverlap.value = 0; return }
   const mainBox = main.getBoundingClientRect(), anchorBox = anchor.getBoundingClientRect()
-  sourceFooterOverlap.value = Math.max(0, Math.min(anchorBox.height, mainBox.bottom - anchorBox.top))
+  // Dental canvases can reserve extra space after the anchor at wide viewport sizes.
+  const reserved = mainBox.bottom - anchorBox.top
+  sourceFooterOverlap.value = Math.max(0, dentalPage.value ? reserved : Math.min(anchorBox.height, reserved))
 }
 function scheduleFooterMeasure() { if (!footerFrame) footerFrame = requestAnimationFrame(measureSourceFooter) }
 function watchFooterAnchor() {
@@ -97,6 +99,7 @@ onBeforeUnmount(() => {
       'patient-shell--hospitals': sourceDirectory,
       'patient-shell--cases': route.path === '/cases',
       'patient-shell--dental': dentalPage,
+      'patient-shell--dental-footer': dentalPage || implantLanding || route.name === 'patient-dental-implant',
       'patient-shell--insurance': route.path === '/insurance',
       'patient-shell--cost': route.path === '/cost' || route.path === '/cost-generated',
       'patient-shell--revision-source': revisionSource,
@@ -108,7 +111,7 @@ onBeforeUnmount(() => {
       <h1 v-if="missingHeading && seo.indexable" data-page-heading class="sr-only">{{ seo.title.split(' | ')[0] }}</h1>
       <RouterView :key="route.name === 'patient-professional-report' ? String(route.query.sourceSubmissionNo||'')+':'+String(route.query.submissionNo||'') : undefined" />
     </main>
-    <PatientFooter v-if="!implantLanding" :style="{ marginTop: `-${sourceFooterOverlap}px` }" />
+    <PatientFooter :style="{ marginTop: `-${sourceFooterOverlap}px` }" />
     <ConsultationPanel />
     <WhatsAppContact v-if="!implantLanding" :home-revision="route.name === 'patient-home'" />
     <div v-if="app.localeLoadError" class="patient-language-error" role="alert">{{ tx(app.localeLoadError) }}</div>
@@ -138,6 +141,20 @@ onBeforeUnmount(() => {
   .patient-shell--source-article :deep(.content-article),
   .patient-shell--revision-source :deep(.implant-page),
   .patient-shell--revision-source :deep(.news-page) { margin-top:-64px; }
+}
+.patient-shell--dental :deep(#site-footer) { position:relative; z-index:1; }
+/* Reserve the part of the footer row covered by fixed consultation controls. */
+@media (min-width:561px) {
+  .patient-shell--dental-footer :deep(.footer-bottom-row) {
+    padding-inline-end:clamp(0px, (1216px - 100vw) / 2 + 248px, 224px);
+    flex-wrap:wrap;
+    row-gap:12px;
+  }
+}
+/* Keep the old anchor measurable for sticky actions without painting over PatientFooter. */
+.patient-shell--dental :deep([data-figma-name="Footer"]:has(> [data-source-footer-placeholder])) {
+  visibility:hidden!important;
+  pointer-events:none!important;
 }
 .patient-shell--dental :deep(.dental-project-source [data-figma-name="Header"]),
 .patient-shell--dental :deep(.dental-desktop-flow [data-figma-name="Header"]),
