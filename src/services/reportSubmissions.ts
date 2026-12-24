@@ -172,6 +172,63 @@ export type AdvancedCareInsights = {
   disclaimer: string
 }
 
+export type ReportComparisonSource = {
+  id: string
+  title: string
+  verifiedOn: string
+  url?: string
+}
+
+export type ReportComparisonQuote = {
+  id: string
+  scopeId: string
+  scope: string
+  currency: string
+  min: number
+  max: number
+  sourceId: string
+  items?: Array<{ group: 'medical' | 'support' | 'living'; label: string; min: number; max: number }>
+}
+
+export type ReportTreatmentComparison = {
+  id: string
+  region: string
+  treatment: string
+  population: string
+  hospital?: string
+  city?: string
+  technologySummary?: string
+  sourceId: string
+  quote?: ReportComparisonQuote
+  wait?: {
+    from: 'records_received' | 'preassessment_approved'
+    to: 'first_consultation' | 'treatment_start'
+    unit: 'calendar_days' | 'business_days'
+    min: number
+    max: number
+    sourceId: string
+  }
+  outcome?: { metric: string; horizonMonths: number; value: string; sourceId: string }
+  assessment?: { reason: string; missingInformation?: string[] }
+}
+
+export type ReportCareTeam = {
+  id: string
+  hospital: string
+  optionIds: string[]
+  acceptanceStatus: 'pending'
+  roles: Array<{
+    step: string
+    department: string
+    role: string
+    responsibility: string
+    clinician?: string
+    sourceId: string
+  }>
+}
+
+export type ReportComparisonAxis = 'cost' | 'wait' | 'technology' | 'outcome' | 'experience'
+
 export type GeneratedReport = {
   expertPreviews?: Array<{ hospitalIndex?: number; role: string; department: string; locked: true; upgrade: string; portrait: string | null }>
   aning?: import("./aning").AningReport
@@ -240,6 +297,14 @@ export type GeneratedReport = {
   highlights: string[]
   paymentAndInsurance?: string[]
   layoutSections?: ReportLayoutSection[]
+  treatmentComparisons?: ReportTreatmentComparison[]
+  careTeams?: ReportCareTeam[]
+  comparisonSources?: ReportComparisonSource[]
+  radarComparison?: {
+    rubricVersion: string
+    series: Array<{ optionId: string; scores: Record<ReportComparisonAxis, { value: number | null; sourceIds: string[] }> }>
+  }
+  verifiedBudget?: { optionId: string; quoteId: string }
   disclaimer: string
   generatedBy: 'llm' | 'rules'
   freeAssessmentVersion?: 1
