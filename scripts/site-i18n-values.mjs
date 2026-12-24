@@ -14,6 +14,8 @@ export function copyNumbers(text) {
   .replace(/第([一二三四五六七八九十]{1,3})、([一二三四五六七八九十]{1,3})(?=届|版)/gu, (_, first, second) => `${numeralValue(first)},${numeralValue(second)}`)
   .replace(/第([一二三四五六七八九十]{1,3})(?=届|期|版)/gu, (_, numeral) => String(numeralValue(numeral)))
   .replace(/([一二三四五六七八九十]{1,3})(?=届|版)/gu, (_, numeral) => String(numeralValue(numeral)))
+  // A single ten-thousand unit applies to both endpoints of a yuan range.
+  .replace(/¥(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)万/gu, '¥$1万-$2万')
   .replace(
     /(\d+(?:[,，]\d{3})*(?:\.\d+)?)\s*([万萬亿億])/g,
     (_, amount, unit) => String(Number(amount.replace(/[,，]/g, '')) * (unit === '万' || unit === '萬' ? 10000 : 100000000)),
