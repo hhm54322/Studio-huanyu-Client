@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useSiteCopy } from '@/i18n/siteCopy'
 import { readArchivedSnapshot } from '@/utils/aning'
+import { isValidReportPhone } from '@/utils/reportContact'
 import FreeReportResult from '@/components/common/FreeReportResult.vue'
 const { tx, tf } = useSiteCopy()
 
@@ -485,7 +486,6 @@ const validateChineseId = (value: string) =>
   /^[1-9]\d{5}(18|19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}[\dXx]$/.test(value.trim())
 const validateOtherId = (value: string) => /^[A-Za-z0-9][A-Za-z0-9 .\-\/]{3,39}$/.test(value.trim())
 const validateEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
-const validatePhone = (value: string) => /^\+?[0-9][0-9\s\-()]{6,19}$/.test(value.trim())
 const validateDateOfBirth = (value: string) => {
   if (!value) return true
   const date = new Date(`${value}T00:00:00`)
@@ -496,7 +496,6 @@ const validateDateOfBirth = (value: string) => {
 
 const validationErrors = computed<Record<FormField, string>>(() => {
   const idNumber = form.idNumber.trim()
-  const phone = form.phone.trim()
   const email = form.email.trim()
   let idNumberError = ''
   if (!idNumber) {
@@ -516,7 +515,7 @@ const validationErrors = computed<Record<FormField, string>>(() => {
     nationality: '',
     idType: '',
     idNumber: idNumberError,
-    phone: phone && validatePhone(phone) ? '' : lt(localText.validation.phone),
+    phone: isValidReportPhone(form.phone) ? '' : lt(localText.validation.phone),
     email: email && validateEmail(email) ? '' : lt(localText.validation.email),
     city: '',
     preferredLanguage: '',

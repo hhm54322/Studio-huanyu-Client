@@ -3,6 +3,7 @@ import { computed, nextTick, reactive, ref, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ReportOrderGate from '@/components/common/ReportOrderGate.vue'
 import { useSiteCopy } from '@/i18n/siteCopy'
+import { isValidReportPhone } from '@/utils/reportContact'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
@@ -291,7 +292,6 @@ const expectedTreatmentTimeOptions = [
   { value: 'consult_only', label: '仅咨询方案，暂无赴华计划' },
 ]
 
-const phoneRegex = /^\+?[0-9][0-9\s\-()]{6,19}$/
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const fromFreeReport = computed(() => Boolean(sourceSubmissionNo.value && sourceLoadMessage.value && !sourceLoadFailed.value))
 const careNeedLabel = computed(() => {
@@ -314,7 +314,7 @@ const validationErrors = computed(() => {
   const errors: string[] = []
   if (form.fullName.trim().length < 2) errors.push('请填写姓名。')
   if (!form.gender) errors.push('请选择性别。')
-  if (form.phone.trim() && !phoneRegex.test(form.phone.trim())) errors.push('联系电话格式不正确。')
+  if (!isValidReportPhone(form.phone)) errors.push('联系电话格式不正确。')
   if (!form.email.trim() || !emailRegex.test(form.email.trim())) errors.push('请填写有效邮箱。')
   if (!form.visitPurpose) errors.push('请选择科室/就医目的。')
   if (form.careNeed === 'other' && form.careNeedOther.trim().length < 2) errors.push('请补充说明其他就医诉求。')

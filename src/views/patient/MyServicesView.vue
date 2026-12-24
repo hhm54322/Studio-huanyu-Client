@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { CalendarDays, ChevronRight, ClipboardList, Download, FileText, LayoutDashboard, MessageSquare, RefreshCw, UserRound, Wallet } from 'lucide-vue-next'
 import { useSiteCopy } from '@/i18n/siteCopy'
+import { profileForDisplay } from '@/utils/reportContact'
 import { getPortalServices, portalFile, portalLogout, type PortalServicesResponse, type ServiceDocument, type ServiceMeeting, type ServiceOrder } from '@/services/reportSubmissions'
 import ServiceDialog from './ServiceDialog.vue'
 import ServiceAttachments from './ServiceAttachments.vue'
@@ -23,8 +24,11 @@ const tabs = [
 ] as const
 const selected = computed(() => tabs.find(([key]) => route.query.tab === key) || tabs[0])
 const tab = computed(() => selected.value[0])
-const patient = computed(() => data.value?.patient)
-const reports = computed(() => data.value?.reports || [])
+const patient = computed(() => profileForDisplay(data.value?.patient))
+const reports = computed(() => (data.value?.reports || []).map(report => ({
+  ...report,
+  profile: profileForDisplay(report.profile),
+})))
 const assessments = computed(() => data.value?.tickets?.filter(t => t.type === 'assessment') || [])
 const consultations = computed(() => data.value?.tickets?.filter(t => t.type !== 'assessment') || [])
 const meetings = computed(() => data.value?.meetings || [])
@@ -53,7 +57,7 @@ const stats = computed(() => [
   { tab: 'orders', title: '服务订单', count: orders.value.length, icon: Wallet },
 ])
 const costs = ['医疗', '签证', '机票', '酒店', '陪诊地陪']
-const profileFields = { name: '姓名', gender: '性别', birth: '出生日期', nationality: '国籍', country: '国家 / 地区', city: '城市', contact: '电话', email: '邮箱', language: '首选语言', docType: '证件类型', docNo: '证件号码', need: '就医需求', complaint: '症状及病史', insurance: '保险公司', insuranceOther: '其他保险公司' }
+const profileFields = { name: '姓名', gender: '性别', birth: '出生日期', nationality: '国籍', country: '国家 / 地区', city: '城市', phone: '电话', email: '邮箱', language: '首选语言', docType: '证件类型', docNo: '证件号码', need: '就医需求', complaint: '症状及病史', insurance: '保险公司', insuranceOther: '其他保险公司' }
 const money = (value: number) => (value / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 const date = (value: string) => new Date(value).toLocaleString(locale.value)
 function go(key: string) {
