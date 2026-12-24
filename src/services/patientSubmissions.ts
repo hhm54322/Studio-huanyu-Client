@@ -1,5 +1,5 @@
-import { channelReferral } from '@/utils/channelReferral'
 import axios from 'axios'
+import { channelReferral } from '@/utils/channelReferral'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
@@ -32,7 +32,9 @@ export type ConsultationPayload = {
 }
 
 export const createConsultation = async (payload: ConsultationPayload) => {
-  const response = await api.post<SubmissionResponse>('/consultations', { ...payload, channelRef: channelReferral() })
+  const response = await api.post<SubmissionResponse>('/consultations', {
+    ...payload, channelRef: channelReferral(),
+  }, { withCredentials: true })
   return response.data
 }
 

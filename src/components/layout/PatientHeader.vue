@@ -177,6 +177,7 @@ onUnmounted(() => {
         <HomeSourceNode :node="mobileMenuSource" root fluid :actions="mobileActions" :hidden="hiddenMobileMenuNodes" :attributes="mobileMenuAttributes" @activate="onMobileAction" />
         <div class="mobile-source-news">
           <RouterLink to="/news" :data-mobile-current="mobileActivePath === '/news' || undefined">{{ tx('新闻与咨询') }}</RouterLink>
+          <RouterLink to="/my-services" :data-mobile-current="mobileActivePath === '/my-services' || undefined">{{ tx('我的服务') }}</RouterLink>
         </div>
       </nav>
     </Transition>

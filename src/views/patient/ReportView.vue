@@ -46,7 +46,7 @@ const { checkForUpdate } = useAppVersion()
 
 const defaultSelectedRegions = ['north_america', 'europe', 'southeast_asia', 'japan_korea']
 const selectedRegions = ref<string[]>([...defaultSelectedRegions])
-const selectedInsurance = ref<number | null>(0)
+const selectedInsurance = ref<number | null>(null)
 const generating = ref(false)
 const showReport = ref(false)
 const submissionError = ref('')
@@ -567,6 +567,7 @@ const reportSubmissionPayload = computed(() => ({
     gender: form.gender,
     dateOfBirth: form.dateOfBirth,
     nationality: form.nationality,
+    insurance: selectedInsuranceOption.value?.name || '',
     idType: form.idType,
     idNumber: form.idNumber.trim(),
     phone: form.phone.trim(),
@@ -684,7 +685,7 @@ const resetWizard = () => {
   submissionNo.value = ''
   generatedReport.value = null
   selectedRegions.value = [...defaultSelectedRegions]
-  selectedInsurance.value = 0
+  selectedInsurance.value = null
   submitAttempted.value = false
   ;(Object.keys(touched) as FormField[]).forEach((field) => {
     touched[field] = false
@@ -811,7 +812,7 @@ const resetWizard = () => {
           </div>
 
           <div>
-            <label class="mb-1.5 block text-sm font-medium text-slate-700">{{ tx("电话 *") }}</label>
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">{{ tx("电话") }}</label>
             <input
               v-model="form.phone"
               type="tel"

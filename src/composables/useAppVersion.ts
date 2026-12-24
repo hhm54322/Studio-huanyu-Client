@@ -11,7 +11,7 @@ const updateAvailable = ref(false)
 const checking = ref(false)
 let lastCheckedAt = 0
 
-const versionUrl = () => `/version.json?t=${Date.now()}`
+const versionUrl = () => `${import.meta.env.BASE_URL}version.json?t=${Date.now()}`
 
 export const useAppVersion = () => {
   const checkForUpdate = async (options: { force?: boolean } = {}) => {

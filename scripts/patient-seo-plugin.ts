@@ -6,6 +6,11 @@ import { resolve } from 'node:path'
 import { pageLanguages, pageSeo, seoDocument, seoLanguages, seoPublicPaths, localizedSeoUrl, privateQueryPattern } from '../src/seo/metadata'
 import { defaultPatientLocale, patientLocalePreferenceKey } from '../src/i18n/languages'
 
+export function injectPatientLocaleSettings(html: string) {
+  const settings = JSON.stringify({ defaultLocale: defaultPatientLocale, preferenceKey: patientLocalePreferenceKey, codes: seoLanguages })
+  return html.replace('__HUANYU_PATIENT_LOCALE_SETTINGS__', settings)
+}
+
 export function patientSeoPlugin(): Plugin {
   let config: ResolvedConfig
   let entryMap: { pages: Record<string, string>; private: string } | undefined
@@ -15,8 +20,7 @@ export function patientSeoPlugin(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(html, context) {
-        const settings = JSON.stringify({ defaultLocale: defaultPatientLocale, preferenceKey: patientLocalePreferenceKey, codes: seoLanguages })
-        return seoDocument(html.replace('__HUANYU_PATIENT_LOCALE_SETTINGS__', settings), context.originalUrl || context.path || '/')
+        return seoDocument(injectPatientLocaleSettings(html), context.originalUrl || context.path || '/')
       },
     },
     configurePreviewServer(server) {

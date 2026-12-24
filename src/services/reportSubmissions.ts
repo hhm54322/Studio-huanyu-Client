@@ -279,6 +279,139 @@ export type ReportSubmissionResponse = {
   report: GeneratedReport
 }
 
+export type PortalServiceReport = {
+  type: 'free' | 'professional'
+  submissionNo: string
+  createdAt: string
+  status?: string
+  reply?: string
+  ticketId?: string
+  planStatus?: string
+  profile?: PatientProfile
+  estimate?: string
+  breakdown?: SimpleCostBreakdown
+}
+
+export type PatientProfile = {
+  name: string
+  contact: string
+  email: string
+  country: string
+  nationality?: string
+  gender?: string
+  birth?: string
+  docType?: string
+  docNo?: string
+  city?: string
+  language?: string
+  need: string
+  complaint?: string
+  insurance?: string
+  insuranceOther?: string
+}
+
+export type ServiceTicket = {
+  id: string
+  number: string
+  created: string
+  type: 'assessment' | 'consult' | 'followup'
+  status: string
+  assessment?: string
+  planStatus?: string
+  profile?: PatientProfile
+  topic?: string
+  question?: string
+  note?: string
+  project?: string
+  diagnosis?: string
+  order?: string
+  replies?: Array<{ at: string; status: string; reply: string }>
+}
+
+export type ServiceMeeting = {
+  id: string
+  number: string
+  status: string
+  date: string
+  slot: string
+  language: string
+  need: string
+  note?: string
+  instructions?: string
+  url?: string
+  completion?: string
+  request?: { type: string; note: string; date?: string; slot?: string }
+  events: Array<{ at: string; status: string; note?: string }>
+}
+
+export type ServiceOrder = {
+  id: string
+  number: string
+  version: number
+  title: string
+  city: string
+  period: string
+  status: string
+  stage: number
+  createdAt: string
+  items?: number[]
+  total: number
+  deposit: number
+  terms: string
+  refund?: string
+  depositState?: '已到账' | '到账确认中' | '支付失败' | '支付已取消'
+  pending?: string
+  simulated?: boolean
+  reason?: string
+  discharge?: string
+  handover?: string
+  balance: {
+    paid: number
+    depositPaid: number
+    tailPaid: number
+    tailDue: number
+    tailState: '未支付' | '部分支付' | '已支付' | '无需尾款' | '已停止'
+    net: number
+    due: number
+    refund: number
+  }
+  payments: Array<{ id: string; type: string; ref: string; date: string; amount: number; simulated?: boolean; file?: string; proofs?: string[] }>
+  tasks: Array<{
+    title: '签证' | '机票酒店' | '医院预约' | '地陪'
+    by?: string
+    date?: string
+    status: '待处理' | '进行中' | '待补资料' | '已完成' | '无需办理'
+    external?: string
+  }>
+  events?: Array<{ at: string; stage: string; note: string }>
+}
+
+export type ServiceDocument = {
+  id: string
+  parent: string
+  kind?: string
+  taskIndex?: number
+  name: string
+  file: string
+  status: string
+  note?: string
+}
+
+export type PortalServicesResponse = {
+  signedIn: boolean
+  email?: string
+  simulatePayments?: boolean
+  patient?: PatientProfile
+  reports?: PortalServiceReport[]
+  orders?: ServiceOrder[]
+  stages?: Array<'签证办理中' | '待启程' | '已启程' | '已抵达' | '治疗中' | '已回国' | '已结案'>
+  meetings?: ServiceMeeting[]
+  tickets?: ServiceTicket[]
+  documents?: ServiceDocument[]
+  consultations?: Array<{ at: string; note: string }>
+  refunds?: Array<{ id: string; order: string; status: string; type: string; note: string; reply?: string; amount?: number }>
+}
+
 export type ProfessionalReportPayload = {
   locale: string
   patient: {
@@ -459,8 +592,50 @@ const api = axios.create({
 })
 
 export const createReportSubmission = async (payload: ReportSubmissionPayload) => {
-  const response = await api.post<ReportSubmissionResponse>('/report-submissions', payload)
+  const response = await api.post<ReportSubmissionResponse>('/report-submissions', payload, {
+    headers: { Prefer: 'respond-async' },
+  })
+  if (response.status !== 202) return response.data
+
+  const { submissionNo, submissionId } = response.data
+  const deadline = Date.now() + 600000
+  while (Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 3000))
+    const progress = await api.get<ReportSubmissionResponse>(
+      `/report-submissions/${encodeURIComponent(submissionNo)}`,
+      { headers: { 'X-Report-Job': submissionId } },
+    )
+    if (progress.status !== 202) return progress.data
+  }
+  throw new Error('Report generation timed out')
+}
+
+export const getPortalServices = async () => {
+  const response = await api.get<PortalServicesResponse>('/portal/me')
   return response.data
+}
+
+export const portalFile = (id: string, preview = false) =>
+  `${api.defaults.baseURL}/files/${encodeURIComponent(id)}?space=portal${preview ? '&preview=1' : ''}`
+
+export async function portalAction(
+  op: string,
+  payload: Record<string, unknown>,
+  files: File[],
+  key: string,
+) {
+  const body = new FormData()
+  if (files.length) {
+    body.append('payload', JSON.stringify(payload))
+    for (const file of files) body.append('file', file)
+  }
+  await api.post(`/actions/${op}?space=portal`, files.length ? body : payload, {
+    headers: { 'X-HY': '1', 'Idempotency-Key': key },
+  })
+}
+
+export async function portalLogout() {
+  await api.post('/portal/logout', undefined, { headers: { 'X-HY': '1' } })
 }
 
 export const getReportSubmission = async (submissionNo: string) => {

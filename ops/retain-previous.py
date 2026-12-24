@@ -22,6 +22,8 @@ STORES = {
     'demo': ('expert-demo', WWW / 'huanyu-expert-demo', 'index.html'),
     'channel-web': ('channel-uat-web', WWW / 'channel-uat', 'index.html'),
     'channel-api': ('channel-uat-server', ROOT / 'channel-uat', 'dist/server.js'),
+    'portal-uat-web': ('portal-uat-web', WWW / 'portal-uat', 'index.html'),
+    'unified-uat-api': ('unified-uat-api', ROOT / 'unified-uat-20261222', 'dist/server.js'),
 }
 REVIEW = WWW / 'huanyu-expert-review'
 LEGACY_DEMO = WWW / 'huanyu-expert-demo-backup-20261013-input-v4'
@@ -110,9 +112,11 @@ def manifest(component):
     files = [p for p in folder.rglob('*') if p.is_file()]
     if folder != live:
         files.extend(p for p in (live/'.env',live/'package.json',live/'package-lock.json') if p.is_file())
+    live_root = live.resolve(strict=True)
     result = {}
     for p in files:
-        require(p.resolve() == p, 'Unexpected link in component: '+str(p))
+        require(p.resolve() == live_root / p.relative_to(live),
+                'Unexpected link in component: '+str(p))
         result[p.relative_to(live).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
     require(marker in result, 'Missing entry point')
     return result

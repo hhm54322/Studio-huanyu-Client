@@ -12,11 +12,24 @@ import { patientCachePlugin } from './scripts/patient-cache-plugin'
 import { patientLocalePlugin } from './scripts/patient-locale-plugin.mjs'
 import { patientCopyViews } from './src/i18n/patientCopyScopes'
 import { guideKeys, guidePath } from './src/data/guideRoutes'
-import { patientSeoPlugin } from './scripts/patient-seo-plugin'
+import { injectPatientLocaleSettings, patientSeoPlugin } from './scripts/patient-seo-plugin'
 
 const assetCache = publicAssetCache(fileURLToPath(new URL('./public', import.meta.url)))
 
 const buildVersion = process.env.VITE_APP_VERSION || new Date().toISOString()
+const base = process.env.VITE_BASE || '/'
+
+// The public-site preload, SEO and service worker plugins assume a domain root.
+// Subdirectory builds also include URLs from JSON and generated template literals.
+const subdirectoryAssets: Plugin = {
+  name: 'huanyu-subdirectory-assets',
+  apply: 'build',
+  enforce: 'post',
+  transformIndexHtml: injectPatientLocaleSettings,
+  renderChunk(code) {
+    return code.replace(/(["'`(])\/(?=(?:static-assets|images|videos|documents|fonts)\/)/g, `$1${base}`)
+  },
+}
 
 const versionPayload = () => JSON.stringify({ version: buildVersion, builtAt: new Date().toISOString() })
 
@@ -190,6 +203,7 @@ const versionFilePlugin = (): Plugin => {
 }
 
 export default defineConfig({
+  base,
   define: {
     __APP_VERSION__: JSON.stringify(buildVersion),
   },
@@ -199,10 +213,9 @@ export default defineConfig({
     homeEntrySourcePlugin(assetCache.rewrite),
     optimizedImagePlugin(),
     packedHomeSourcePlugin(assetCache.rewrite),
-    patientEntryPreloadPlugin(),
+    base === '/' && patientEntryPreloadPlugin(),
     assetCache.plugin,
-    patientSeoPlugin(),
-    patientCachePlugin(),
+    base === '/' ? [patientSeoPlugin(), patientCachePlugin()] : subdirectoryAssets,
     vue(),
     tailwindcss(),
     Components({

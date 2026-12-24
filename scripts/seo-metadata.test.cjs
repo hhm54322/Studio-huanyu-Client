@@ -122,7 +122,7 @@ test('every published patient route has metadata when new routes are added', () 
   const router=fs.readFileSync(path.resolve('src/router/index.ts'),'utf8')
   const routes=[...router.matchAll(/path: '([^']*)',\s*name: 'patient-[^']+'/g)].map(match=>'/'+match[1])
   for(const route of routes){
-    if(route.includes(':')||['/cost','/cost-generated','/equipment','/visa','/professional-report'].includes(route))continue
+    if(route.includes(':')||['/cost','/cost-generated','/equipment','/visa','/professional-report','/my-services'].includes(route))continue
     assert.ok(seoPublicPaths.includes(route),route+': missing SEO metadata')
   }
 })

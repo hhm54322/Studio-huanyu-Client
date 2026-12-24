@@ -21,6 +21,7 @@ const props = defineProps<{
   patientName: string
   patientRegion: string
   upgrade: RouteLocationRaw
+  myService?: RouteLocationRaw
 }>()
 const emit = defineEmits<{
   back: []
@@ -41,9 +42,16 @@ const risk = computed(
 )
 const issueDate = computed(() =>
   props.report.generatedAt
+    && Number.isFinite(Date.parse(props.report.generatedAt))
     ? new Date(props.report.generatedAt).toLocaleDateString(locale.value)
     : props.report.date,
 )
+const summaryCost = computed(
+  () => props.report.plan.costBreakdown?.summary.chinaTotal || props.report.plan.totalCost,
+)
+const referenceCountry = computed(() => props.report.plan.costBreakdown?.summary.referenceCountry)
+const referenceCost = computed(() => props.report.plan.costBreakdown?.summary.referenceCost)
+const summaryTreatment = computed(() => props.report.treatment || b.value.message)
 const medical = computed(() => sum(b.value.medical))
 const living = computed(() => sum(b.value.living))
 const standardPrice = computed(
@@ -163,7 +171,22 @@ const steps = [
   '查看个性化评估与匹配的专家。',
   '与协调员确认就诊安排。',
 ]
-const val = (s?: string) => (s ? tx(s) : pending.value)
+function unavailable(value?: string) {
+  return !value?.trim() ||
+    /^(?:[-—–]+|资料不足|暂不|暂无|需预审|需进一步|待确认|待补充|未返回|pending\b|unavailable\b|not available\b)/i.test(value.trim())
+}
+const valueText = (value?: string) => {
+  if (!value || unavailable(value)) return pending.value
+  return tx(value.trim())
+}
+function amountText(value?: string) {
+  if (!value || unavailable(value) ||
+    !/(?:[$￥¥]|\b(?:USD|RMB|CNY)\b)\s*\d|\d(?:[.,]\d+)?(?:\s*万)?\s*(?:元|美元)/i.test(value)) {
+    return pending.value
+  }
+  return tx(value)
+}
+const val = valueText
 const downloading = ref(false)
 const downloadFailed = ref(false)
 async function downloadPdf() {
@@ -202,63 +225,68 @@ async function downloadPdf() {
         </button>
       </nav>
       <p v-if="downloadFailed" class="note" role="alert">{{ tx('下载失败，请重试') }}</p>
-      <header class="cover">
-        <small>{{ tx('寰宇云医 · 你的专属就医评估') }}</small>
-        <h1>
-          {{ tx('你好') }}{{ locale === 'zh' ? '，' : ', ' }}{{ patientName }}{{ locale === 'zh' ? '。' : '.' }}<br />{{
-            tx(report.disease.split(/[（(]/)[0] || report.disease)
-          }}
-          · {{ tx('你的来华就医评估报告已经准备好了') }}
-        </h1>
-        <p>
-          {{
-            tx(
-              '能不能来、要花多少钱、去哪家医院、看哪位医生、大概要多久？这份报告帮你逐项了解。',
-            )
-          }}
+      <section class="result-summary" data-report-section="summary" data-figma-node="5249:151">
+        <div class="result-summary__identity">
+          <span class="result-pill">{{ tx('系统生成的初步评估，专家复核待安排。') }}</span>
+          <h1 data-figma-node="5249:155">{{ tx('你的来华就医可行性报告') }}</h1>
+          <dl class="result-metadata" data-figma-node="5249:156">
+            <div><dt>{{ tx('病例') }}</dt><dd>{{ valueText(report.disease) }}</dd></div>
+            <div><dt>{{ tx('患者') }}</dt><dd>{{ valueText(patientName) }}</dd></div>
+            <div><dt>{{ tx('国家 / 地区') }}</dt><dd>{{ valueText(patientRegion) }}</dd></div>
+            <div><dt>{{ tx('报告编号') }}</dt><dd>{{ valueText(report.id) }}</dd></div>
+            <div><dt>{{ tx('出具日期') }}</dt><dd>{{ valueText(issueDate) }}</dd></div>
+          </dl>
+        </div>
+        <div v-if="risk" class="result-notice result-risk" role="note">
+          <h2>{{ tx('需要留意') }}</h2><p>{{ tx(risk) }}</p>
+        </div>
+        <div class="result-score" data-figma-node="5249:164">
+          <div class="result-score__value">
+            <span>{{ tx('可行性评分') }}</span>
+            <strong v-if="report.score > 0"><b>{{ report.score }}</b> / 100</strong>
+            <strong v-else>{{ pending }}</strong>
+          </div>
+          <div>
+            <h2>{{ tx('初步评估') }}</h2>
+            <p>{{ valueText(summaryTreatment) }}</p>
+          </div>
+        </div>
+        <dl class="result-grid result-grid--three" data-figma-node="5249:172">
+          <div class="result-tile">
+            <dt>{{ tx('预计总花费') }} · {{ tx('模型估算') }}</dt>
+            <dd>{{ amountText(summaryCost) }}</dd>
+          </div>
+          <div class="result-tile result-reference">
+            <dt>{{ tx('其他地区治疗费用') }} · {{ tx('待进一步核实') }}</dt>
+            <dd>{{ referenceCountry && !unavailable(referenceCountry) ? `${tx(referenceCountry)} · ` : '' }}{{ amountText(referenceCost) }}</dd>
+          </div>
+          <div class="result-tile">
+            <dt>{{ tx('预计在华安排') }}</dt>
+            <dd>{{ valueText(report.plan.duration) }}</dd>
+          </div>
+        </dl>
+        <div class="result-actions" data-figma-node="5249:182">
+          <RouterLink class="result-button result-button--my-service" :to="myService || '/my-services'">
+            {{ tx('我的服务') }} <ArrowUpRight :size="16" aria-hidden="true" />
+          </RouterLink>
+          <RouterLink class="result-button result-button--primary" :to="upgrade">
+            {{ tx('升级专业报告') }} <ArrowUpRight :size="16" aria-hidden="true" />
+          </RouterLink>
+          <a :href="entryHref('report-result-top')" class="result-button" target="_blank" rel="noreferrer">
+            {{ tx('把病历发给我们') }} <ArrowUpRight :size="16" aria-hidden="true" />
+          </a>
+        </div>
+        <p class="result-muted" data-figma-node="5249:194">
+          {{ tx('以下为模型估算，供规划使用。治疗方案需经医生评估，最终金额以医院账单为准。') }}
         </p>
-        <div class="chips">
-          <span>{{ tx('病例') }} · {{ report.disease }}</span
-          ><span>{{ tx('患者代号') }} · {{ patientName }}</span
-          ><span>{{ tx('报告编号') }} · {{ report.id }}</span
-          ><span>{{ tx('出具日期') }} · {{ issueDate }}</span
-          ><span>1 USD ≈ {{ data.rate }} CNY</span
-          ><a :href="entryHref('report-result-top')" target="_blank" rel="noreferrer"
-            >{{ tx('把病历发给我们') }} →</a
-          >
-        </div>
-      </header>
-      <p v-if="risk" class="note" role="alert">{{ risk }}</p>
-      <div class="intro">
-        <aside>
-          <strong>{{ b.score || '—' }}</strong><small>/ 100</small>
-          <h4>{{ tx('来华就医可行性评分') }}</h4>
-          <div class="score-track"><i :style="{width: b.score + '%'}" /></div>
-        </aside>
-        <div class="card">
-          <h3><MessageCircleHeart /> {{ tx('阿宁对你说') }}</h3>
-          <p class="message">{{ b.message }}</p>
-          <p class="note">
-            <Target /> {{ b.next }}
-            <a href="#materials">{{ tx('看看要准备哪些资料') }} →</a>
-          </p>
-          <p class="notice"><ShieldCheck /> {{ b.uncertainty }}</p>
-        </div>
-      </div>
-      <div class="grid metrics">
-        <div v-for="(v, i) in values" :key="i" class="metric">
-          <small>{{ v[0] }}</small>
-          <h3>{{ v[1] || pending }}</h3>
-          <div class="stripe" aria-hidden="true"></div><small>{{ v[2] }}</small>
-        </div>
-      </div>
+      </section>
 
       <nav class="report-index" :aria-label="tx('报告目录')">
         <b><List aria-hidden="true" :size="19" />{{ tx('报告目录') }}</b>
         <div><a v-for="([key,name],i) in contents" :key="key" :href="'#'+key"
           @click.prevent="goToSection(key)"><span>{{ String(i+1).padStart(2,'0') }}</span>{{ tx(name) }}</a></div>
       </nav>
-      <section id="budget">
+      <section id="budget" data-report-section="cost-overview" data-figma-node="5249:200">
         <h2><Wallet />{{ tx('一、来华治疗要花多少钱') }}</h2>
         <p class="info">
           {{
@@ -272,13 +300,17 @@ async function downloadPdf() {
           <p v-if="b.standardDescription">{{ b.standard }} · {{ b.standardDescription }}</p>
           <p v-if="b.alternativeDescription">{{ b.alternative }} · {{ b.alternativeDescription }}</p>
         </div>
-        <div class="grid plans">
+        <div class="grid plans" data-figma-node="5249:204">
           <div
             v-for="(name, i) in [b.standard, b.alternative]"
             :key="i"
             class="card"
           >
-            <b><CircleDot v-if="i" /><BadgeCheck v-else /> {{ i ? tx('备选方案') : tx('常规方案') }} · {{ val(name) }}</b>
+            <b>
+              <CircleDot v-if="i" /><BadgeCheck v-else />
+              {{ i ? tx('备选方案') : tx('常规方案') }} · {{ val(name) }}
+              <small v-if="i && !unavailable(name)">{{ tx('待进一步核实') }}</small>
+            </b>
             <h3>
               {{ i ? amount(b.alternativeCny) || pending : standardPrice }}
             </h3>
@@ -364,7 +396,7 @@ async function downloadPdf() {
           }}
         </p>
         <h3>{{ tx('这笔钱具体花在哪里') }}</h3>
-        <div class="scroll">
+        <div class="scroll" data-report-section="cost-details" data-figma-node="5249:401">
           <table>
             <thead>
               <tr>
@@ -410,7 +442,7 @@ async function downloadPdf() {
         </div>
       </section>
 
-      <section id="world">
+      <section id="world" data-report-section="country-comparison" data-figma-node="5249:245">
         <h2><Globe2 />{{ tx('二、在世界各地治，分别要多少钱') }}</h2>
         <p class="info">
           {{
@@ -419,7 +451,7 @@ async function downloadPdf() {
             )
           }}
         </p>
-        <div class="scroll">
+        <div class="scroll" data-figma-node="5249:250">
           <table>
             <thead>
               <tr>
@@ -440,25 +472,25 @@ async function downloadPdf() {
             </thead>
             <tbody>
               <tr v-for="(r, i) in w.routes" :key="i">
-                <th>{{ r.country }}</th>
+                <th>{{ val(r.country) }}</th>
                 <td>{{ val(r.method) }}</td>
                 <td>
                   <b>{{
                     amount(r.local, r.currency) || oldRows[i]?.fee || pending
                   }}</b
                   ><small v-if="(r.currency !== 'USD' || !r.local) && r.usd">{{
-                    amount(r.usd, 'USD')
+                    amount(r.usd, 'USD') || pending
                   }}</small>
                 </td>
-                <td>{{ r.tech }}</td>
-                <td>{{ r.wait }}</td>
+                <td>{{ val(r.tech) }}</td>
+                <td>{{ val(r.wait) }}</td>
                 <td>{{ val(r.outcome) }}</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p v-if="w.waitSummary">{{ w.waitSummary }}</p>
-        <p v-if="w.warning" class="note">{{ w.warning }}</p>
+        <p v-if="w.warning" class="note" data-figma-node="5249:384">{{ w.warning }}</p>
         <h3>{{ tx('把等待时间单独拉出来看') }}</h3>
         <div v-for="(r, i) in waits" :key="i" class="wait">
           <b>{{ r.country }} · {{ r.method }}</b>
@@ -473,7 +505,7 @@ async function downloadPdf() {
           </div>
         </div>
       </section>
-      <section id="compare">
+      <section id="compare" data-report-section="comparison" data-figma-node="5249:341">
         <h2><ChartNoAxesCombined />{{ tx('三、一张图看懂各国差别') }}</h2>
         <ReportCoverage :routes="radar" :samples="data.pricing?.studySamples" />
         <div class="info">
@@ -483,7 +515,7 @@ async function downloadPdf() {
         </div>
       </section>
 
-      <section id="hospitals">
+      <section id="hospitals" data-report-section="hospitals" data-figma-node="5249:490">
         <h2><Hospital />{{ tx('四、建议去的医院') }}</h2>
         <div v-for="(h, i) in t.hospitals" :key="i" class="hospital card">
           <h3><Hospital /> {{ h.name }} <small>{{ [h.level, h.serviceLabel].filter(Boolean).join(' · ') }}</small></h3>
@@ -538,8 +570,9 @@ async function downloadPdf() {
         <p v-if="t.selection" class="info">{{ t.selection }}</p>
       </section>
 
-      <section id="specialists">
+      <section id="specialists" data-report-section="review" data-figma-node="5249:578">
         <h2><Stethoscope />{{ tx('五、会由哪些医生给你看') }}</h2>
+        <p class="note">{{ tx('系统生成的初步评估，专家复核待安排。') }}</p>
         <b v-if="t.teamCaption">{{ t.teamCaption }}</b>
         <p v-if="t.teamOverview" class="info">{{ t.teamOverview }}</p>
         <h3 v-if="t.rolesHeading">{{ t.rolesHeading }}</h3>
@@ -550,7 +583,7 @@ async function downloadPdf() {
           </div>
         </div>
         <p v-if="t.coordination">{{ t.coordination }}</p>
-        <div v-if="report.expertPreviews?.length" class="locked-team">
+        <div v-if="report.expertPreviews?.length" class="locked-team" data-figma-node="5249:582">
           <div v-for="(preview,i) in report.expertPreviews" :key="i" class="locked-entry">
             <div class="anonymous">
               <img v-if="preview.portrait" :src="preview.portrait" alt="" width="72" height="84" />
@@ -586,18 +619,20 @@ async function downloadPdf() {
         </p>
       </section>
 
-      <section id="pathway">
+      <section id="pathway" data-report-section="timeline" data-figma-node="5249:538">
         <h2><CalendarDays />{{ tx('六、从现在到治疗的四个步骤') }}</h2>
-        <strong>{{ t.duration }}</strong>
-        <div v-for="(s, i) in t.timeline" :key="i" class="timeline">
+        <strong>{{ valueText(t.duration) }}</strong>
+        <div v-for="(s, i) in t.timeline" :key="i" class="timeline" data-figma-node="5249:542">
           <b>{{ i + 1 }} · {{ s.time }} · {{ s.title }}</b>
           <p>{{ s.description }}</p>
         </div>
-        <h3 id="materials"><ClipboardCheck /> {{ tx('出发前，请尽量带上这些东西') }}</h3>
-        <div v-for="(m, i) in t.preparation" :key="i" class="metric left">
+        <p v-if="!t.timeline.length">{{ pending }}</p>
+        <h3 id="materials" data-report-section="preparation" data-figma-node="5249:591"><ClipboardCheck /> {{ tx('出发前，请尽量带上这些东西') }}</h3>
+        <div v-for="(m, i) in t.preparation" :key="i" class="metric left" data-figma-node="5249:595">
           <b><em>{{ i + 1 }}</em>{{ m.title }}</b>
           <p>{{ m.description }}</p>
         </div>
+        <p v-if="!t.preparation.length">{{ pending }}</p>
         <div class="cover">
           <h2><FileCheck2 />{{ tx('把病历交给我们，换一份专业版报告') }}</h2>
           <p>{{ t.upgradeIntro || t.upgrade }}</p>
@@ -605,10 +640,10 @@ async function downloadPdf() {
           <p>
             <b>{{ tx('必交') }}</b> ·
             {{
-              [t.requiredRecords, t.requiredTests].filter(Boolean).join(' · ') || t.preparation
+              valueText([t.requiredRecords, t.requiredTests].filter(Boolean).join(' · ') || t.preparation
                 .filter((x) => !/既往|以往|之前/.test(x.title))
                 .map((x) => x.title)
-                .join(' · ')
+                .join(' · '))
             }}
           </p>
           <p>
@@ -630,7 +665,7 @@ async function downloadPdf() {
           </div>
         </div>
       </section>
-      <section id="upgrade">
+      <section id="upgrade" data-report-section="plan-comparison" data-figma-node="5249:669">
         <h2><Search />{{ tx('七、免费初步评估和专业版报告，差在哪') }}</h2>
         <div class="scroll">
           <table>
@@ -677,7 +712,7 @@ async function downloadPdf() {
         <p class="note">{{ t.upgrade }}</p>
         <p v-if="t.quoteNote">{{ t.quoteNote }}</p>
       </section>
-      <section id="services">
+      <section id="services" data-report-section="packages" data-figma-node="5249:763">
         <h2><Package />{{ tx('八、三种服务包') }}</h2>
         <p>{{ tx('价格和服务范围以正式报价为准。') }}</p>
         <div
@@ -702,7 +737,7 @@ async function downloadPdf() {
           }}
         </p>
       </section>
-      <section id="faq">
+      <section id="faq" data-report-section="faq" data-figma-node="5249:623">
         <h2><MessagesSquare />{{ tx('九、你可能想问的') }}</h2>
         <div v-for="(x, i) in qa" :key="i" class="question">
           <button
@@ -714,7 +749,7 @@ async function downloadPdf() {
           <p v-show="open === i">{{ x[1] && tx(x[1]) }}</p>
         </div>
       </section>
-      <section id="family">
+      <section id="family" data-report-section="family" data-figma-node="5249:964">
         <h2><HandHeart />{{ tx('十、想对陪伴你的家人说几句') }}</h2>
         <div class="grid family">
           <div v-for="(r, i) in familyNotes" :key="i" class="card">
@@ -781,3 +816,203 @@ async function downloadPdf() {
   </div>
 </template>
 <style src="./aning.css"></style>
+<style scoped>
+.result-summary {
+  display: grid;
+  gap: 20px;
+  padding: 32px;
+  border: 1px solid #ffedd5;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #fff, #fdf9f7);
+}
+.result-summary__identity {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.result-summary h1 {
+  color: #13202a;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.result-pill {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #dd6b201a;
+  color: #9a4a1e;
+  font-size: 12px;
+}
+.result-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: #6b7280;
+}
+.result-metadata > div {
+  display: flex;
+  gap: 4px;
+}
+.result-metadata dt::after {
+  content: " ·";
+}
+.result-metadata dd {
+  margin: 0;
+}
+.result-score {
+  display: grid;
+  grid-template-columns: minmax(95px, auto) 1px minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  padding: 24px;
+  border: 1px solid #dd6b201a;
+  border-radius: 16px;
+  background: #dd6b2008;
+}
+.result-score::before {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  background: #e5eaef;
+  content: "";
+}
+.result-score__value {
+  display: grid;
+  grid-column: 1;
+  grid-row: 1;
+  gap: 12px;
+}
+.result-score__value > span {
+  color: #6b7280;
+}
+.result-score strong {
+  color: #13202a;
+  font-size: 24px;
+  font-weight: 600;
+}
+.result-score strong:has(b) {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 40px;
+}
+.result-score strong b {
+  color: #dd6b20;
+  font-size: 40px;
+  font-weight: 600;
+}
+.result-score > div:last-child {
+  display: grid;
+  grid-column: 3;
+  gap: 12px;
+}
+.result-score h2 {
+  color: #13202a;
+  font-size: 16px;
+  font-weight: 600;
+}
+.result-score p,
+.result-muted {
+  color: #6b7280;
+}
+.result-summary .result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.result-summary .result-tile {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #e5eaef;
+  border-radius: 16px;
+  background: #fff;
+}
+.result-summary .result-tile dt {
+  color: #6b7280;
+}
+.result-summary .result-tile dd {
+  margin: 0;
+  color: #13202a;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.result-summary .result-reference dd {
+  color: #2563eb;
+}
+.result-summary .result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.result-summary .result-button,
+.tools .result-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  max-width: 100%;
+  padding: 9px 15px;
+  border: 1px solid #13202a;
+  border-radius: 12px;
+  background: #fff;
+  color: #13202a;
+  cursor: pointer;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.result-summary .result-button--my-service,
+.tools .result-button--my-service {
+  min-height: 43px;
+  padding: 10px 18px;
+  border-color: #ccd7e3;
+  border-radius: 8px;
+  color: #162d40;
+}
+.result-summary .result-button--primary {
+  border-color: #bc5018;
+  background: #bc5018;
+  color: #fff;
+}
+.result-summary .result-button:hover,
+.tools .result-button:hover {
+  box-shadow: 0 4px 10px #13202a20;
+}
+@media (max-width: 760px) {
+  .result-summary {
+    gap: 16px;
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+  .result-summary .result-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .result-summary .result-tile {
+    padding: 18px;
+  }
+  .result-score {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px;
+  }
+  .result-score::before {
+    display: none;
+  }
+  .result-score__value,
+  .result-score > div:last-child {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+@media print {
+  .result-summary .result-actions {
+    display: none;
+  }
+}
+</style>
