@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { extract, publicFiles } from './site-i18n-catalog.mjs'
+import { extract, publicCopyPath, publicFiles } from './site-i18n-catalog.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const prefix = 'virtual:huanyu-patient-copy/'
@@ -14,7 +14,7 @@ export function patientLocalePlugin(views) {
   let packs
   const buildPacks = () => {
     const { sources, locations } = extract(true)
-    const relativeFiles = seeds => new Set(publicFiles(seeds).map(file => path.relative(root, file)))
+    const relativeFiles = seeds => new Set(publicFiles(seeds).map(publicCopyPath))
     const shared = relativeFiles(['src/components/layout/PatientLayout.vue'])
     shared.add('src/i18n/locales/zh.json')
     shared.add('src/router/index.ts')

@@ -2,7 +2,9 @@
 import { computed, ref } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import AccordionPanel from '@/components/common/AccordionPanel.vue'
+import ReportComparisonDetails from '@/components/common/ReportComparisonDetails.vue'
 import { publicContacts } from '@/data/publicContacts'
+import { formatReportQuote } from '@/data/reportComparison'
 import { useSiteCopy } from '@/i18n/siteCopy'
 import type { GeneratedReport } from '@/services/reportSubmissions'
 import { comparisons, familyNotes, questions } from '@/data/freeReportCopy'
@@ -49,6 +51,15 @@ const technologies = computed(() => (props.report.advancedCare?.therapies ?? [])
 const countryReference = computed(() => props.report.plan.costBreakdown?.summary.referenceCountry)
 const referenceCost = computed(() => props.report.plan.costBreakdown?.summary.referenceCost)
 const totalCost = computed(() => props.report.plan.costBreakdown?.summary.chinaTotal || props.report.plan.totalCost)
+const verifiedQuote = computed(() => {
+  const reference = props.report.verifiedBudget
+  if (!reference) return
+  const quote = props.report.treatmentComparisons?.find(option => option.id === reference.optionId)?.quote
+  if (quote?.id === reference.quoteId && quote.items?.length) return { ...quote, items: quote.items }
+})
+const sources = computed(() => new Map(props.report.comparisonSources?.map(source => [source.id, source])))
+const budgetGroups = { medical: '医疗费用', support: '配套服务费用', living: '生活费用' } as const
+const acceptanceLabel = { pending: '待确认' } as const
 const packageTiers = [
   { name: '书面评估基础包', icon: 'FileText' },
   { name: '标准面诊包', icon: 'Video' },
@@ -64,6 +75,19 @@ function valueText(value?: string) {
 function amount(value?: string) {
   if (!value || unavailable(value) || !/(?:[$￥¥]|\b(?:USD|RMB|CNY)\b)\s*\d|\d(?:[.,]\d+)?(?:\s*万)?\s*(?:元|美元)/i.test(value)) return tx(pending)
   return locale.value === 'zh' ? value : value.replace(/（(?:约|~)\s*([$][^）]+)）/g, ' (≈ $1)')
+}
+function sourceLabel(id: string) {
+  const source = sources.value.get(id)
+  return source ? `${source.title} · ${source.verifiedOn}` : tx(pending)
+}
+function budgetGroupAmount(group: keyof typeof budgetGroups, estimate?: string) {
+  const quote = verifiedQuote.value
+  if (!quote) return amount(estimate)
+  const items = quote.items.filter(item => item.group === group)
+  if (!items.length) return tx(pending)
+  const min = items.reduce((total, item) => total + item.min, 0)
+  const max = items.reduce((total, item) => total + item.max, 0)
+  return formatReportQuote(locale.value, quote.currency, min, max)
 }
 function selectFaq(index: number) {
   openFaq.value = openFaq.value === index ? null : index
@@ -100,9 +124,13 @@ function selectHospital(index: number) {
           <div class="result-score__value"><span>{{ tx('可行性评分') }}</span><strong v-if="report.score > 0"><b>{{ report.score }}</b> / 100</strong><strong v-else>{{ tx(pending) }}</strong></div>
           <div><h2>{{ tx('初步评估') }}</h2><p>{{ valueText(report.treatment) }}</p></div>
         </div>
-        <dl class="result-grid result-grid--three" data-figma-node="5249:172">
-          <div class="result-tile"><dt>{{ tx('预计总花费') }}</dt><dd>{{ amount(totalCost) }}</dd></div>
-          <div class="result-tile result-reference"><dt>{{ tx('其他地区治疗费用') }}<template v-if="!unavailable(countryReference) && amount(referenceCost) !== tx(pending)"> · {{ tx(countryReference) }}</template></dt><dd>{{ amount(referenceCost) }}</dd></div>
+        <dl class="result-grid" :class="verifiedQuote ? 'result-grid--two' : 'result-grid--three'" data-figma-node="5249:172">
+          <div class="result-tile">
+            <dt>{{ tx(verifiedQuote ? '参考总预算' : '预计总花费') }}</dt>
+            <dd>{{ verifiedQuote ? formatReportQuote(locale, verifiedQuote.currency, verifiedQuote.min, verifiedQuote.max) : amount(totalCost) }}</dd>
+            <small v-if="verifiedQuote" class="result-reference-note">{{ verifiedQuote.scope }} · {{ sourceLabel(verifiedQuote.sourceId) }}</small>
+          </div>
+          <div v-if="!verifiedQuote" class="result-tile result-reference"><dt>{{ tx('其他地区治疗费用') }}<template v-if="!unavailable(countryReference) && amount(referenceCost) !== tx(pending)"> · {{ tx(countryReference) }}</template></dt><dd>{{ amount(referenceCost) }}</dd></div>
           <div class="result-tile"><dt>{{ tx('预计在华安排') }}</dt><dd>{{ valueText(report.plan.duration) }}</dd></div>
         </dl>
         <div class="result-actions" data-figma-node="5249:182">
@@ -118,46 +146,67 @@ function selectHospital(index: number) {
       <section class="result-panel" data-report-section="cost-overview" data-figma-node="5249:200">
         <header><h3>{{ tx('费用概览') }}</h3><p>{{ tx('以下为预估区间，最终以医院正式报价、检查结果和治疗强度为准。') }}</p></header>
         <dl class="result-grid result-grid--two" data-figma-node="5249:204">
-          <div class="result-tile result-tile--blue"><dt>{{ tx('医疗费用') }}</dt><dd>{{ amount(groups[0]?.subtotal) }}</dd></div>
-          <div class="result-tile result-tile--orange"><dt>{{ tx('生活费用') }}</dt><dd>{{ amount(groups[1]?.subtotal) }}</dd></div>
+          <div class="result-tile result-tile--blue"><dt>{{ tx('医疗费用') }}</dt><dd>{{ budgetGroupAmount('medical', groups[0]?.subtotal) }}</dd></div>
+          <div class="result-tile result-tile--orange"><dt>{{ tx('生活费用') }}</dt><dd>{{ budgetGroupAmount('living', groups[1]?.subtotal) }}</dd></div>
         </dl>
         <p>{{ tx('出发前请分别确认医院费用、旅行费用和平台服务费用。') }}</p>
       </section>
 
       <section class="result-panel" data-report-section="country-comparison" data-figma-node="5249:245">
         <header><h3>{{ tx('各地的费用和技术对比') }}</h3><p>{{ tx('以下为同类诊疗方向的初步参考。请向医院确认费用范围、等待时间和接诊条件。') }}</p></header>
-        <div v-if="report.countries.length" class="result-table-wrap" tabindex="0" role="region" :aria-label="tx('各地的费用和技术对比')">
-          <table class="result-table result-table--wide" data-figma-node="5249:250">
-            <thead><tr><th scope="col">{{ tx('国家/地区') }}</th><th scope="col">{{ tx('预计费用') }}</th><th scope="col">{{ tx('医疗技术') }}</th><th scope="col">{{ tx('诊疗效率') }}</th><th scope="col">{{ tx('预后数据') }}</th></tr></thead>
-            <tbody>
-              <tr v-for="(country, index) in report.countries" :key="index" :class="{ 'result-row--selected': country.recommended }">
-                <th scope="row">{{ country.flag }} {{ valueText(country.name) }}</th>
-                <td>{{ amount(country.fee) }}</td><td>{{ valueText(country.tech) }}</td><td>{{ valueText(country.wait) }}</td><td>{{ tx(pending) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p v-else>{{ tx(pending) }}</p>
-        <div class="result-notice" data-figma-node="5249:341">
-          <h4>{{ tx('综合对比雷达图') }}</h4>
-          <p>{{ tx('取得可比的费用、技术、诊疗效率和预后数据后可进行图表对比。') }}</p>
-        </div>
-        <div class="result-disclosure" data-figma-node="5249:384">
-          <button type="button" :aria-expanded="sourcesOpen" aria-controls="free-report-sources" @click="sourcesOpen = !sourcesOpen">
-            {{ tx('数据来源与说明') }} <span aria-hidden="true">{{ sourcesOpen ? '−' : '+' }}</span>
-          </button>
-          <AccordionPanel :open="sourcesOpen">
-            <div id="free-report-sources" class="result-disclosure__body">
-              <p>{{ tx('比较内容来自本次预评估，独立来源与统计口径仍待核实。') }}</p>
-              <p>{{ tx('预后需要医生结合病情、检查结果及治疗路径评估。') }}</p>
-            </div>
-          </AccordionPanel>
-        </div>
+        <ReportComparisonDetails v-if="report.treatmentComparisons?.length" :report="report" />
+        <template v-else>
+          <div v-if="report.countries.length" class="result-table-wrap" tabindex="0" role="region" :aria-label="tx('各地的费用和技术对比')">
+            <table class="result-table result-table--wide" data-figma-node="5249:250">
+              <thead><tr><th scope="col">{{ tx('国家/地区') }}</th><th scope="col">{{ tx('预计费用') }}</th><th scope="col">{{ tx('医疗技术') }}</th><th scope="col">{{ tx('诊疗效率') }}</th><th scope="col">{{ tx('预后数据') }}</th></tr></thead>
+              <tbody>
+                <tr v-for="(country, index) in report.countries" :key="index" :class="{ 'result-row--selected': country.recommended }">
+                  <th scope="row">{{ country.flag }} {{ valueText(country.name) }}</th>
+                  <td>{{ amount(country.fee) }}</td><td>{{ valueText(country.tech) }}</td><td>{{ valueText(country.wait) }}</td><td>{{ tx(pending) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p v-else>{{ tx(pending) }}</p>
+          <div class="result-notice" data-figma-node="5249:341">
+            <h4>{{ tx('综合对比雷达图') }}</h4>
+            <p>{{ tx('取得可比的费用、技术、诊疗效率和预后数据后可进行图表对比。') }}</p>
+          </div>
+          <p v-if="report.treatmentComparisons">{{ tx('地区与疗法对比') }} · {{ tx(pending) }}</p>
+          <div class="result-disclosure" data-figma-node="5249:384">
+            <button type="button" :aria-expanded="sourcesOpen" aria-controls="free-report-sources" @click="sourcesOpen = !sourcesOpen">
+              {{ tx('数据来源与说明') }} <span aria-hidden="true">{{ sourcesOpen ? '−' : '+' }}</span>
+            </button>
+            <AccordionPanel :open="sourcesOpen">
+              <div id="free-report-sources" class="result-disclosure__body">
+                <p>{{ tx('比较内容来自本次预评估，独立来源与统计口径仍待核实。') }}</p>
+                <p>{{ tx('预后需要医生结合病情、检查结果及治疗路径评估。') }}</p>
+              </div>
+            </AccordionPanel>
+          </div>
+        </template>
       </section>
 
       <section class="result-panel" data-report-section="cost-details" data-figma-node="5249:396">
         <header><h3>{{ tx('费用明细') }}</h3><p>{{ tx('按医疗、生活及配套服务列出预估明细。') }}</p></header>
-        <div class="result-table-wrap" tabindex="0" role="region" :aria-label="tx('费用明细')">
+        <div v-if="verifiedQuote" class="result-table-wrap" tabindex="0" role="region" :aria-label="tx('费用明细')">
+          <table class="result-table result-table--cost">
+            <thead><tr><th scope="col">{{ tx('费用项目') }}</th><th scope="col">{{ tx('预计费用') }}</th><th scope="col">{{ tx('说明') }}</th></tr></thead>
+            <tbody>
+              <tr v-for="(item, index) in verifiedQuote.items" :key="index">
+                <th scope="row">{{ item.label }}</th>
+                <td>{{ formatReportQuote(locale, verifiedQuote.currency, item.min, item.max) }}</td>
+                <td>{{ tx(budgetGroups[item.group]) }}</td>
+              </tr>
+              <tr class="result-row--selected">
+                <th scope="row">{{ tx('参考总预算') }}</th>
+                <td>{{ formatReportQuote(locale, verifiedQuote.currency, verifiedQuote.min, verifiedQuote.max) }}</td>
+                <td>{{ verifiedQuote.scope }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-else class="result-table-wrap" tabindex="0" role="region" :aria-label="tx('费用明细')">
           <table class="result-table result-table--cost" data-figma-node="5249:401">
             <thead><tr><th scope="col">{{ tx('费用项目') }}</th><th scope="col">{{ tx('预计费用') }}</th><th scope="col">{{ tx('说明') }}</th></tr></thead>
             <tbody v-for="group in groups" :key="group.title">
@@ -169,7 +218,8 @@ function selectHospital(index: number) {
             </tbody>
           </table>
         </div>
-        <p v-if="report.plan.costBreakdown?.currencyNote" class="result-muted">{{ tx(report.plan.costBreakdown.currencyNote) }}</p>
+        <p v-if="verifiedQuote" class="result-muted">{{ tx('数据来源与说明') }} · {{ sourceLabel(verifiedQuote.sourceId) }}</p>
+        <p v-else-if="report.plan.costBreakdown?.currencyNote" class="result-muted">{{ tx(report.plan.costBreakdown.currencyNote) }}</p>
         <RouterLink class="result-button" :to="upgrade">{{ tx('升级到专业版') }} <img class="result-button-icon" src="/images/figma/free-report-2026-12-08/arrow.svg" width="16" height="16" alt="" /></RouterLink>
       </section>
 
@@ -198,6 +248,29 @@ function selectHospital(index: number) {
         </div>
         <p v-else>{{ tx(pending) }}</p>
         <div class="result-notice"><p>{{ tx('医院推荐以实际病情和资料复核结果为准。') }}</p><RouterLink class="result-link" :to="upgrade">{{ tx('升级到专业版') }} →</RouterLink></div>
+      </section>
+
+      <section v-if="report.careTeams" class="result-panel" data-report-section="care-team">
+        <header><h3>{{ tx('诊疗团队') }}</h3><p>{{ tx('候选机构供预审参考，正式接诊由医院确认。') }}</p></header>
+        <template v-if="report.careTeams.length">
+          <div v-for="team in report.careTeams" :key="team.id" class="result-team">
+            <h4>{{ team.hospital }}</h4>
+            <div class="result-table-wrap" tabindex="0" role="region" :aria-label="team.hospital">
+              <table class="result-table result-table--wide">
+                <thead><tr><th scope="col">{{ tx('诊疗环节') }}</th><th scope="col">{{ tx('科室') }}</th><th scope="col">{{ tx('角色与职责') }}</th><th scope="col">{{ tx('候选医生') }}</th><th scope="col">{{ tx('接诊状态') }}</th></tr></thead>
+                <tbody>
+                  <tr v-for="(role, index) in team.roles" :key="index">
+                    <th scope="row">{{ role.step }}</th><td>{{ role.department }}</td>
+                    <td><strong>{{ role.role }}</strong><small class="result-reference-note">{{ role.responsibility }}</small></td>
+                    <td>{{ role.clinician || tx('待匹配') }}<small class="result-reference-note">{{ sourceLabel(role.sourceId) }}</small></td>
+                    <td>{{ tx(acceptanceLabel[team.acceptanceStatus] || '待确认') }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </template>
+        <p v-else>{{ tx(pending) }}</p>
       </section>
 
       <section class="result-panel" data-report-section="timeline" data-figma-node="5249:538">
@@ -353,6 +426,8 @@ function selectHospital(index: number) {
 .result-table :is(th,td) { padding:14px 15px; text-align:start; border-block-end:1px solid #e5eaef; vertical-align:top; }
 .result-table thead,.result-row--selected { background:#fff7ed; }
 .result-table th { font-weight:600; }
+.result-team { display:grid; gap:8px; min-width:0; }
+.result-reference-note { display:block; font-weight:400; font-size:12px; color:#49576a; overflow-wrap:anywhere; }
 .result-notice { display:grid; gap:8px; padding:16px; border:1px solid #dd6b201a; border-radius:16px; }
 .result-notice summary { cursor:pointer; }
 .result-notice dl { margin-top:8px; }
@@ -401,7 +476,7 @@ function selectHospital(index: number) {
   .result-panel { break-inside:auto; }
   .result-tile,.result-table tr { break-inside:avoid; }
   .result-breadcrumb,.result-actions,.result-button { display:none!important; }
-  .result-table :is(th,td) { padding:6px; }
+  .result-table :is(th,td) { padding:6px; overflow-wrap:anywhere; }
   .result-table { min-width:0; }
   .result-table-wrap { overflow:visible; }
   .result-mdt,.result-mdt p { color:#13202a; background:white; }

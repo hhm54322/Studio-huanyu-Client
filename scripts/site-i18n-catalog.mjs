@@ -15,6 +15,9 @@ const artifact = path.join(root, 'artifacts/i18n-20261104')
 const locales = ['zh', 'en', 'id', 'ms', 'pt']
 const han = /[\u3400-\u9fff]/
 const normalize = value => value.replace(/\r\n/g, '\n').trim()
+const slashPath = value => value.split(path.sep).join('/')
+export const publicCopyPath = file => slashPath(path.relative(root, file))
+
 export function copyKey(value) {
   let a = 0xdeadbeef, b = 0x41c6ce57
   for (let i = 0; i < value.length; i++) { a = Math.imul(a ^ value.charCodeAt(i), 2654435761); b = Math.imul(b ^ value.charCodeAt(i), 1597334677) }
@@ -68,11 +71,12 @@ export function publicFiles(seeds) {
       return
     }
     const base = reference.startsWith('@/') ? path.join(root, 'src', reference.slice(2)) : path.resolve(path.dirname(parent), reference)
-    if (base.includes('/src/i18n/') || base.includes('/src/seo/')) return
+    const importPath = slashPath(base)
+    if (importPath.includes('/src/i18n/') || importPath.includes('/src/seo/')) return
     if (reference.includes('*')) {
-      const prefix = base.slice(0, base.indexOf('*')), folder = prefix.slice(0, prefix.lastIndexOf('/'))
-      const expression = new RegExp('^' + base.split('**').map(part => part.split('*').map(value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*') + '$')
-      if (fs.existsSync(folder)) files(folder, ['.ts', '.vue', '.json']).filter(file => expression.test(file)).forEach(file => queue.push(file))
+      const prefix = importPath.slice(0, importPath.indexOf('*')), folder = prefix.slice(0, prefix.lastIndexOf('/'))
+      const expression = new RegExp('^' + importPath.split('**').map(part => part.split('*').map(value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*') + '$')
+      if (fs.existsSync(folder)) files(folder, ['.ts', '.vue', '.json']).filter(file => expression.test(slashPath(file))).forEach(file => queue.push(file))
       return
     }
     const file = [base, `${base}.ts`, `${base}.vue`, `${base}.json`, path.join(base, 'index.ts')].find(file => fs.existsSync(file) && fs.statSync(file).isFile())
@@ -116,7 +120,7 @@ export function extract(check = false) {
     const key = copyKey(text)
     if (sources[key] && sources[key] !== text) throw Error('Translation key collision')
     sources[key] = text
-    ;(locations[key] ||= new Set()).add(path.relative(root, file))
+    ;(locations[key] ||= new Set()).add(publicCopyPath(file))
     const corrected=Object.entries(copyCorrections).reduce((value,[before,after])=>value.replaceAll(before,after),text)
     if(corrected!==text)add(corrected,file,includeEnglish)
     if (text.includes('\n')) text.split('\n').forEach(line=>add(line,file,includeEnglish))
@@ -138,20 +142,21 @@ export function extract(check = false) {
   const reachable = publicFiles()
   for (const file of reachable.filter(file => file.endsWith('.json'))) {
     // Used to correct the actual display strings above, not displayed itself.
-    if(file.endsWith('/publicCopyCorrections.json'))continue
+    if (path.basename(file) === 'publicCopyCorrections.json') continue
     const value = read(file)
-    jsonWalk(value, file, !file.includes('/docs/figma-source/') || !value.root)
+    jsonWalk(value, file, !publicCopyPath(file).startsWith('docs/figma-source/') || !value.root)
   }
   for (const file of [...reachable, path.join(root, 'src/router/index.ts')].filter(file => /\.(?:ts|vue)$/.test(file))) {
     const content = fs.readFileSync(file, 'utf8')
+    const fileName = path.basename(file)
     const descriptor = file.endsWith('.vue') ? parseVue(content).descriptor : undefined
     const script = descriptor ? `${descriptor.scriptSetup?.content || ''}\n${descriptor.script?.content || ''}` : content
     const ast = ts.createSourceFile(file, script, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
     function visit(node) {
       const explicitCopy = Boolean(node.parent && ts.isCallExpression(node.parent) && /^(?:tx|tf|translateSiteCopy|formatSiteCopy)$/.test(node.parent.expression.getText()) && node.parent.arguments[0] === node)
       const sourceIdentity = node.parent && (
-        (file.endsWith('/DentalDoctorView.vue') && ts.isBinaryExpression(node.parent) && node.parent.left.getText() === 'node.name')
-        || (file.endsWith('/physicianFigmaSource.ts') && ts.isPropertyAssignment(node.parent) && node.parent.name === node && node.text?.includes('::'))
+        (fileName === 'DentalDoctorView.vue' && ts.isBinaryExpression(node.parent) && node.parent.left.getText() === 'node.name')
+        || (fileName === 'physicianFigmaSource.ts' && ts.isPropertyAssignment(node.parent) && node.parent.name === node && node.text?.includes('::'))
       )
       if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && !sourceIdentity) add(node.text, file, explicitCopy)
       if (ts.isTemplateExpression(node)) {
@@ -184,7 +189,7 @@ export function extract(check = false) {
   write(path.join(directory, 'zh.json'), Object.fromEntries(Object.entries(sources).sort()))
   write(path.join(directory, 'templates.json'), Object.fromEntries(Object.entries(sources).filter(([,text])=>/\{arg\d+\}/.test(text))))
   write(path.join(artifact, 'locations.json'), Object.fromEntries(Object.entries(locations).map(([key, value]) => [key, [...value]])))
-  write(path.join(artifact, 'public-files.json'), reachable.map(file => path.relative(root, file)))
+  write(path.join(artifact, 'public-files.json'), reachable.map(publicCopyPath))
   // Reuse already reviewed translations where the source sentence is exact.
   for (const locale of locales.slice(1)) {
     const target = path.join(directory, `${locale}.json`)
