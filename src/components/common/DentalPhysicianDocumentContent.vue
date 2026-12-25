@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DentalCaseGrid from './DentalCaseGrid.vue'
 import { useSiteCopy } from '@/i18n/siteCopy'
 const { tx } = useSiteCopy()
 
@@ -49,13 +50,8 @@ onBeforeUnmount(() => observer?.disconnect())
       <p class="dental-document-content__reference-price" :style="sourceStyle('2294:7774')">{{ tx(doctor.priceDescription) }}{{ tx("；具体费用以书面报价为准。") }}</p>
     </template>
     <template v-else-if="mode === 'cases'">
-      <article v-for="item in cases" :key="item.id" :style="sourceStyle('2294:7375')" class="dental-document-content__case" :data-physician-case="item.id" data-figma-source-node="2294:7375">
-        <h3 :style="sourceStyle('2294:7376')">{{ tx(item.title) }}</h3>
-        <div :style="`${dentalNode('2294:7377').layoutCss};width:100%;flex-wrap:wrap;`">
-          <img v-for="image in item.images.filter(image => image.src.trim())" :key="image.src" :src="image.src" :alt="tx(image.alt || item.title)" :style="`${dentalNode('2294:7378').layoutCss};object-fit:cover;background:none;`" loading="lazy" />
-        </div>
-      </article>
-      <div v-if="!cases.length" :style="sourceStyle('2294:7375')" data-figma-source-node="2294:7375">
+      <DentalCaseGrid v-if="cases.length" :cases="cases" />
+      <div v-else :style="sourceStyle('2294:7375')" data-figma-source-node="2294:7375">
         <p :style="sourceStyle('2294:7376')">{{ tx("暂无已公开案例") }}</p>
       </div>
     </template>

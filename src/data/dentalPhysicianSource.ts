@@ -73,7 +73,7 @@ export function createDentalPhysicianMatching(ids: number[]) {
     }
     if (preview) text('2294:7089', preview.title)
     for (const [index, id] of ['2294:7091', '2294:7092'].entries()) {
-      const image = dentalPhysicianCases(doctor)[index]?.images[0]
+      const image = preview?.images[index]
       at(id).visible = Boolean(image)
       at(id).css += `;background-image:${image ? `url(${JSON.stringify(image.thumbnail || image.src)})` : 'none'};`
     }

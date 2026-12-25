@@ -6,7 +6,7 @@ export interface DentalPhysicianCase {
   id: string
   title: string
   description?: string
-  images: { src: string; alt: string; thumbnail?: string; width?: number; height?: number }[]
+  images: { node?: string; src: string; alt: string; thumbnail?: string; width?: number; height?: number }[]
 }
 export type DentalPhysician = (typeof document.records)[number] & { caseStudies?: DentalPhysicianCase[]; sourceProfile?: boolean }
 // The original Figma profile owns its full card, cases, tabs and institution.

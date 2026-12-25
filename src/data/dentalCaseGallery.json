@@ -2,312 +2,366 @@
   {
     "id": "nord-01",
     "doctorId": 101,
-    "node": "5508:1304",
+    "node": "5548:4924",
     "title": "跌倒磕断3颗前牙后的种植修复",
     "description": "女性 · 32岁 · 前牙美学修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-01.webp",
-        "alt": "跌倒磕断3颗前牙后的种植修复"
+        "alt": "跌倒磕断3颗前牙后的种植修复",
+        "node": "5548:4924"
       }
     ]
   },
   {
     "id": "nord-04",
     "doctorId": 102,
-    "node": "5508:1319",
+    "node": "5548:4939",
     "title": "外伤导致上前牙缺失后的数字化即刻种植",
     "description": "女性 · 37岁 · 前牙美学修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-04.webp",
-        "alt": "外伤导致上前牙缺失后的数字化即刻种植"
+        "alt": "外伤导致上前牙缺失后的数字化即刻种植",
+        "node": "5548:4939"
       }
     ]
   },
   {
     "id": "nord-15",
     "doctorId": 105,
-    "node": "5508:1334",
+    "node": "5548:4954",
     "title": "上颌右侧两颗牙缺失多年伴牙槽骨严重萎缩",
     "description": "成年患者 · 复杂骨量条件",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-15.webp",
-        "alt": "上颌右侧两颗牙缺失多年伴牙槽骨严重萎缩"
+        "alt": "上颌右侧两颗牙缺失多年伴牙槽骨严重萎缩",
+        "node": "5548:4954"
       }
     ]
   },
   {
     "id": "nord-03",
     "doctorId": 101,
-    "node": "5508:1349",
+    "node": "5548:4969",
     "title": "牙槽骨高度宽度不足的全口种植修复",
     "description": "女性 · 64岁 · 全口修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-03.webp",
-        "alt": "牙槽骨高度宽度不足的全口种植修复"
+        "alt": "牙槽骨高度宽度不足的全口种植修复",
+        "node": "5548:4969"
       }
     ]
   },
   {
     "id": "nord-17",
     "doctorId": 106,
-    "node": "5508:1364",
+    "node": "5548:4984",
     "title": "30多岁起牙周炎导致牙齿松动脱落后的全口即刻修复",
     "description": "男性 · 43岁 · 全口修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-17.webp",
-        "alt": "30多岁起牙周炎导致牙齿松动脱落后的全口即刻修复"
+        "alt": "30多岁起牙周炎导致牙齿松动脱落后的全口即刻修复",
+        "node": "5548:4984"
       }
     ]
   },
   {
     "id": "nord-18",
     "doctorId": 106,
-    "node": "5508:1379",
+    "node": "5548:4999",
     "title": "长期牙周病导致全口牙齿松动脱落后的全口即刻种植",
     "description": "男性 · 55岁 · 全口修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-18.webp",
-        "alt": "长期牙周病导致全口牙齿松动脱落后的全口即刻种植"
+        "alt": "长期牙周病导致全口牙齿松动脱落后的全口即刻种植",
+        "node": "5548:4999"
       }
     ]
   },
   {
     "id": "nord-19",
     "doctorId": 101,
-    "node": "5508:1394",
+    "node": "5548:5014",
     "title": "60岁长期牙周炎导致牙齿松动缺失后的全口数字化即刻种植",
     "description": "女性 · 60岁 · 全口修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-19.webp",
-        "alt": "60岁长期牙周炎导致牙齿松动缺失后的全口数字化即刻种植"
+        "alt": "60岁长期牙周炎导致牙齿松动缺失后的全口数字化即刻种植",
+        "node": "5548:5014"
       }
     ]
   },
   {
     "id": "nord-05",
     "doctorId": 102,
-    "node": "5508:1409",
+    "node": "5548:5029",
     "title": "65岁近几年牙齿逐渐脱落后的全口即刻修复",
     "description": "男性 · 65岁 · 全口修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-05.webp",
-        "alt": "65岁近几年牙齿逐渐脱落后的全口即刻修复"
+        "alt": "65岁近几年牙齿逐渐脱落后的全口即刻修复",
+        "node": "5548:5029"
       }
     ]
   },
   {
     "id": "nord-06",
     "doctorId": 102,
-    "node": "5508:1424",
+    "node": "5548:5044",
     "title": "长期吸烟导致全口牙松动脱落后的种植修复",
     "description": "成年患者 · 全口修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-06.webp",
-        "alt": "长期吸烟导致全口牙松动脱落后的种植修复"
+        "alt": "长期吸烟导致全口牙松动脱落后的种植修复",
+        "node": "5548:5044"
       }
     ]
   },
   {
     "id": "nord-07",
     "doctorId": 103,
-    "node": "5508:1439",
+    "node": "5548:5059",
     "title": "74岁牙槽骨萎缩严重、种植难度大的全口数字化即刻种植",
     "description": "男性 · 74岁 · 全口修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-07.webp",
-        "alt": "74岁牙槽骨萎缩严重、种植难度大的全口数字化即刻种植"
+        "alt": "74岁牙槽骨萎缩严重、种植难度大的全口数字化即刻种植",
+        "node": "5548:5059"
       }
     ]
   },
   {
     "id": "nord-08",
     "doctorId": 103,
-    "node": "5508:1454",
+    "node": "5548:5074",
     "title": "长期缺牙影响正常生活后的数字化全口即刻种植",
     "description": "女性 · 58岁 · 全口修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-08.webp",
-        "alt": "长期缺牙影响正常生活后的数字化全口即刻种植"
+        "alt": "长期缺牙影响正常生活后的数字化全口即刻种植",
+        "node": "5548:5074"
       }
     ]
   },
   {
     "id": "nord-09",
     "doctorId": 103,
-    "node": "5508:1469",
+    "node": "5548:5089",
     "title": "65岁牙槽骨重度萎缩、全口缺失后的全口数字化种植修复",
     "description": "男性 · 65岁 · 全口修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-09.webp",
-        "alt": "65岁牙槽骨重度萎缩、全口缺失后的全口数字化种植修复"
+        "alt": "65岁牙槽骨重度萎缩、全口缺失后的全口数字化种植修复",
+        "node": "5548:5089"
       }
     ]
   },
   {
     "id": "nord-10",
     "doctorId": 104,
-    "node": "5508:1484",
+    "node": "5548:5104",
     "title": "长期缺牙导致咀嚼不便后的全口数字化即刻种植",
     "description": "男性 · 53岁 · 全口修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-10.webp",
-        "alt": "长期缺牙导致咀嚼不便后的全口数字化即刻种植"
+        "alt": "长期缺牙导致咀嚼不便后的全口数字化即刻种植",
+        "node": "5548:5104"
       }
     ]
   },
   {
     "id": "nord-11",
     "doctorId": 104,
-    "node": "5508:1499",
+    "node": "5548:5119",
     "title": "牙齿缺失十多年戴活动牙、牙槽骨中度萎缩后的即刻负重修复",
     "description": "成年患者 · 全口修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-11.webp",
-        "alt": "牙齿缺失十多年戴活动牙、牙槽骨中度萎缩后的即刻负重修复"
+        "alt": "牙齿缺失十多年戴活动牙、牙槽骨中度萎缩后的即刻负重修复",
+        "node": "5548:5119"
       }
     ]
   },
   {
     "id": "nord-12",
     "doctorId": 104,
-    "node": "5508:1514",
+    "node": "5548:5134",
     "title": "年纪轻轻半口牙齿松动脱落后的修复",
     "description": "男性 · 43岁 · 半口及局部牙列修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-12.webp",
-        "alt": "年纪轻轻半口牙齿松动脱落后的修复"
+        "alt": "年纪轻轻半口牙齿松动脱落后的修复",
+        "node": "5548:5134"
       }
     ]
   },
   {
     "id": "nord-13",
     "doctorId": 105,
-    "node": "5508:1529",
+    "node": "5548:5149",
     "title": "严重牙周病导致牙齿松动脱落后的半口种植",
     "description": "66岁 · 半口及局部牙列修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-13.webp",
-        "alt": "严重牙周病导致牙齿松动脱落后的半口种植"
+        "alt": "严重牙周病导致牙齿松动脱落后的半口种植",
+        "node": "5548:5149"
       }
     ]
   },
   {
     "id": "nord-14",
     "doctorId": 105,
-    "node": "5508:1544",
+    "node": "5548:5164",
     "title": "牙列缺损影响美观和饮食后的种植修复",
     "description": "成年患者 · 半口及局部牙列修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-14.webp",
-        "alt": "牙列缺损影响美观和饮食后的种植修复"
+        "alt": "牙列缺损影响美观和饮食后的种植修复",
+        "node": "5548:5164"
       }
     ]
   },
   {
     "id": "nord-16",
     "doctorId": 106,
-    "node": "5508:1559",
+    "node": "5548:5179",
     "title": "长期牙周病导致下半牙齿松动脱落后的即刻负重修复",
     "description": "男性 · 63岁 · 半口及局部牙列修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-16.webp",
-        "alt": "长期牙周病导致下半牙齿松动脱落后的即刻负重修复"
+        "alt": "长期牙周病导致下半牙齿松动脱落后的即刻负重修复",
+        "node": "5548:5179"
       }
     ]
   },
   {
     "id": "nord-20",
     "doctorId": 101,
-    "node": "5508:1574",
+    "node": "5548:5194",
     "title": "下颌缺牙多年使用活动牙后的半口即刻负重修复",
     "description": "男性 · 57岁 · 半口及局部牙列修复",
     "images": [
       {
         "src": "/images/dental-cases-1222/nord-20.webp",
-        "alt": "下颌缺牙多年使用活动牙后的半口即刻负重修复"
+        "alt": "下颌缺牙多年使用活动牙后的半口即刻负重修复",
+        "node": "5548:5194"
       }
     ]
   },
   {
     "id": "tan-01",
     "doctorId": 5,
-    "node": "5508:1589",
+    "node": "5548:5209",
     "title": "上颌种植前/治疗前微笑",
     "description": "",
     "images": [
       {
-        "src": "/images/dental-cases-1222/tan-01.webp",
-        "alt": "上颌种植前/治疗前微笑"
+        "src": "/images/dental-cases-1223/tan-01-1.webp",
+        "alt": "上颌种植前/治疗前微笑",
+        "node": "5548:5209"
+      },
+      {
+        "src": "/images/dental-cases-1223/tan-01-2.webp",
+        "alt": "上颌种植前/治疗前微笑",
+        "node": "5548:5490"
       }
     ]
   },
   {
     "id": "tan-02",
     "doctorId": 5,
-    "node": "5508:1606",
+    "node": "5548:5226",
     "title": "种植体/义齿模型/微笑效果",
     "description": "",
     "images": [
       {
-        "src": "/images/dental-cases-1222/tan-02.webp",
-        "alt": "种植体/义齿模型/微笑效果"
-      }
-    ]
-  },
-  {
-    "id": "tan-03",
-    "doctorId": 5,
-    "node": "5508:1624",
-    "title": "无牙颌/X光/愈合基台/下颌牙冠",
-    "description": "",
-    "images": [
+        "src": "/images/dental-cases-1223/tan-02-1.webp",
+        "alt": "种植体/义齿模型/微笑效果",
+        "node": "5548:5226"
+      },
       {
-        "src": "/images/dental-cases-1222/tan-03.webp",
-        "alt": "无牙颌/X光/愈合基台/下颌牙冠"
+        "src": "/images/dental-cases-1223/tan-02-2.webp",
+        "alt": "种植体/义齿模型/微笑效果",
+        "node": "5548:5508"
+      },
+      {
+        "src": "/images/dental-cases-1223/tan-02-3.webp",
+        "alt": "种植体/义齿模型/微笑效果",
+        "node": "5548:5527"
       }
     ]
   },
   {
     "id": "tan-04",
     "doctorId": 5,
-    "node": "5508:1643",
+    "node": "5548:5279",
     "title": "愈合基台/全口修复/X光",
     "description": "",
     "images": [
       {
-        "src": "/images/dental-cases-1222/tan-04.webp",
-        "alt": "愈合基台/全口修复/X光"
+        "src": "/images/dental-cases-1223/tan-04-1.webp",
+        "alt": "愈合基台/全口修复/X光",
+        "node": "5548:5279"
+      },
+      {
+        "src": "/images/dental-cases-1223/tan-04-2.webp",
+        "alt": "愈合基台/全口修复/X光",
+        "node": "5548:5244"
       }
     ]
   },
   {
     "id": "tan-05",
     "doctorId": 5,
-    "node": "5508:1661",
+    "node": "5548:5261",
     "title": "下颌基台/上下颌基台/最终修复",
     "description": "",
     "images": [
       {
-        "src": "/images/dental-cases-1222/tan-05.webp",
-        "alt": "下颌基台/上下颌基台/最终修复"
+        "src": "/images/dental-cases-1223/tan-05-1.webp",
+        "alt": "下颌基台/上下颌基台/最终修复",
+        "node": "5548:5261"
+      },
+      {
+        "src": "/images/dental-cases-1223/tan-05-2.webp",
+        "alt": "下颌基台/上下颌基台/最终修复",
+        "node": "5548:5588"
+      },
+      {
+        "src": "/images/dental-cases-1223/tan-05-3.webp",
+        "alt": "下颌基台/上下颌基台/最终修复",
+        "node": "5548:5546"
+      }
+    ]
+  },
+  {
+    "id": "tan-03",
+    "doctorId": 5,
+    "node": "5548:5296",
+    "title": "无牙颌/X光/愈合基台/下颌牙冠",
+    "description": "",
+    "images": [
+      {
+        "src": "/images/dental-cases-1222/tan-03.webp",
+        "alt": "无牙颌/X光/愈合基台/下颌牙冠",
+        "node": "5548:5296"
       }
     ]
   }

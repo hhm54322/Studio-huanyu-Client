@@ -120,3 +120,13 @@
 - 交付复查 (89).fig，2026-12-22T09:00:35.553Z，2ed07f1f171ef871fd22045850113e90a8689e058e501325554083b287f08793。artifacts/cases1222/final.json 全文件 60866 节点、目标 724 节点无变化，无缺失图像与依赖；original-final.json 保留与原始实现的变化。组件 DentalDoctorPageContent.vue 和手机弹窗复用 DentalCaseGrid.vue，article > button > img + span.case-copy（标题 strong、说明 span）。
 - 专项验收 artifacts/cases1222/verify.cjs，dev 和 prod2 的 qa.json 各 21 组通过，comparison.json 为静态参数基准与浏览器卡片的 RGB 平均绝对误差，生产预览最高 0.474%。全站 audit:figma 仍有旧证据过期、旧版分配等问题，before.log 和 after.log 报错项一致，未放宽历史检查。逐项原生导出 + 代表性实时 Inspect，不等同于逐一人工选取 724 个图层。
 - 主站 20261222085820 已发布，两个域名各 7 位医生回归成功，artifacts/deployment/20261222085820/public-recheck.json 146 项通过，retention.log 中 web plan 0。回滚版本 20261221165714。
+
+## 2026-12-23 按患者分组的案例集
+
+- IAB 2 tab 1，session 01a278b5-247f-74d1-b439-3cf4fc81d4f6，figma-connect.mjs 04:28:49 UTC 通过。官方导出 104，2026-12-23T04:31:22.283Z，SHA256 aa50c5fd50a3695a25e1a352525a2f3e56a7f25a5269972a00d189e8a91a5c21。artifacts/cases1223/start.json 对照实现基准 88，旧 5508:1112 已删除。使用修改 4542:3528 下 5548:4732，1440 × 4618。5548:5609 属于另一页 3421:1924，3421:3113 及草稿 3421:2011 为旧稿。
+- 原生 818 节点见 artifacts/cases1223/tree.json，映射及图像裁切见 docs/figma-source/dental-cases-2026-12-23/ 下 nodes.json、assets.json、baseline.html 和 baseline.css。实时 Inspect 5548:4827 显示 824 × 3464，12 行 3 列。5548:4815 右栏 888 × 3573，5548:4816 标签栏 824 × 33，案例网格位于 (32,77)。5548:4828 隐藏，不渲染。
+- DentalCaseGrid.vue 内每个患者组单独起行，图片对应 article、button、img、.case-copy。列宽 264，高 274，横纵间距 16，底色 #f3f4f6，圆角 20。图片 264 × 158。标题 16/26 PingFang SC 600 #13202a，左右 20、顶部 16，说明 14/24 400 #6b7280，间隔 8。保留预览、Esc 和窄屏交互，无新增动效。按用户要求分医生展示，每位患者独占一行，设计总览中前 19 份单卡也不与他人拼行。
+- 谭兆林五组按网格坐标排序，分别为 5209/5490、5226/5508/5527、5279/5244、5261/5588/5546 和 5296（节点前缀 5548）。保留原组 ID 与归属，最后一组使用原稿合成的单张图片。计数、分配、排序按组，预览按图片。
+
+- 复查时在 IAB 2 tab 1 已选中 5548:5219，2026-12-23 04:35:36 UTC 再次通过 Design/Layers/Properties。导出 105，2026-12-23T04:38:11.772Z，SHA256 50a0f8fc4773256cd68bba0783b3413773abbab200436c21da3afe2d990cd034。artifacts/cases1223/final.json 对照 104，全文件 63489 节点与本页 818 节点无变化。
+- 实测证据在 artifacts/cases1223/ 下，verify.cjs、dev3/qa.json、prod3/qa.json 记录各 39 组。桌面 prod3/tan-zhaolin-1440-zh.png，手机 prod3/tan-zhaolin-390-zh.png。固定视口验证 320/390/430/768/1440，七位医生，另四种语言抽测。comparison.cjs 对照静态基准逐卡核对 30 张，生产卡片 RGB 平均绝对误差最大 0.485%。match.cjs 验证七张匹配卡只取首组图，详情预览按图打开，Esc 关闭。历史全页审计仍指向 11 月 3 日旧合集和过期导出，见 audit.log，未改旧审计规则。
