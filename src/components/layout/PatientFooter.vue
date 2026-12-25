@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useRoute } from 'vue-router'
 import { useSiteCopy } from '@/i18n/siteCopy'
 const { tx, localized, locale } = useSiteCopy()
 
 import { publicContacts } from '@/data/publicContacts'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
+const route = useRoute()
 const { whatsappHref } = useWhatsAppContact('footer-shared')
 withDefaults(defineProps<{ contactIcons?: string[]; embedded?: boolean }>(), {
   contactIcons: () => ['email', 'phone', 'whatsapp'].map(name => `/images/figma/footer-2026-11-30/${name}.svg`),
@@ -32,7 +34,7 @@ const socialIcons = [
 const implantLabels = { zh:'种植牙', en:'Dental Implants', id:'Implan Gigi', ms:'Implan Gigi', pt:'Implantes Dentários' }
 </script>
 <template>
-  <footer :id="embedded ? undefined : 'site-footer'" class="patient-footer" :class="{'is-localized':localized, 'is-embedded':embedded}" data-figma-node="4930:5242">
+  <footer :id="embedded ? undefined : 'site-footer'" class="patient-footer" :class="{'is-localized':localized, 'is-embedded':embedded, 'home-footer':!embedded && !localized && route.name === 'patient-home'}" data-figma-node="4930:5242">
     <div class="footer-top hy-container" data-figma-node="4930:5244">
       <div class="footer-intro" data-figma-node="4930:5245"><RouterLink to="/" class="footer-logo" aria-label="Univadoc+" data-figma-node="4930:5247" /><p data-figma-node="4930:5249">{{ tx("全球患者来华就医首选平台") }}</p><small data-figma-node="4930:5251">{{ tx("连接中国医疗资源，协助海外患者安排来华就医") }}</small></div>
       <div v-for="column in linkColumns" :key="column.id" class="footer-column" :data-figma-node="`4930:${column.id}`">
@@ -90,4 +92,22 @@ const implantLabels = { zh:'种植牙', en:'Dental Implants', id:'Implan Gigi', 
 .is-localized .footer-bottom-row>div { flex-wrap:wrap; }
 @media (max-width:860px) { .patient-footer:not(.is-embedded) .footer-top { grid-template-columns:1.2fr 1fr 1fr; gap:42px; }.patient-footer:not(.is-embedded) .footer-intro { grid-column:1/-1; } }
 @media (max-width:560px) { .patient-footer:not(.is-embedded) { padding:52px 0 28px; }.patient-footer:not(.is-embedded) :deep(.hy-container) { width:calc(100% - 32px); }.patient-footer:not(.is-embedded) .footer-top { grid-template-columns:1fr 1fr; gap:36px 24px; }.patient-footer:not(.is-embedded) .footer-contact { grid-column:1/-1; }.patient-footer:not(.is-embedded) .footer-bottom { margin-top:36px; padding-top:0; }.patient-footer:not(.is-embedded) .footer-bottom-row { align-items:flex-start; flex-direction:column; gap:12px; padding-top:20px; } }
+@media (max-width:700px) {
+  .patient-footer.home-footer:not(.is-embedded) { padding:40px 0; font-family:'PingFang SC',sans-serif; }
+  .home-footer.patient-footer:not(.is-embedded) .hy-container { width:min(343px,calc(100% - 32px)); }
+  .patient-footer.home-footer:not(.is-embedded) .footer-top { display:grid; grid-template-columns:1fr; gap:20px; }
+  .home-footer .footer-logo { width:93px; height:36px; }
+  .home-footer .footer-intro p { font-size:13px; line-height:13px; margin:8px 0; color:white; }
+  .home-footer .footer-intro small { line-height:12px; }
+  .home-footer .footer-column { display:grid; grid-template-columns:repeat(5,auto); justify-content:space-between; gap:12px 0; }
+  .home-footer .footer-column h3 { grid-column:1/-1; margin:0; font:500 13px/13px 'PingFang SC',sans-serif; }
+  .home-footer .footer-column a { font-size:12px; line-height:12px; }
+  .home-footer .footer-contact { grid-template-columns:auto auto; row-gap:16px; }
+  .home-footer .footer-contact-links { gap:18px; }
+  .home-footer .footer-contact-links img { width:14px; height:14px; }
+  .home-footer .footer-social { border-left:1px solid #ffffff1a; padding:20px 0 20px clamp(8px,5vw,24px); align-self:center; }
+  .patient-footer.home-footer:not(.is-embedded) .footer-bottom { margin-top:20px; padding:0; font-size:11px; line-height:11px; }
+  .patient-footer.home-footer:not(.is-embedded) .footer-bottom-row { align-items:center; flex-direction:column; gap:12px; padding-top:24px; }
+  .home-footer .footer-bottom-row>div { font-size:10px; line-height:10px; }
+}
 </style>

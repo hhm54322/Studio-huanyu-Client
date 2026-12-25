@@ -29,8 +29,9 @@ const languageButton = ref<HTMLButtonElement>()
 const navigationButton = ref<HTMLButtonElement>()
 const selectedLanguage = computed(() => patientLanguages.find(item => item.code === locale.value) || patientLanguages[0])
 const landingScale = computed(() => Math.min(width.value, 460) / 375)
+const mobileHome = computed(() => route.name === 'patient-home' && width.value <= 700 && locale.value === 'zh')
 const headerStyle = computed(() => mobile.value ? {
-  '--mobile-header-height': `${50 * landingScale.value}px`,
+  '--mobile-header-height': `${(mobileHome.value ? 52 : 50) * landingScale.value}px`,
   '--mobile-header-unit': `${landingScale.value}px`,
 } : undefined)
 const homeSource = shallowRef<typeof import('@/data/homeSourceRegistry')>()
@@ -155,14 +156,14 @@ onUnmounted(() => {
   <header ref="header" class="patient-header" :class="{ 'patient-header--scrolled': scrolled, 'patient-header--open': open, 'patient-header--mobile': mobile, 'patient-header--landing': landingMobile }" :style="headerStyle">
     <HomeFigmaSection v-if="!mobile" class="home-source-header" desktop-id="1523:75" :label="tx('主导航')"
       :actions="homeFigmaActions" :styles="{ '1523:75': 'background:transparent;' }" @activate="onHeaderAction" />
-    <div v-else class="patient-mobile-header" :data-figma-node="landingMobile ? (locale === 'zh' ? '5393:90' : '5393:735') : '1528:117'">
+    <div v-else class="patient-mobile-header" :class="{ 'home-header': mobileHome }" :data-figma-node="landingMobile ? (locale === 'zh' ? '5393:90' : '5393:735') : mobileHome ? '5599:9374' : '1528:117'">
       <button ref="languageButton" type="button" class="mobile-language-trigger" :data-figma-node="landingMobile ? (locale === 'zh' ? '5393:91' : '5393:736') : undefined" :aria-label="tx('选择语言')" :aria-expanded="open === 'language'" aria-controls="patient-mobile-language" @click="toggle('language', $event)">
         <span class="mobile-language-chip">
           <span aria-hidden="true">{{ selectedLanguage.flag }}</span>{{ selectedLanguage.short }}
           <svg viewBox="-1 -1 10 6" aria-hidden="true"><path d="M8.4243.4243C8.6586.1899 8.6586-.1899 8.4243-.4243 8.1899-.6586 7.8101-.6586 7.5757-.4243L8 0ZM.4243-.4243C.1899-.6586-.1899-.6586-.4243-.4243-.6586-.1899-.6586.1899-.4243.4243L0 0ZM8 0 7.5757-.4243 3.9293 3.2222 4.3536 3.6464 4.7778 4.0707 8.4243.4243ZM3.6464 3.6464 4.0707 3.2222.4243-.4243 0 0-.4243.4243 3.2222 4.0707ZM4.3536 3.6464 3.9293 3.2222C3.9683 3.1831 4.0317 3.1831 4.0707 3.2222L3.6464 3.6464 3.2222 4.0707C3.6518 4.5003 4.3482 4.5003 4.7778 4.0707Z" fill="currentColor" /></svg>
         </span>
       </button>
-      <RouterLink class="mobile-header-logo" :data-figma-node="landingMobile ? (locale === 'zh' ? '5393:99' : '5393:744') : '1528:118'" to="/" aria-label="Univadoc" @click="close" />
+      <RouterLink class="mobile-header-logo" :data-figma-node="landingMobile ? (locale === 'zh' ? '5393:99' : '5393:744') : mobileHome ? '5599:9387' : '1528:118'" to="/" aria-label="Univadoc" @click="close" />
       <button ref="navigationButton" type="button" class="mobile-navigation-trigger" :data-figma-node="landingMobile ? (locale === 'zh' ? '5393:100' : '5393:745') : '1528:123'" :aria-label="tx('打开导航')" :aria-expanded="open === 'navigation'" aria-controls="patient-mobile-navigation" @click="toggle('navigation', $event)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect v-for="y in [6, 11, 16]" :key="y" x="3" :y="y" width="18" height="2" rx="1" fill="currentColor" /></svg>
       </button>
@@ -235,4 +236,6 @@ onUnmounted(() => {
 .mobile-menu-leave-active { pointer-events:none; }
 .mobile-menu-enter-from,.mobile-menu-leave-to { opacity:0; }
 @media (prefers-reduced-motion:reduce) { .patient-header,.mobile-menu-enter-active,.mobile-menu-leave-active { transition:none; } }
+.patient-mobile-header.home-header { padding-top:0 }
+.home-header .mobile-language-chip { height:calc(28 * var(--mobile-header-unit)); }
 </style>

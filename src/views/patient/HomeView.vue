@@ -16,6 +16,9 @@ import {
 } from '@/data/homeRevision'
 import assistant from '../../../docs/figma-source/home/revision-2026-11-30/4930-5333.json'
 
+import { useSiteCopy } from '@/i18n/siteCopy'
+const { locale } = useSiteCopy()
+const MobileHome = defineAsyncComponent(() => import('@/components/common/MobileHome.vue'))
 const HomePatientStories = defineAsyncComponent(() => import('@/components/common/HomePatientStories.vue'))
 const HomeStrengthSection = defineAsyncComponent(() => import('@/components/common/HomeRevisionStrength.vue'))
 const HomePartnersSection = defineAsyncComponent(() => import('@/components/common/HomeRevisionPartners.vue'))
@@ -119,6 +122,8 @@ onBeforeUnmount(stopAnchorRestore)
 
 <template>
   <div ref="page" class="home-revision" data-figma-node="4930:2934" @wheel.passive="stopAnchorRestore" @touchstart.passive="stopAnchorRestore">
+    <MobileHome v-if="!wide && locale === 'zh'" :dialog-open="selectedWhy !== null || selectedExpert !== null" @activate="activate" />
+    <template v-else>
     <HomeRevisionHero @activate="activate" />
     <HomePatientStories id="patient-story" revised />
     <HomeRevisionSection id="home-process" :load="sourceForSection(2979)" :height="672"
@@ -151,6 +156,7 @@ onBeforeUnmount(stopAnchorRestore)
           />
         </template>
       </HomeRevisionSection>
+    </template>
     </template>
     <Teleport to="body">
       <div v-if="wide" class="home-revision-assistant">

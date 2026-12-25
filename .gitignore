@@ -261,3 +261,4 @@ Thumbs.db
 
 # About-page native source and verified per-node handoff, 2026-12-03.
 !/docs/figma-source/about/revision-2026-12-03/**
+!/docs/figma-source/home/mobile-1225/*
