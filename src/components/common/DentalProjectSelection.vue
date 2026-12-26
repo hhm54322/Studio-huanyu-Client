@@ -314,11 +314,23 @@ function activate(action: string) {
 .dental-project-extra { position:absolute; width:100%; color:#4b5563; font-size:16px; line-height:24px; overflow-wrap:anywhere; }
 .dental-project-extra__inner { display:grid; gap:8px; padding-top:16px; }
 .dental-project-extra b { font-weight: 600; }
-.dental-project-localized-grid { position:relative; display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; align-items:start; }
+.dental-project-localized-grid { position:relative; display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; align-items:stretch; }
 .dental-project-localized-card { box-sizing:border-box; min-width:0; min-height:286px; padding:24px; border:2px solid transparent; border-radius:24px; background:#f5f6f7; color:#1e3a5f; }
 .dental-project-localized-card.is-selected { border-color:#000; background:#fff; box-shadow:0 4px 10px #0000001a; }
 .dental-project-localized-card__icon { display:block; width:32px; height:32px; object-fit:contain; }
 .dental-project-localized-card__content { margin-top:80px; }
+/* Share each content track across its row, including the expandable panel. */
+@supports (grid-template-rows:subgrid) {
+  .dental-project-localized-card,
+  .dental-project-localized-card__content {
+    display:grid;
+    grid-template-rows:subgrid;
+    grid-template-columns:minmax(0,1fr);
+    row-gap:0;
+  }
+  .dental-project-localized-card { grid-row:span 6; }
+  .dental-project-localized-card__content { grid-row:span 5; }
+}
 .dental-project-localized-card__heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
 .dental-project-localized-card__heading h3 { min-width:0; margin:0; color:#1e3a5f; font-size:24px; font-weight:600; line-height:1.25; overflow-wrap:break-word; }
 .dental-project-localized-card__more { flex:none; padding:4px 8px; border:1px solid #2563eb; border-radius:8px; color:#2563eb; font-size:14px; line-height:20px; text-decoration:none; }

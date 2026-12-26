@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { useSiteCopy } from '@/i18n/siteCopy'
-const { tx, localized } = useSiteCopy()
+const { tx, localized, locale } = useSiteCopy()
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DentalSourceCanvas from './DentalSourceCanvas.vue'
 import HomeSourceNode from './HomeSourceNode.vue'
 import { sourceAtOrigin } from '@/utils/sourceAtOrigin'
 import { dentalActions, dentalCompleteSource, dentalDescendants, dentalFilterControls, dentalNode, dentalProjectNodes, dentalSources } from '@/data/dentalFigmaSource'
-import { createDentalPhysicianMatching } from '@/data/dentalPhysicianSource'
+import { createDentalPhysicianMatching, replaceDentalText } from '@/data/dentalPhysicianSource'
 import { figmaFullBleedStyles } from '@/utils/figmaFullBleed'
 import { useDentalStepConnectors } from '@/composables/useDentalStepConnectors'
 type Filters = { city: string; title: string; experience: string; background: string; language: string; price: string }
@@ -32,6 +32,11 @@ const source = computed(() => {
     // Latin names and job titles need the full identity column independently.
     const tree = structuredClone(matching.value.root)
     const nodes = new Map(dentalDescendants(tree).map(node => [node.id, node]))
+    const shortQuote: Record<string, string> = {
+      ms: 'Sebut harga percuma',
+      id: 'Penawaran gratis',
+      pt: 'Orçamento gratuito',
+    }
     for (const doctorId of props.filteredDoctorIds) {
       const at = (id:string) => nodes.get(`${id}::dental-physician-${doctorId}`)
       const set = (id:string, values:{x?:number;y?:number;width?:number;height?:number}, extra = '') => {
@@ -41,6 +46,12 @@ const source = computed(() => {
         item.css+=`;${css}${extra}`
         item.layoutCss=`${item.layoutCss || ''};${css}${extra}`
       }
+      // A lone card has no adjacent sibling to constrain text measurement.
+      const card = at('2294:7061')!
+      const quote = shortQuote[locale.value]
+      if (quote) replaceDentalText(at('2294:7102')!, quote)
+      set('2294:7061', {}, `max-width:${card.width}px;`)
+      set('2294:7089', {}, 'text-align:left;')
       set('2294:7066',{width:173,height:38},'display:flex;flex-direction:column;gap:4px;')
       set('2294:7067',{x:0,y:0,width:173})
       set('2294:7068',{x:0,y:0,width:173})
@@ -49,9 +60,6 @@ const source = computed(() => {
       set('2294:7071',{y:46})
       set('2294:7076',{y:74})
       set('2294:7087',{height:72},'display:-webkit-box;overflow:hidden;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-align:left;')
-      set('2294:7098',{height:66})
-      set('2294:7099',{height:66})
-      set('2294:7101',{height:66})
     }
     return tree
   }
@@ -152,6 +160,11 @@ const actions = computed(() => {
 })
 const texts = computed(() => {
   const result: Record<string, string> = {}
+  // The exported glyph runs have 28px line boxes inside a 20px number.
+  if (localized.value && props.step !== 1) {
+    const numbers = props.step === 2 ? ['2294:6990','2294:6996','2294:7002'] : ['2294:8056','2294:8062','2294:8068']
+    numbers.forEach((id, index) => { result[id] = '0' + (index + 1) })
+  }
   dentalFilterControls.forEach(control => { if (props.filters[control.key]) result[control.text] = props.filters[control.key] })
   if (props.filtered) result['2294:7059'] = `共 ${props.filteredDoctorIds.length} 位医生`
   if (props.status === 'submitting') result['2294:8115'] = '正在提交…'
@@ -160,6 +173,12 @@ const texts = computed(() => {
 })
 const attributes = computed(() => {
   const result: Record<string, Record<string, string | number | boolean>> = props.step === 2 ? { ...matching.value.attributes } : {}
+  if (props.step === 2) {
+    for (const doctorId of props.filteredDoctorIds) {
+      const price = `2294:7085::dental-physician-${doctorId}`
+      result[price] = { ...result[price], translate: 'no' }
+    }
+  }
   projects.value.forEach(project => {
     result[project.id] = { 'aria-expanded': project.expanded, 'aria-controls': `dental-details-${project.data.id}`, 'aria-pressed': props.selectedProject === project.data.id, 'data-project': project.data.id, class: 'dental-live-project' }
     if (project.detail) result[project.detail.id] = { id: `dental-details-${project.data.id}`, 'aria-hidden': !project.expanded, class: 'dental-live-detail' }
@@ -177,6 +196,11 @@ const paint = (id: string) => dentalNode(id).css.split('position:absolute;')[0]!
 const styles = computed(() => {
   const backgrounds = dentalDescendants(source.value).filter(node => node.width === 1440 && (node.name === 'Footer' || node.name === 'Section' && node.y === 0 && node.css.includes('url(')))
   const result: Record<string, string> = figmaFullBleedStyles(source.value, props.width, backgrounds.map(node => node.id))
+  // Include localized metrics in the source layout pass so the background
+  // and following filters move with the two-line heading.
+  if (localized.value && props.step === 2) {
+    result['2294:6978'] = `font-size:${locale.value === 'en' ? 44 : 38}px;line-height:64px;padding-top:32px!important;letter-spacing:0;text-align:left;`
+  }
   if (localized.value && props.step !== 1) result[props.step === 2 ? '2294:6987' : '2294:8053'] = 'height:66px;max-height:66px;'
   if (props.step === 1) {
     for (const id of ['2294:8240', '2294:8241']) result[id] = `height:${projectLayout.value.height}px;`
@@ -202,11 +226,8 @@ const styles = computed(() => {
   }
   if (props.step === 2) {
     if (localized.value) {
-      // Render translated select values in their native select rather than in
-      // the fixed-width Chinese label underneath it.
-      dentalFilterControls.forEach(control => { result[control.text] = 'visibility:hidden;' })
-      result['2294:7037'] = 'visibility:hidden;'
-      result['2294:7039'] = 'visibility:hidden;'
+      const rowTop = dentalNode('2294:7031').y
+      for (const id of ['2294:7036', '2294:7040']) result[id] = `top:${rowTop}px;`
     }
     sortNodes.forEach((id, index) => {
       const active = props.sort === sorts[index]
@@ -223,7 +244,15 @@ const styles = computed(() => {
   }
   return result
 })
-const hidden = computed(() => floatingAction.value ? [floatingAction.value.id] : [])
+const hidden = computed(() => {
+  const ids = floatingAction.value ? [floatingAction.value.id] : []
+  // Native selects and the live filter button already draw their own labels.
+  // Exclude the duplicates from translated text measurement as well as paint.
+  if (props.step === 2 && localized.value) {
+    ids.push(...dentalFilterControls.map(control => control.text), '2294:7037', '2294:7039')
+  }
+  return ids
+})
 function activate(action: string) {
   if (action.startsWith('step:')) emit('step', Number(action.slice(5)) as 1 | 2 | 3)
   else if (action.startsWith('project:')) emit('project', action.slice(8))
@@ -286,9 +315,9 @@ const feedback = computed(() => props.error || (props.status === 'submitting' ? 
 select.dental-native-overlay.is-localized { padding:0 30px 0 14px; color:#4b5563; font:400 14px/20px 'PingFang SC',sans-serif; text-overflow:ellipsis; }
 .dental-localized-filter-label { position:absolute; inset:0; display:grid; place-items:center; color:#fff; font:500 14px/20px 'PingFang SC',sans-serif; white-space:nowrap; pointer-events:none; }
 .dental-desktop-flow:not(:lang(zh)) :deep([data-figma-source-node="2323:8430"]),
-.dental-desktop-flow:not(:lang(zh)) :deep([data-figma-source-node="2323:8432"]) { display:flex!important; height:66px!important; align-items:center!important; justify-content:center!important; }
+.dental-desktop-flow:not(:lang(zh)) :deep([data-figma-source-node="2323:8432"]) { display:flex!important; position:static!important; width:100%!important; height:100%!important; align-items:center!important; justify-content:center!important; }
 .dental-desktop-flow:not(:lang(zh)) :deep([data-figma-source-node="2323:8430"] .home-source-node--text),
-.dental-desktop-flow:not(:lang(zh)) :deep([data-figma-source-node="2323:8432"] .home-source-node--text) { position:static!important; width:auto!important; max-width:calc(100% - 20px)!important; height:auto!important; text-align:center!important; }
+.dental-desktop-flow:not(:lang(zh)) :deep([data-figma-source-node="2323:8432"] .home-source-node--text) { position:static!important; width:auto!important; max-width:none!important; height:auto!important; white-space:nowrap!important; text-align:center!important; }
 select.dental-native-overlay option { color:#1e3a5f; background:#fff; }
 .dental-file-picker input { display:block; width:100%; height:100%; opacity:0; cursor:pointer; }
 .dental-editable-control { position:absolute!important; width:100%!important; height:100%!important; margin:0; border:0; box-sizing:border-box; caret-color:#1e3a5f; cursor:text; resize:none; }

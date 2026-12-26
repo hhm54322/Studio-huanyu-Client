@@ -130,3 +130,8 @@
 
 - 复查时在 IAB 2 tab 1 已选中 5548:5219，2026-12-23 04:35:36 UTC 再次通过 Design/Layers/Properties。导出 105，2026-12-23T04:38:11.772Z，SHA256 50a0f8fc4773256cd68bba0783b3413773abbab200436c21da3afe2d990cd034。artifacts/cases1223/final.json 对照 104，全文件 63489 节点与本页 818 节点无变化。
 - 实测证据在 artifacts/cases1223/ 下，verify.cjs、dev3/qa.json、prod3/qa.json 记录各 39 组。桌面 prod3/tan-zhaolin-1440-zh.png，手机 prod3/tan-zhaolin-390-zh.png。固定视口验证 320/390/430/768/1440，七位医生，另四种语言抽测。comparison.cjs 对照静态基准逐卡核对 30 张，生产卡片 RGB 平均绝对误差最大 0.485%。match.cjs 验证七张匹配卡只取首组图，详情预览按图打开，Esc 关闭。历史全页审计仍指向 11 月 3 日旧合集和过期导出，见 audit.log，未改旧审计规则。
+
+### 2026-12-26 英文详情防溢出
+IAB 2 / tab 1 verified 2026-12-26T13:19:00.717Z, session 01a278b5-247f-74d1-b439-3cf4fc81d4f6. 3421:2534 与 2026-11-03 源逐节点比较见 artifacts/figma-source-gate/dec26-before-profile.json。当前 282 节点，导航、侧卡和正文有历史变化，3424:6375 位置改变，推荐卡内部源参数未改。本次仅修复翻译后排版，保留实际供稿与当前导航，未接受整页新基线。推荐卡内 24px 边距，60px 头像，269px 标题区；以同行最高标题对齐下方属性和两行专长。
+
+交付核验见 artifacts/figma-source-gate/dec26-final-profile.json 和 dec26-final-delta.json。两次现场导出间 3421:2534 无变化。artifacts/dec26/multi*4.png、layout.log 记录中、英、印尼、马来、葡萄牙语桌面 1440 和手机 390 检查。详情容器声明 translate=no 以保护原生本地化和币种，模拟文本增高测试检查正文与推荐区间距。未复现客户浏览器的自动翻译环境。

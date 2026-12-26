@@ -57,3 +57,142 @@
   overflow-wrap:normal!important;
   word-break:normal!important;
 }
+
+/* Match the English cards by content row. Keep the source canvas footprint
+   for the footer and the source actions for the individual controls. */
+.dental-desktop-flow:not(:lang(zh)) [data-figma-node="2294:7060"] {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:24px;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] {
+  position:relative!important;
+  inset:auto!important;
+  width:auto!important;
+  height:auto!important;
+  display:grid!important;
+  grid-row:span 7;
+  grid-template-rows:subgrid;
+  grid-template-columns:minmax(0,1fr);
+  padding:24px!important;
+  row-gap:16px!important;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] > [data-figma-node] {
+  position:relative!important;
+  inset:auto!important;
+  align-self:start;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] > [data-figma-node^="2294:7093:"] {
+  grid-row:6;
+  justify-self:end;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] > [data-figma-node^="2294:7098:"] {
+  display:grid!important;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  height:42px!important;
+  grid-row:7;
+  align-self:end;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] [data-figma-node^="2294:7085:"] {
+  width:65px!important;
+  white-space:normal!important;
+  text-wrap:balance;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] [data-figma-node^="2294:7088:"] {
+  height:auto!important;
+  align-self:stretch;
+  min-height:156px!important;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] [data-figma-node^="2294:7090:"] {
+  top:auto!important;
+  bottom:16px!important;
+}
+
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] > [data-figma-node^="2294:7062:"] {
+  display:grid!important;
+  height:auto!important;
+  align-self:stretch;
+  grid-row:span 3;
+  grid-template-rows:subgrid;
+  grid-template-columns:60px minmax(0,1fr) 86px;
+  gap:8px 12px;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] [data-figma-node^="2294:7065:"] { display:contents!important }
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] :is([data-figma-node^="2294:7066:"],[data-figma-node^="2294:7080:"]) {
+  position:relative!important;
+  inset:auto!important;
+  grid-row:1;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] [data-figma-node^="2294:7080:"] {
+
+  grid-column:3;
+  width:86px!important;
+  min-height:88px!important;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] :is([data-figma-node^="2294:7071:"],[data-figma-node^="2294:7076:"]) {
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  align-items:flex-start;
+  gap:4px;
+  grid-column:1 / -1;
+  width:auto!important;
+  height:auto!important;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] :is([data-figma-node^="2294:7071:"],[data-figma-node^="2294:7076:"]) > * {
+  position:relative!important;
+  inset:auto!important;
+  flex-shrink:0;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] :is([data-figma-node^="2294:7075:"],[data-figma-node^="2294:7079:"]) {
+  width:auto!important;
+  height:auto!important;
+  flex:1 1 0!important;
+  text-align:left!important;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-doctor] [data-figma-node^="2294:7066:"] { grid-column:2 }
+
+/* Let the reset label set the width without adding a second line in Malay. */
+.dental-desktop-flow:not(:lang(zh)) [data-source-action="reset"] {
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  height:42px!important;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-source-action="reset"] > [data-figma-node] {
+  position:relative!important;
+  inset:auto!important;
+}
+.dental-desktop-flow:not(:lang(zh)) [data-source-action="reset"] > p {
+  white-space:nowrap!important;
+  width:auto!important;
+  height:auto!important;
+  line-height:20px!important;
+}
+
+/* Preserve the source button height and allow a longer label on one line. */
+:is(.dental-project-floating,.dental-floating-action):not(:lang(zh)) {
+  width:max-content!important;
+}
+:is(.dental-project-floating,.dental-floating-action):not(:lang(zh)) > button {
+  display:flex!important;
+  align-items:center;
+  gap:8px;
+  padding:0 24px!important;
+  width:max-content!important;
+  height:100%!important;
+}
+:is(.dental-project-floating,.dental-floating-action):not(:lang(zh)) > button > * {
+  position:static!important;
+  flex:none;
+}
+:is(.dental-project-floating,.dental-floating-action):not(:lang(zh)) > button > p {
+  width:auto!important;
+  height:auto!important;
+  white-space:nowrap!important;
+}
+.dental-desktop-flow:is(:lang(ms),:lang(id),:lang(pt)) [data-doctor] [data-figma-node^="2294:7098:"] button > p {
+  font-size:14px!important;
+}

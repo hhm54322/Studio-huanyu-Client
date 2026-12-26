@@ -4,13 +4,15 @@ import ReportRail from './ReportRail.vue'
 import type { RouteLocationRaw } from 'vue-router'
 import type { GeneratedReport } from '@/services/reportSubmissions'
 import { comparisons, questions, familyNotes } from '@/data/freeReportCopy'
-import { useSiteCopy } from '@/i18n/siteCopy'
+import { translateSiteCopy } from '@/i18n/siteCopy'
+import type { Locale } from '@/i18n/languages'
 import { comparison } from '@/utils/reportComparison'
 import { amount, mid, sum, type Range } from '@/utils/aning'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
 import ReportCoverage from './ReportCoverage.vue'
 const { entryHref } = useWhatsAppContact('report-result')
 const props = defineProps<{
+  reportLocale: Locale
   report: GeneratedReport
   patientName: string
   patientRegion: string
@@ -22,7 +24,8 @@ const emit = defineEmits<{
   consultation: []
   sample: []
 }>()
-const { tx, locale } = useSiteCopy()
+const locale = computed(() => props.reportLocale)
+const tx = <T,>(value: T) => translateSiteCopy(value, locale.value)
 const data = computed(() => props.report.aning!)
 const b = computed(() => data.value.budget)
 const t = computed(() => data.value.team)
@@ -235,8 +238,8 @@ async function downloadPdf() {
 </script>
 
 <template>
-  <div class="aning" data-free-report-result>
-    <ReportRail :sections="contents" @select="goToSection" />
+  <div class="aning" :lang="locale" translate="no" data-free-report-result>
+    <ReportRail :report-locale="locale" :sections="contents" @select="goToSection" />
     <article ref="article" data-figma-node="5522:2934">
       <nav class="tools" data-figma-node="5522:2935">
         <button type="button" @click="emit('back')">
@@ -585,7 +588,7 @@ async function downloadPdf() {
         </h2>
         <div class="panel" data-figma-node="5522:3538">
           <div class="coverage">
-            <ReportCoverage :routes="radar" :samples="data.pricing?.studySamples">
+            <ReportCoverage :report-locale="locale" :routes="radar" :samples="data.pricing?.studySamples">
               <div v-if="w.interpretation.length" class="info">
                 <b>{{
                   w.interpretation.length === 3 ? tx('这图怎么看，我帮你总结成三句') : tx('方案对比')

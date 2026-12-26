@@ -121,6 +121,9 @@ const composition = computed(() => {
   const cards = model.related.children[1]!.children
   cards.forEach((card,index) => {
     const related = relatedDoctors[index]!
+    const [identity, details] = card.children
+    attributes[identity!.id] = { 'data-related-identity': true }
+    attributes[details!.id] = { 'data-related-details': true }
     const nodes = doctorPageDescendants(card)
     const text = nodes.filter(node => node.type === 'TEXT')
     const name = text[0]!, title = text[1]!
@@ -133,6 +136,7 @@ const composition = computed(() => {
     location.css += ';width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'
     const specialty = text[text.length-1]!
     replaceDentalText(specialty,related.specialty)
+    attributes[specialty.id] = { 'data-related-specialty':true }
     specialty.css += ';white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;'
     const portrait = nodes.find(node => node.name.startsWith('Image ('))!
     replaceDentalPortrait(portrait,related.portrait)
@@ -231,7 +235,7 @@ onBeforeUnmount(()=>{disposed=true;request++;window.removeEventListener('resize'
 </script>
 
 <template>
-  <div ref="rootElement" class="dental-doctor-page" :style="{'--dental-sticky-card-height':`${stickyCardHeight || composition.model.card.height}px`}" :data-dental-doctor-page="doctor.id" :data-active-tab="activeTab" :aria-busy="loading" @keydown="keydown">
+  <div ref="rootElement" class="dental-doctor-page" translate="no" :style="{'--dental-sticky-card-height':`${stickyCardHeight || composition.model.card.height}px`}" :data-dental-doctor-page="doctor.id" :data-active-tab="activeTab" :aria-busy="loading" @keydown="keydown">
     <p v-if="error" class="dental-doctor-page__error" role="alert">{{ tx("内容暂时未能加载，") }}<button type="button" @click="loadTab">{{ tx("重新加载") }}</button></p>
     <DentalSourceCanvas :key="`${doctor.id}-${loaded.id}`" :node="composition.root" :width="width" :actions="composition.actions" :attributes="composition.attributes" native-sticky :sticky-nodes="stickyNodes" @layout="observeGeometry" @activate="activate">
       <template #after="{node}">
@@ -248,4 +252,32 @@ onBeforeUnmount(()=>{disposed=true;request++;window.removeEventListener('resize'
 .dental-doctor-page :deep([data-dental-doctor-menu]::after) { content:'';position:absolute;left:-32px;top:-68px;width:888px;height:48px;background:#f3f4f6;z-index:-1;pointer-events:none; }
 .dental-doctor-page__error { position:fixed; z-index:40; top:12px; left:50%; transform:translateX(-50%); background:white; padding:12px 20px; border:1px solid #e5e7eb; border-radius:12px; }
 .dental-doctor-page :deep(button:focus-visible),.dental-doctor-page :deep(a:focus-visible) { outline:2px solid #2563eb; outline-offset:3px; }
+
+/* Let the tallest identity determine the start of all three metadata blocks. */
+.dental-doctor-page:not(:lang(zh)) :deep([data-dental-doctor-related] > :has(> [data-related-doctor])) {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:24px!important;
+}
+.dental-doctor-page:not(:lang(zh)) :deep([data-related-doctor]) {
+  position:relative!important;
+  inset:auto!important;
+  display:grid!important;
+  grid-row:span 2!important;
+  grid-template-rows:subgrid!important;
+  padding:24px!important;
+  width:auto!important;
+  height:auto!important;
+}
+.dental-doctor-page:not(:lang(zh)) :deep(:is([data-related-identity],[data-related-details])) {
+  position:relative!important;
+  inset:auto!important;
+}
+.dental-doctor-page:not(:lang(zh)) :deep([data-related-details]) { height:auto!important; min-height:120px!important }
+.dental-doctor-page:not(:lang(zh)) :deep([data-related-identity] > [data-figma-node]) { top:0!important }
+.dental-doctor-page:not(:lang(zh)) :deep([data-related-details] > :last-child) {
+  top:auto!important;
+  bottom:0!important;
+}
+.dental-doctor-page:not(:lang(zh)) :deep([data-related-specialty]) { text-align:left!important }
 </style>

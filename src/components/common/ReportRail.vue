@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { useSiteCopy } from '@/i18n/siteCopy'
-const { tx } = useSiteCopy()
-const props = defineProps<{ sections: readonly (readonly [string, string])[] }>()
+import { translateSiteCopy } from '@/i18n/siteCopy'
+import type { Locale } from '@/i18n/languages'
+const props = defineProps<{ reportLocale: Locale; sections: readonly (readonly [string, string])[] }>()
+const tx = <T,>(value: T) => translateSiteCopy(value, props.reportLocale)
 defineEmits<{ select: [key: string] }>()
 const active = ref(0)
 const rail = ref<HTMLElement>()

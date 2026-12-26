@@ -11,6 +11,8 @@ const { whatsappHref } = useWhatsAppContact('footer-report')
 import { ref, reactive, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
+import { ensurePatientLocale } from '@/i18n'
+import { resolveLocale, type Locale } from '@/i18n/languages'
 import axios from 'axios'
 import {
   ArrowRight,
@@ -38,7 +40,7 @@ import {
   Sparkles,
 } from 'lucide-vue-next'
 import { useAppVersion } from '@/composables/useAppVersion'
-import { createReportSubmission, getReportSubmission, type GeneratedReport } from '@/services/reportSubmissions'
+import { portalLogout, createReportSubmission, getReportSubmission, type GeneratedReport } from '@/services/reportSubmissions'
 import { channelReferral } from '@/utils/channelReferral'
 
 const { locale } = useI18n()
@@ -169,6 +171,36 @@ const lt = (entry: LocalizedText) => {
     ? translated : entry[activeLocale.value] || entry.zh
 }
 
+// The stored language owns both the generated text and the report's UI.
+const reportLocale = ref<Locale>()
+async function prepareReportLocale(language: string) {
+  const saved = resolveLocale(language)
+  if (!saved) throw new Error('Missing or unsupported report language')
+  await ensurePatientLocale(saved, 'report')
+  reportLocale.value = saved
+}
+const accountIssue = ref<'EMAIL_MISMATCH' | 'ACCOUNT_UNAVAILABLE'>()
+const reportMessages = computed(() => {
+  return {
+    email: tx('填写的邮箱与当前账号不一致。请改用当前账号邮箱，或退出后用所填邮箱重新提交。'),
+    unavailable: tx('当前账号不可用，请退出后重试。'),
+    logout: tx('退出登录并保留表单'),
+  }
+})
+async function signOutKeepingForm() {
+  if (generating.value) return
+  generating.value = true
+  try {
+    await portalLogout()
+    accountIssue.value = undefined
+    submissionError.value = ''
+  } catch {
+    accountIssue.value = undefined
+    submissionError.value = lt(localText.submitFailed)
+  } finally {
+    generating.value = false
+  }
+}
 const touched = reactive<Record<FormField, boolean>>({
   fullName: false,
   gender: false,
@@ -608,9 +640,11 @@ const generateFreeReport = async () => {
   markAllTouched()
   if (!isStep0Valid.value || generating.value) return
 
+  accountIssue.value = undefined
   submissionError.value = ''
   submissionErrorTone.value = 'error'
   generating.value = true
+  const payload = reportSubmissionPayload.value
   try {
     if (await checkForUpdate({ force: true })) {
       submissionError.value = '系统已更新，请先刷新页面后再生成报告。'
@@ -619,7 +653,8 @@ const generateFreeReport = async () => {
       return
     }
 
-    const response = await createReportSubmission(reportSubmissionPayload.value)
+    const response = await createReportSubmission(payload)
+    await prepareReportLocale(response.locale || payload.locale)
     if (!response.report?.aning) throw new Error('Missing structured report')
     submissionNo.value = response.submissionNo
     generatedReport.value = response.report
@@ -627,7 +662,8 @@ const generateFreeReport = async () => {
     showReport.value = true
     scrollToPageTop().catch((error) => console.error(error))
   } catch (error) {
-    console.error(error)
+    const code = axios.isAxiosError(error) && error.response?.data?.error
+    if (code === 'EMAIL_MISMATCH' || code === 'ACCOUNT_UNAVAILABLE') accountIssue.value = code
     submissionError.value = getApiErrorMessage(error, lt(localText.submitFailed))
     submissionErrorTone.value = getApiErrorTone(error)
     generating.value = false
@@ -639,14 +675,15 @@ const loadExistingReport = async () => {
   const querySubmissionNo = typeof route.query.submissionNo === 'string' ? route.query.submissionNo : ''
   if (!querySubmissionNo) return
 
+  accountIssue.value = undefined
   submissionError.value = ''
   submissionErrorTone.value = 'error'
   generating.value = true
   let response: Awaited<ReturnType<typeof getReportSubmission>>
   try {
     response = await getReportSubmission(querySubmissionNo)
+    if (response.status === 'generated') await prepareReportLocale(response.locale)
   } catch (error) {
-    console.error(error)
     submissionError.value = getApiErrorMessage(error, lt(localText.submitFailed))
     submissionErrorTone.value = getApiErrorTone(error)
     generating.value = false
@@ -679,9 +716,11 @@ onMounted(loadExistingReport)
 
 const resetWizard = () => {
   showReport.value = false
+  accountIssue.value = undefined
   submissionError.value = ''
   submissionErrorTone.value = 'error'
   submissionNo.value = ''
+  reportLocale.value = undefined
   generatedReport.value = null
   selectedRegions.value = [...defaultSelectedRegions]
   selectedInsurance.value = null
@@ -701,8 +740,9 @@ const resetWizard = () => {
 
 <template>
   <FreeReportResult
-    v-if="showReport && generatedReport"
+    v-if="showReport && generatedReport && reportLocale"
     :report="generatedReport"
+    :report-locale="reportLocale"
     :patient-name="form.fullName"
     :patient-region="nationalityLabel"
     :upgrade="professionalReportLink"
@@ -974,10 +1014,11 @@ const resetWizard = () => {
             'mt-6 rounded-lg border px-4 py-3 text-sm',
             submissionErrorTone === 'warning'
               ? 'border-amber-300/40 bg-amber-50 text-[#9A4A1E]'
-              : 'border-red-400/30 bg-red-500/10 text-red-300',
+              : 'border-red-400/30 bg-red-500/10 text-red-700',
           ]"
         >
-          {{ tx(submissionError) }}
+          {{ accountIssue ? (accountIssue === 'EMAIL_MISMATCH' ? reportMessages.email : reportMessages.unavailable) : tx(submissionError) }}
+          <button v-if="accountIssue" type="button" :disabled="generating" class="block py-2 font-semibold underline" @click="signOutKeepingForm">{{ reportMessages.logout }}</button>
         </p>
 
         <div class="report-form-actions mt-8 flex flex-col justify-center gap-4 sm:flex-row">

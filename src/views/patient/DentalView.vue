@@ -1299,6 +1299,7 @@ onBeforeUnmount(() => {
     visibility: visible;
   }
   .dental-hero h1 { max-width:100%; font-size:34px; line-height:1.3; }
+  .dental-hero:not(:lang(zh)) h1 { font-size:clamp(20px, 6.4vw, 32px); }
   .dental-hero p { font-size:14px; line-height:22px; }
   .dental-steps {
     height: auto;

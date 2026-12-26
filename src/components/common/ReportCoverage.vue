@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useSiteCopy } from '@/i18n/siteCopy'
+import { translateSiteCopy } from '@/i18n/siteCopy'
+import type { Locale } from '@/i18n/languages'
 import type { AningReport } from '@/services/aning'
 import { matchingSamples, studyMethod, type StudyGroup } from '@/services/reportSamples'
-const props = defineProps<{ routes: AningReport['world']['routes']; samples?: StudyGroup[] }>()
-const { tx } = useSiteCopy()
+const props = defineProps<{ reportLocale: Locale; routes: AningReport['world']['routes']; samples?: StudyGroup[] }>()
+const tx = <T,>(value: T) => translateSiteCopy(value, props.reportLocale)
 // Keep the same five patient questions when clinical rankings are unavailable.
 // Each spoke indicates the kind of information, never a surrogate clinical score.
 const planning = computed(() => props.routes.some(r => r.scores.some(v => v == null)))

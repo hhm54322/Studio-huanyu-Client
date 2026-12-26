@@ -332,6 +332,7 @@ export type ParsedMedicalFile = {
 }
 
 export type ReportSubmissionResponse = {
+  locale: string
   success: true
   submissionId: string
   submissionNo: string

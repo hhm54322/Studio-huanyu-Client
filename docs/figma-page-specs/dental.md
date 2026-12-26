@@ -418,3 +418,16 @@
 ## 2026-12-01 手机布局复测
 
 - 牙科项目、匹配、上传三步在 701–900px 改为流式排版，首步项目源 `4542:5518` 的实施源与交付导出一致。来源比较见 `artifacts/mobile-audit-20261201/source-dental-project-final.json`，五语展开和内页证据见 `artifacts/mobile-audit-20261201/verify-states-final/`。
+
+### 2026-12-26 英文排版修复
+IAB 2 / tab 1, 2026-12-26T13:14:08.557Z verified Design/Layers/Properties, session 01a278b5-247f-74d1-b439-3cf4fc81d4f6. 2294:6971 对照 goal-before.fig，362 节点仅根名称变化，无同名候选或依赖变化。见 artifacts/figma-source-gate/dec26-before-match.json。英文适配沿用 2294:6978 的 568 × 192 标题区和 2294:7061 的三列结构。2294:7062 身份、7086 专长、7088 案例、7093 机构、7098 操作按行对齐。
+
+第一步 4542:5518 对照同次导出见 dec26-before-project.json。变化涉及首屏、视频、流程、页尾，项目卡 4542:5702–5843 内部无变化。英文卡片以 icon / heading / price / summary / toggle / details 六行共享高度，保留展开交互。第二步筛选 2294:7006–7040 沿用 42px 高，第二行起点 58px。
+
+2026-12-26 五语回归。IAB 2 / tab 1 在 13:32:21Z 重新核验 Design、Layers 和 Properties。交付前实际重新导出，与实现基线的差异见 artifacts/figma-source-gate/dec26-final-flow.json，与本轮修改前导出比较见 dec26-final-delta.json，三个流程节点均无本轮新增设计变更。匹配页外语标题保留 568 × 192 区域，英文 44px，印尼语、马来语、葡萄牙语 38px，行高 64px。匹配及上传流程的外语编号均使用 20px 行盒，居中放入 40px 圆。马来语重置按钮 200 × 42，与输入框等高。
+
+artifacts/dec26/layout.log 和 multi{1440,390}{zh,en,id,ms,pt}{1,2,3}.png 记录 Chrome 本地检查。项目、医生同排等高，三步外语圆内数字纵向中心偏差 0px。全站历史基线审计仍有差异，本次未更换实现基线。
+
+### 2026-12-26 五语操作按钮高度复核
+
+IAB 2 / tab 1，13:45:45Z，session 01a278b5-247f-74d1-b439-3cf4fc81d4f6，Design / Layers / Properties 已核验。2294:6971 见 artifacts/figma-source-gate/buttons-before.json，差异仍仅根节点。2294:7098 的两项操作 7099、7101 沿用中文 42px，间隔 8px。2294:7209 和 4542:5846 悬浮操作保留源高度 48px，文字 24px 行高，两侧 24px，图标 20px，间隔 8px。非中文按单行所需宽度居中。Chrome 1642×901，五语卡片和悬浮操作检查记录见 artifacts/dec26/button-results.log，截图 btn{en,zh,id,ms,pt}.png 和 next{en,zh,id,ms,pt}.png。

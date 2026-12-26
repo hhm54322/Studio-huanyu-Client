@@ -71,3 +71,5 @@
 - Remaining differences: none
 - Verification run: 2026-10-28（本地桌面开发及生产preview；未部署外网）
 - 手机排版复查：`2294:8078–8084` 对应上传区与照片示例。附件列表、示例按钮、反馈按内容排列，避免长文件名和错误消息压住表单。源对照 `artifacts/mobile-audit-20261201/source-dental.json` 显示上传正文节点沿用原稿，共享导航源已替换。
+
+2026-12-26，IAB 2 / tab 1，session 01a278b5-247f-74d1-b439-3cf4fc81d4f6。2294:8037 的 198 个节点对照 goal-before.fig，变化仅根节点，依赖未变。见 artifacts/figma-source-gate/dec26-before-upload.json、dec26-final-flow.json 和 dec26-final-delta.json。外语数字 2294:8056、8062、8068 使用源 20px 行盒，去除内部 28px 字行导致的 4px 下移。五语证据见 artifacts/dec26/layout.log 和 multi*3.png。
