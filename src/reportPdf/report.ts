@@ -30,6 +30,12 @@ async function desktop(root: HTMLElement, frame: HTMLIFrameElement) {
     answer.style.removeProperty('display')
   for (const control of article.querySelectorAll('#faq button span, #specialists .dots'))
     control.remove()
+  // A scroll container can acquire a scrollbar inside SVG foreignObject
+  // even if it fitted in the measurement frame. Only unwrap the print copy.
+  for (const el of article.querySelectorAll<HTMLElement>('.scroll')) {
+    el.style.overflow = 'visible'
+    el.style.maxHeight = 'none'
+  }
   wrapper.append(article)
   doc.body.append(wrapper)
   await Promise.all(ready)
@@ -56,6 +62,17 @@ function breaks(root: HTMLElement, limit: number) {
       'svg,img,tr,.card,.panel,.hospital,.question,.wait,.locked-entry,.cover,.packages,.bars,.info,.offer,.metrics,.overview,.upgrade-actions,.upgrade-actions > *,button',
     )
     .forEach((el) => add(el.getBoundingClientRect()))
+  // Smaller units remain indivisible even when the enclosing preview
+  // cannot fit and pagination falls back to the compact constraints.
+  const keep = (start: Element, last: Element = start) => {
+    const a = start.getBoundingClientRect(), b = last.getBoundingClientRect()
+    if (b.bottom > a.top && b.bottom - a.top <= limit * 0.4)
+      lines.push([Math.floor(a.top - top), Math.ceil(b.bottom - top)])
+  }
+  for (const item of root.querySelectorAll('.specialist li, .question, .fit, .info p')) keep(item)
+  const family = root.querySelector('#family')
+  const disclosure = root.querySelector('.disclosure')
+  if (family && disclosure) keep(family, disclosure)
   for (const title of root.querySelectorAll('h2,h3,thead')) {
     const rect = title.getBoundingClientRect()
     add(new DOMRect(rect.x, rect.y, rect.width, rect.height + 65))
@@ -86,11 +103,17 @@ function breaks(root: HTMLElement, limit: number) {
     cuts.push(y)
     pos = y
   }
-  const faq = root.querySelector('#faq')
-  if (faq && cuts.length > 2 && end - cuts[cuts.length - 2]! < limit * 0.4) {
-    const y = Math.floor(faq.getBoundingClientRect().top - top)
-    if (y > cuts[cuts.length - 3]! + limit * 0.38 && y < cuts[cuts.length - 2]! && end - y <= limit)
-      cuts[cuts.length - 2] = y
+  // Balance short final pages at question/section boundaries. Moving
+  // the entire FAQ would overflow when it spans more than one page.
+  const index = cuts.length - 2
+  if (index > 0 && end - cuts[index]! < limit * 0.4) {
+    const previous = cuts[index - 1]!
+    const candidates = Array.from(root.querySelectorAll('#faq, #faq .question, #family'))
+      .map(el => Math.floor(el.getBoundingClientRect().top - top))
+      .filter(y => y > previous + limit * 0.38 && y < cuts[index]! && end - y <= limit &&
+        !lines.some(([a, b]) => a < y && b > y))
+      .sort((a, b) => Math.abs(2 * a - previous - end) - Math.abs(2 * b - previous - end))
+    if (candidates.length) cuts[index] = candidates[0]!
   }
   return cuts
 }

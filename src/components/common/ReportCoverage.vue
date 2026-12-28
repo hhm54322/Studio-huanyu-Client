@@ -19,7 +19,7 @@ const details = computed(() => props.routes.map(r=>[
 ]))
 function display(i:number,j:number) {
   const v = planning.value ? details.value[i]?.[j] : props.routes[i]?.scores[j]
-  return v == null || v === '' ? tx('需单独确认') : String(v)
+  return v == null || v === '' ? '—' : String(v)
 }
 const colors = ['#ee7916', '#c0382f', '#297757', '#4f46e5', '#087d99', '#704219', '#863679']
 const hidden = ref<number[]>([])
@@ -93,7 +93,7 @@ function toggle(i: number) {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(name, j) in axes" :key="j">
+          <tr v-for="(name, j) in axes" :key="j" v-show="!planning || details.some(row => row[j])">
             <th>{{ name }}</th>
             <td v-for="(_, i) in routes" :key="i">{{ display(i, j) }}</td>
           </tr>

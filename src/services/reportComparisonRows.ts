@@ -27,14 +27,24 @@ export function comparisonRows(data: AningReport) {
     match: options.find(r => method && (r.usd || r.local) && methodKey(r.method) === method &&
       !/不宜直接比价|不可直接比较|not (?:directly )?comparable/i.test(r.tech)),
   }))
+  // A missing quote says nothing about the identity of the service. Keep
+  // descriptive rows aligned even when the alternative was listed first.
+  const same = rows.map(({ options }) =>
+    options.find(r => method && methodKey(r.method) === method),
+  )
+  const sameService = same.length > 1 && same.every(Boolean)
   const matched = rows.flatMap(r => r.match ? [r.match] : [])
   const comparable = !!rows[0]?.match && matched.length > 1
   // With no like-for-like group, show each actual service by name and its
   // logistics, never side-by-side prices, wait estimates, scores or rankings.
-  const table = comparable ? matched : rows.flatMap(({options}) => {
-    const r = options[0]
+  const table = comparable ? matched : rows.flatMap(({options}, i) => {
+    const r = sameService ? same[i] : options[0]
     if (!r?.method) return []
-    return [{ ...r, usd: null, local: null, scores: [], days: null, outcome: '' }]
+    // A single domestic estimate can be repeated, never charted against
+    // unrelated or unsupported foreign prices.
+    const quote = sameService && i === 0 && rows[i]?.match === r
+    return [{ ...r, usd: quote ? r.usd : null, local: quote ? r.local : null,
+      scores: [], days: null, outcome: sameService ? r.outcome : '' }]
   })
-  return { table, comparable, complete: comparable && matched.length === rows.length }
+  return { table, comparable, sameService, complete: comparable && matched.length === rows.length }
 }

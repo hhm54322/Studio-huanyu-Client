@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useSiteCopy } from '@/i18n/siteCopy'
-import { readArchivedSnapshot } from '@/utils/aning'
 import { isValidReportPhone } from '@/utils/reportContact'
 import FreeReportResult from '@/components/common/FreeReportResult.vue'
 const { tx, tf } = useSiteCopy()
@@ -686,7 +685,10 @@ const loadExistingReport = async () => {
   let response: Awaited<ReturnType<typeof getReportSubmission>>
   try {
     response = await getReportSubmission(querySubmissionNo)
-    if (response.status === 'generated') await prepareReportLocale(response.locale)
+    if (response.status === 'generated') {
+      if (!response.report?.aning) throw new Error('Missing structured report')
+      await prepareReportLocale(response.locale)
+    }
   } catch (error) {
     submissionError.value = getApiErrorMessage(error, lt(localText.submitFailed))
     submissionErrorTone.value = getApiErrorTone(error)
@@ -709,8 +711,7 @@ const loadExistingReport = async () => {
   if (response.selectedRegions?.length) {
     selectedRegions.value = response.selectedRegions
   }
-  const saved = response.report
-  generatedReport.value = saved.aning ? saved : { ...saved, aning: readArchivedSnapshot(saved) }
+  generatedReport.value = response.report
   showReport.value = true
   generating.value = false
   scrollToPageTop().catch((error) => console.error(error))

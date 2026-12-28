@@ -81,6 +81,7 @@ export type AningReport = {
     standardNote: string
     alternative: string
     alternativeNote: string
+    alternativeBasis?: 'basePlus' | 'independent' | 'variable'
     alternativeCny: [number, number] | null
     extras?: Array<{ item: string; cny: [number, number] | null; note: string }>
     medical: Array<{ item: string; chartLabel?: string; cny: [number, number] | null; note: string }>

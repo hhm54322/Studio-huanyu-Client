@@ -29,3 +29,16 @@ test('shows actual services without implying comparability of price, time or eff
   assert.equal(check('All-on-4',route('China','All-on-4'),route('UK','All-on-6')).comparable,false)
   assert.equal(check('A',route('China','A'),{...route('UK','A'),tech:'不宜直接比价'}).comparable,false)
 })
+
+test('missing quotes do not turn identical services into different services', () => {
+  const pending = { ...route('UK', 'Review'), usd: null, local: null }
+  const result = check('Review', route('China', 'Review'), route('UK','Operation'),pending)
+  assert.equal(result.sameService, true)
+  assert.equal(result.comparable, false)
+  assert.deepEqual(result.table.map(r=>r.method), ['Review','Review'])
+  assert.deepEqual(result.table.map(r=>r.usd), [[1,2],null])
+  assert.equal(result.table[1].outcome,'test')
+  assert.equal(check('Review',route('China','Review'),route('UK','Operation')).sameService,false)
+  const unknown = check('Review',{...pending,country:'China'},route('UK','Review'))
+  assert.ok(unknown.table.every(r=>!r.usd && !r.local && !r.days))
+})
