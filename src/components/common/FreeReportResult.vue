@@ -72,10 +72,10 @@ const summaryPrice = computed(() => {
   const range = medical.value
   if (!range) return standardPrice.value
   if (locale.value !== 'zh') return standardPrice.value.replace(' – ', '–')
-  if (range[0] < 10000) return standardPrice.value.replace(/^CNY /, '¥').replace(' – ', '–')
-  const [low, high] = range
-  if (low === high) return low % 1000 ? standardPrice.value : '¥' + low / 10000 + '万'
-  return '¥' + Math.floor(low / 1000) / 10 + '万' + ' – ' + Math.ceil(high / 1000) / 10 + '万'
+  // Compact units must preserve the exact itemised subtotal.
+  if (range[0] < 10000 || range.some(n => n % 100 !== 0))
+    return standardPrice.value.replace(/^CNY /, '¥').replace(' – ', '–')
+  return '¥' + [...new Set(range.map(n => n / 10000 + '万'))].join(' – ')
 })
 function duration(range: [number, number] | null, weeks = false) {
   if (!range) return pending.value
@@ -187,8 +187,8 @@ function goToSection(key: string) {
     behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
   })
 }
-const contents = [
-  ['budget', '治疗预算'],
+const contents = computed(() => [
+  ['budget', plan.value.review ? '评估预算' : '治疗预算'],
   ['world', '各国费用'],
   ['compare', '方案对比'],
   ['hospitals', '候选医院'],
@@ -197,7 +197,7 @@ const contents = [
   ['upgrade', '报告升级'],
   ['services', '服务包'],
   ['faq', '常见问题'],
-] as const
+] as const)
 // Older reports may contain a whole case history in the disease field.
 const shortName = computed(() => {
   const name = (b.value.disease || props.report.disease).split(/[，；（(]/)[0]!.trim()
@@ -489,7 +489,7 @@ async function downloadPdf() {
             </div>
           </div>
           <p>
-            {{ tx('费用图按区间中点绘制。没有报价的项目留空，生活费不计入治疗费。') }}
+            {{ tx('费用图按区间中点绘制。没有报价的项目留空，生活费不计入医疗费。') }}
           </p>
         </div>
         <div class="panel" data-figma-node="5522:3257">
@@ -506,7 +506,7 @@ async function downloadPdf() {
               <tbody v-for="(group, i) in [b.medical, b.living]" :key="i">
                 <tr v-for="(l, j) in group" :key="j">
                   <th v-if="j === 0" scope="rowgroup" :rowspan="group.length">
-                    {{ i ? tx('在华生活') : tx('治疗本身') }}
+                    {{ i ? tx('在华生活') : plan.review ? plan.labels.items : tx('治疗本身') }}
                   </th>
                   <td>{{ l.item }}<template v-if="i && perDay && !/(每晚|每天|每日|单次|一次性|per night|per day|once|por dia|por noite|sehari|semalam)/i.test(l.item)"> · {{ j === 0 ? tx('每晚') : j < 3 ? tx('每天') : tx('单次') }}</template></td>
                   <td>{{ amount(l.cny) || pending }}</td>
@@ -515,7 +515,7 @@ async function downloadPdf() {
                 </tr>
                 <tr class="sum">
                   <th colspan="2">
-                    {{ i ? (perDay ? livingLabel : tx('生活费用另计')) : tx('治疗费用合计') }}
+                    {{ i ? (perDay ? livingLabel : tx('生活费用另计')) : plan.review ? plan.labels.total : tx('治疗费用合计') }}
                   </th>
                   <td>
                     {{

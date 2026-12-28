@@ -22,6 +22,8 @@ export function planning(report: AningReport, locale: Locale) {
     path: tx("从准备初诊到回国复查，一共分四步"),
     itinerary: tx("出发前准备什么、到院看什么、回国后怎么复查"),
     fee: tx("初诊评估预算"),
+    items: tx("评估与检查"),
+    total: tx("评估费用合计"),
     scope: tx("含初诊和已有资料复核，补查另计"),
     clinic: tx("以行前完成病历预审和远程会诊为前提"),
     centre: tx("含初诊和按需补查，不含后续治疗"),
@@ -38,13 +40,17 @@ export function planning(report: AningReport, locale: Locale) {
     table: tx("一张表看懂各地差别"),
   }
   if (budget.medical.length > 1) labels.scope = tx("初诊及检查按明细估算，后续治疗另计")
-  const planningOnly = /仅评估与计划|planning only/i.test(budget.standardNote) &&
-    /不含治疗实施|excludes treatment/i.test(budget.standardNote)
+  const planningOnly = budget.schedule?.planningOnly ??
+    (/仅评估与计划|planning only/i.test(budget.standardNote) &&
+      /不含治疗实施|excludes treatment/i.test(budget.standardNote))
   if (planningOnly) {
     labels.fee = tx("评估与计划预算")
+    labels.budget = tx("来华评估与制定计划要花多少钱")
+    labels.items = tx("评估与计划")
+    labels.total = tx("评估与计划费用合计")
     labels.scope = tx("含评估与计划设计，后续治疗另计")
   }
-  if (budget.schedule?.reviewOnly && world.routes.some(r => r.method !== budget.standard && r.method !== budget.alternative)) {
+  if (planningOnly || (budget.schedule?.reviewOnly && world.routes.some(r => r.method !== budget.standard && r.method !== budget.alternative))) {
     labels.world = tx("各地有哪些就诊项目，分别要多少钱")
     labels.countries = tx("请先核对就诊项目和费用范围，初诊与治疗不能直接比价。")
   }
@@ -52,7 +58,7 @@ export function planning(report: AningReport, locale: Locale) {
   const status = basis && 'status' in basis ? basis.status : undefined
   const triage = status === 'urgent' || status === 'mismatch'
   const evidence = triage ? [] : pricing?.references ?? []
-  const review = !!budget.schedule?.reviewOnly && !triage
+  const review = !!(budget.schedule?.reviewOnly || planningOnly) && !triage
   const source = (id: string, page: string) => evidence.find(r =>
     r.id === id && r.checkedAt && r.url === 'https://chinamedservices.com/' + page + '/' &&
     r.planningDays && r.planningDays[0] > 0 && r.planningDays[1] >= r.planningDays[0],
@@ -65,8 +71,8 @@ export function planning(report: AningReport, locale: Locale) {
     labels.clinic = tx("行前已预约，具体日期以医院确认为准")
     labels.condition = tx("初诊后根据检查结果和就诊目标确定")
   }
-  const stay = review ? source('consultationStay', 'pre-china-hospital-consult-checklist')?.planningDays : undefined
-  const tests = review ? itinerary?.stagingDays : undefined
+  const stay = review && !planningOnly ? source('consultationStay', 'pre-china-hospital-consult-checklist')?.planningDays : undefined
+  const tests = review && !planningOnly ? itinerary?.stagingDays : undefined
   // Legacy reports may attach an operation's data to a radiotherapy heading.
   const conflict = world.routes.some(r =>
     /(?:IMRT|SBRT|放疗|radiotherapy|radioterapia)/i.test(r.method) &&

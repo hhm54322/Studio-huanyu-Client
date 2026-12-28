@@ -51,6 +51,7 @@ export type AningReport = {
       trips: [number, number][]
       dailyLiving?: boolean
       reviewOnly?: boolean
+      planningOnly?: boolean
       reference?: {
         range: [number, number]
         unit: 'day' | 'week' | 'month'
