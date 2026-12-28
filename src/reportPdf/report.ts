@@ -53,7 +53,7 @@ function breaks(root: HTMLElement, limit: number) {
   }
   root
     .querySelectorAll(
-      'svg,img,tr,.card,.panel,.hospital,.question,.wait,.locked-entry,.cover,.packages,.bars,.info,.offer,.metrics,.overview',
+      'svg,img,tr,.card,.panel,.hospital,.question,.wait,.locked-entry,.cover,.packages,.bars,.info,.offer,.metrics,.overview,.upgrade-actions,.upgrade-actions > *,button',
     )
     .forEach((el) => add(el.getBoundingClientRect()))
   for (const title of root.querySelectorAll('h2,h3,thead')) {
