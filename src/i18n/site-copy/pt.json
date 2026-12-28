@@ -3415,7 +3415,7 @@
   "s_1umum0u_1xuzy4d": "Um contacto durante todo o percurso",
   "s_1une09t_dqtpaj": "• Ingressou no recém-criado Departamento de Cirurgia Colorretal do Centro Oncológico de Xangai/Fudan após o doutorado em 2008; diretor executivo da plataforma endoscópica desde 2015-8; hoje chefe de Cirurgia Colorretal II, médico-chefe, professor e orientador de doutorado.",
   "s_1ungxq4_10um0nj": "Enfermaria virtual internacional + acompanhamento remoto mensal",
-  "s_1unktak_r8dvhq": "Pagamento offline",
+  "s_1unktak_r8dvhq": "Pagamento fora da plataforma",
   "s_1unp49q_imv59a": "Medicação e acompanhamento",
   "s_1uoyp0m_n92p0p": "20+ clínicas parceiras",
   "s_1up7joh_14eiab4": "Ampliar",
@@ -8198,5 +8198,10 @@
   "s_pmc6l6_1658z0w": "Custo total da avaliação e do planejamento",
   "s_115xjrd_gvg1ah": "Quanto custam a avaliação e o planejamento na China?",
   "s_onj8gc_4lpksi": "Orçamento da avaliação",
-  "s_1jzcqfl_wt93t5": "O gráfico usa o ponto médio de cada faixa. Itens sem preço ficam em branco. As despesas de estadia são separadas dos custos médicos."
+  "s_1jzcqfl_wt93t5": "O gráfico usa o ponto médio de cada faixa. Itens sem preço ficam em branco. As despesas de estadia são separadas dos custos médicos.",
+  "s_g9304x_k50a6y": "Os serviços médicos opcionais ficam fora do valor básico. Confira apenas os itens necessários.",
+  "s_dg8f36_9luob1": "A estimativa cobre os serviços indicados. A consulta inicial ou a avaliação não cobre o tratamento completo.",
+  "s_16bey0r_mgyaz3": "Não some os valores de opções diferentes. Serviços opcionais e despesas de estadia aparecem separadamente.",
+  "s_14xnfdb_18e00zg": "Os custos dependem dos exames, do plano de tratamento e da internação. Confirme o orçamento oficial com o hospital.",
+  "s_16pprnz_1iexk8d": "Para conferir os custos em mais detalhes, solicite uma avaliação profissional."
 }

@@ -64,7 +64,7 @@ const perDay = computed(() => !!b.value.schedule?.dailyLiving)
 const living = computed(() => sum(perDay.value ? b.value.living.slice(0, 3) : b.value.living))
 const livingLabel = computed(() => perDay.value ? tx('一晚住宿及一天餐饮交通') : tx('在华生活'))
 const standardPrice = computed(
-  () => amount(medical.value) || props.report.plan.costBreakdown?.coreMedical.subtotal || pending.value,
+  () => amount(medical.value) || pending.value,
 )
 const usd = (r: Range) =>
   r ? amount([r[0] / data.value.rate, r[1] / data.value.rate], 'USD') : pending.value
@@ -204,15 +204,14 @@ const shortName = computed(() => {
   return name.length <= 20 && !/^(你|患者)|[。；：\n]/.test(name) ? name : ''
 })
 const expertIndex = ref(0)
-const expert = computed(() => props.report.expertPreviews?.[expertIndex.value])
-const centre = computed(() => {
-  const i = expert.value?.hospitalIndex
-  if (i != null) return t.value.hospitals[i]
+const previews = computed(() => props.report.expertPreviews?.map(expert => {
+  const i = expert.hospitalIndex
+  if (i != null) return { expert, centre: t.value.hospitals[i] }
   const candidates = t.value.hospitals.filter((h) =>
-    h.doctors.some((d) => d.department === expert.value?.department),
+    h.doctors.some((d) => d.department === expert.department),
   )
-  return candidates.length === 1 ? candidates[0] : undefined
-})
+  return { expert, centre: candidates.length === 1 ? candidates[0] : undefined }
+}) ?? [])
 const highlights = computed(() => {
   // Describe the team roles without attributing an institution's case volume to an individual.
   return t.value.roles.map(r => [r.title, r.description].filter(Boolean).join(separator.value))
@@ -527,6 +526,18 @@ async function downloadPdf() {
                   <td colspan="2">{{ usd(i ? living : medical) }}</td>
                 </tr>
               </tbody>
+              <tbody v-if="b.extras?.length" data-report-extras>
+                <tr>
+                  <th colspan="5">{{ tx('按需另计的医疗项目。以下金额未计入基础费用，只核对实际需要的项目。') }}</th>
+                </tr>
+                <tr v-for="(extra, index) in b.extras" :key="index">
+                  <td>{{ tx('另计') }}</td>
+                  <td>{{ extra.item }}</td>
+                  <td>{{ amount(extra.cny) || pending }}</td>
+                  <td>{{ usd(extra.cny) }}</td>
+                  <td>{{ extra.note }}</td>
+                </tr>
+              </tbody>
             </table>
           </div>
           <div class="info">
@@ -714,8 +725,14 @@ async function downloadPdf() {
           <p>
             {{ tx('升级后查看匹配的医生、专长及可核实的病例和论文资料。') }}
           </p>
-          <div v-if="expert" class="locked-team" data-figma-node="5522:3908">
-            <div class="locked-entry">
+          <div v-if="previews.length" class="locked-team" data-figma-node="5522:3908">
+            <div
+              v-for="({ expert, centre }, index) in previews"
+              v-show="index === expertIndex"
+              :key="index"
+              class="locked-entry"
+              data-report-preview
+            >
               <div class="specialist">
                 <div v-if="expert.portrait" class="anonymous">
                   <img :src="expert.portrait" alt="" width="72" height="72" />
@@ -744,11 +761,11 @@ async function downloadPdf() {
                 <div class="preview-count">
                   <b>{{ tx('专科团队') }}</b
                   ><strong
-                    >{{ expertIndex + 1 }}<small> / {{ report.expertPreviews!.length }}</small></strong
+                    >{{ index + 1 }}<small> / {{ previews.length }}</small></strong
                   >
                 </div>
                 <div class="position-track">
-                  <i :style="{ width: ((expertIndex + 1) / report.expertPreviews!.length) * 100 + '%' }" />
+                  <i :style="{ width: ((index + 1) / previews.length) * 100 + '%' }" />
                 </div>
                 <b
                   ><img src="/images/figma/report-1222/3991.svg" alt="" /> {{ tx('解锁后可见的专属信息') }}</b
@@ -766,7 +783,7 @@ async function downloadPdf() {
                 <small>{{ tx('具体医生和时间由医院确认。') }}</small>
               </div>
             </div>
-            <div class="dots" v-if="report.expertPreviews!.length > 1">
+            <div class="dots" v-if="previews.length > 1">
               <button
                 v-for="(entry, i) in report.expertPreviews"
                 :key="i"

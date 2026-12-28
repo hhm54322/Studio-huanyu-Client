@@ -82,6 +82,7 @@ export type AningReport = {
     alternative: string
     alternativeNote: string
     alternativeCny: [number, number] | null
+    extras?: Array<{ item: string; cny: [number, number] | null; note: string }>
     medical: Array<{ item: string; chartLabel?: string; cny: [number, number] | null; note: string }>
     living: Array<{ item: string; cny: [number, number] | null; note: string }>
     costAdvice: string

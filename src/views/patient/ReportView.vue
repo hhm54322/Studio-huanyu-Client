@@ -220,6 +220,10 @@ const touched = reactive<Record<FormField, boolean>>({
 })
 const submitAttempted = ref(false)
 
+// The Chinese catalogue uses source text verbatim. Legacy bilingual option
+// keys still identify the four translations, but only one label is displayed.
+const optionText = (value: string) =>
+  locale.value === 'zh' ? value.replace(/^.*?\s+\/\s+(?=[\u3400-\u9fff])/, '') : tx(value)
 const languageCodes = ['english', 'chinese', 'japanese', 'korean', 'russian']
 const purposeOptions = [
   { value: 'breast_cancer', display: 'Breast Cancer / 乳腺癌', label: { zh: '乳腺癌', en: 'Breast Cancer', id: 'Breast Cancer', ru: 'Breast Cancer', mn: 'Breast Cancer' } },
@@ -791,10 +795,10 @@ const resetWizard = () => {
               @change="markTouched('gender')"
               @blur="markTouched('gender')"
             >
-              <option value="">{{ tx("Select / 请选择") }}</option>
-              <option value="male">{{ tx("Male / 男") }}</option>
-              <option value="female">{{ tx("Female / 女") }}</option>
-              <option value="other">{{ tx("Other / 其他") }}</option>
+              <option value="">{{ optionText("Select / 请选择") }}</option>
+              <option value="male">{{ optionText("Male / 男") }}</option>
+              <option value="female">{{ optionText("Female / 女") }}</option>
+              <option value="other">{{ optionText("Other / 其他") }}</option>
             </select>
             <p v-if="shouldShowError('gender')" class="mt-1 text-xs text-red-400">{{ tx(validationErrors.gender) }}</p>
           </div>
@@ -829,10 +833,10 @@ const resetWizard = () => {
               @change="markTouched('idType'); markTouched('idNumber')"
               @blur="markTouched('idType')"
             >
-              <option value="">{{ tx("Select / 请选择") }}</option>
-              <option value="passport">{{ tx("Passport / 护照") }}</option>
-              <option value="id_card">{{ tx("National ID / 身份证") }}</option>
-              <option value="driving_license">{{ tx("Driving License / 驾照") }}</option>
+              <option value="">{{ optionText("Select / 请选择") }}</option>
+              <option value="passport">{{ optionText("Passport / 护照") }}</option>
+              <option value="id_card">{{ optionText("National ID / 身份证") }}</option>
+              <option value="driving_license">{{ optionText("Driving License / 驾照") }}</option>
             </select>
           </div>
 
@@ -897,8 +901,8 @@ const resetWizard = () => {
               @change="markTouched('preferredLanguage')"
               @blur="markTouched('preferredLanguage')"
             >
-              <option value="">{{ tx("Select / 请选择") }}</option>
-              <option v-for="l in languageOptions" :key="l.value" :value="l.value">{{ tx(l.label) }}</option>
+              <option value="">{{ optionText("Select / 请选择") }}</option>
+              <option v-for="l in languageOptions" :key="l.value" :value="l.value">{{ optionText(l.label) }}</option>
             </select>
           </div>
         </div>
@@ -915,9 +919,9 @@ const resetWizard = () => {
               @change="markTouched('visitPurpose')"
               @blur="markTouched('visitPurpose')"
             >
-              <option value="">{{ tx("Select / 请选择") }}</option>
+              <option value="">{{ optionText("Select / 请选择") }}</option>
               <option v-for="p in purposeOptions" :key="p.value" :value="p.value">
-                {{ tx(p.display) }}
+                {{ optionText(p.display) }}
               </option>
             </select>
             <p v-if="shouldShowError('visitPurpose')" class="mt-1 text-xs text-red-400">{{ tx(validationErrors.visitPurpose) }}</p>
@@ -948,10 +952,10 @@ const resetWizard = () => {
             <div>
               <h3 class="mb-2 font-semibold text-[#123F67]">{{ tx("费用透明声明") }}</h3>
               <ul class="list-inside list-disc space-y-1.5 text-sm leading-6 text-[#9A4A1E]">
-                <li>{{ tx("以上费用为全周期治疗预估区间，实际费用可能因病情分期、个体差异、并发症、住院标准等因素产生±15-25%波动") }}</li>
-                <li>{{ tx("进口靶向药与国产替代药价格差异可达3-10倍") }}</li>
-                <li>{{ tx("费用区间基于公开信息、医院预审口径和服务项目拆分整理，最终以医院正式报价、检查结果和治疗强度为准；不作为固定收费承诺") }}</li>
-                <li>{{ tx("如何获得更精准的费用预估？升级到「专业版评估报告」，由副主任医师审核后提供精准到千位的个性化费用清单") }}</li>
+                <li>{{ tx("报告按所列服务范围估算费用。初诊或评估费用不代表全程治疗费用。") }}</li>
+                <li>{{ tx("不同方案独立估算，请勿相加。按需项目和生活费用另列。") }}</li>
+                <li>{{ tx("实际收费取决于检查结果、治疗方案和住院安排，以医院正式报价为准。") }}</li>
+                <li>{{ tx("如需进一步核对费用，可申请专业版评估报告。") }}</li>
               </ul>
             </div>
           </div>
@@ -966,7 +970,7 @@ const resetWizard = () => {
               class="w-full appearance-none rounded-lg border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#1685C3]"
               @change="selectedInsurance = ($event.target as HTMLSelectElement).value === '' ? null : Number(($event.target as HTMLSelectElement).value)"
             >
-              <option value="">{{ tx("Select your insurance company / 选择您的保险公司") }}</option>
+              <option value="">{{ optionText("Select your insurance company / 选择您的保险公司") }}</option>
               <option v-for="(ins, i) in insuranceOptions" :key="ins.name" :value="i">{{ tx(ins.name) }}</option>
             </select>
             <ChevronDown class="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
