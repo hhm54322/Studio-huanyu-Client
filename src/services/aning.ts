@@ -1,6 +1,13 @@
 // Mirrors the validated server aningSchema.
 export type AningReport = {
   pricing?: {
+    references?: Array<{
+      id: string
+      checkedAt: string
+      url: string
+      stagingDays?: [number, number]
+      planningDays?: [number, number]
+    }>
     studySamples?: Array<{
       country: string
       method: string
@@ -43,6 +50,7 @@ export type AningReport = {
     schedule?: {
       trips: [number, number][]
       dailyLiving?: boolean
+      reviewOnly?: boolean
       reference?: {
         range: [number, number]
         unit: 'day' | 'week' | 'month'

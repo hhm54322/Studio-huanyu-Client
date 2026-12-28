@@ -1639,3 +1639,60 @@
     line-height: 24px;
   }
 }
+
+.aning .score-reason {
+  display: block;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.aning .comparison-values.unscored {
+  grid-column: 1 / -1;
+}
+.aning .coverage .unscored :is(th, td):not(:first-child) {
+  min-width: 156px;
+  text-align: start;
+  line-height: 1.55;
+  font-weight: 400;
+  vertical-align: top;
+}
+.aning .coverage .unscored thead small {
+  display: block;
+  color: inherit;
+  margin-top: 4px;
+}
+.aning .coverage .unscored tbody td:nth-child(2) {
+  color: var(--ink);
+  background: #fffaf6;
+}
+.aning .locked-fields .locked-value {
+  display: inline-block;
+  width: 28px;
+  height: 20px;
+  vertical-align: middle;
+  background: repeating-linear-gradient(90deg, #4b5563 0 4px, transparent 4px 9px) center / 100% 10px no-repeat;
+  filter: blur(3.5px);
+}
+
+/* Keep the amount, intervals and notes aligned when a translated heading wraps. */
+@supports (grid-template-rows: subgrid) {
+  .aning .metrics .metric {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-items: start;
+    min-width: 0;
+  }
+}
+.aning .metrics .metric small {
+  text-wrap: pretty;
+}
+.aning:not(:lang(zh)) .metrics small:first-child {
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.aning .metrics .metric h3.long-price {
+  font-size: 20px;
+  line-height: 24px;
+  text-wrap: balance;
+}

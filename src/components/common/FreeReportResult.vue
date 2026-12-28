@@ -9,6 +9,8 @@ import type { Locale } from '@/i18n/languages'
 import { comparison } from '@/utils/reportComparison'
 import { amount, mid, sum, type Range } from '@/utils/aning'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
+import { planning } from '@/services/reportPlanning'
+import { comparisonRows } from '@/services/reportComparisonRows'
 import ReportCoverage from './ReportCoverage.vue'
 const { entryHref } = useWhatsAppContact('report-result')
 const props = defineProps<{
@@ -29,7 +31,15 @@ const tx = <T,>(value: T) => translateSiteCopy(value, locale.value)
 const data = computed(() => props.report.aning!)
 const b = computed(() => data.value.budget)
 const t = computed(() => data.value.team)
-const w = computed(() => data.value.world)
+const grouping = computed(() => comparisonRows(data.value))
+const w = computed(() => {
+  const world = data.value.world
+  if (grouping.value.complete || plan.value.conflict) return world
+  const message = grouping.value.comparable
+    ? tx('这里只列出与中国同项的服务，其他方案和费用见上表。')
+    : tx('各地列出的服务不同，下表只看服务内容与就诊安排。费用请按上表的具体项目分别核对。')
+  return { ...world, interpretation: [message] }
+})
 const pending = computed(() => tx('待进一步核实'))
 // Older snapshots mix patient notes, extra estimates and the audit trail.
 const reminders = computed(() => {
@@ -60,7 +70,9 @@ const usd = (r: Range) =>
   r ? amount([r[0] / data.value.rate, r[1] / data.value.rate], 'USD') : pending.value
 const summaryPrice = computed(() => {
   const range = medical.value
-  if (!range || locale.value !== 'zh' || range[0] < 10000) return standardPrice.value
+  if (!range) return standardPrice.value
+  if (locale.value !== 'zh') return standardPrice.value.replace(' – ', '–')
+  if (range[0] < 10000) return standardPrice.value.replace(/^CNY /, '¥').replace(' – ', '–')
   const [low, high] = range
   if (low === high) return low % 1000 ? standardPrice.value : '¥' + low / 10000 + '万'
   return '¥' + Math.floor(low / 1000) / 10 + '万' + ' – ' + Math.ceil(high / 1000) / 10 + '万'
@@ -73,23 +85,32 @@ function duration(range: [number, number] | null, weeks = false) {
   const unit = new Intl.NumberFormat(locale.value, {
     style: 'unit', unit: useWeeks ? 'week' : 'day', unitDisplay: 'long',
   })
-  return (low === high ? '' : low / scale + ' – ') + unit.format(high / scale)
+  return (low === high ? '' : low / scale + '-') + unit.format(high / scale)
 }
+const plan = computed(() => planning(data.value, locale.value))
 const values = computed(() => {
   const { guide, schedule, stay, firstVisit, course } = b.value
   const reference = schedule?.reference
-  const labels = guide?.timingLabels
-  const period = reference && reference.range[0] + ' – ' + new Intl.NumberFormat(locale.value, {
+  const { labels, first, stay: stayRange, tests, review, conflict } = plan.value
+  const period = reference && (reference.range[0] === reference.range[1] ? '' : reference.range[0] + ' – ') + new Intl.NumberFormat(locale.value, {
     style: 'unit', unit: reference.unit, unitDisplay: 'long',
   }).format(reference.range[1])
   const days = schedule?.trips.length && schedule.trips.reduce<[number, number]>(
     ([lo, hi], [a, z]) => [lo + a, hi + z], [0, 0],
   )
   return [
-    [tx('来华治疗总预算'), summaryPrice.value, guide?.captions[0]],
-    [tx('在华停留时间'), days ? duration(days) : labels?.[0] || stay, guide?.captions[1]],
-    [tx('抵达后多久见到医生'), schedule?.arrival ? duration(schedule.arrival) : labels?.[1] || firstVisit, guide?.captions[2]],
-    [guide?.courseTitle ?? tx('主要治疗完整周期'), period || (schedule?.treatmentDays ? duration(schedule.treatmentDays, true) : labels?.[2] || course), guide?.captions[3]],
+    [review || plan.value.planningOnly ? labels.fee : tx('来华治疗总预算'), summaryPrice.value, review || plan.value.planningOnly ? labels.scope : guide?.captions[0]],
+    !days && stayRange
+      ? [tx('在华停留时间'), duration(stayRange), labels.centre]
+      : [tx('在华停留时间'), days ? duration(days) : review ? labels.stay : stay, review && !days ? labels.stayNote : guide?.captions[1]],
+    !schedule?.arrival && first
+      ? [tx('抵达后多久见到医生'), duration(first), labels.clinic]
+      : [tx('抵达后多久见到医生'), schedule?.arrival ? duration(schedule.arrival) : review ? labels.stay : firstVisit, guide?.captions[2]],
+    tests
+      ? [labels.tests, duration(tests), !days && stayRange ? labels.included : labels.optional]
+      : review || plan.value.planningOnly || conflict
+        ? [labels.course, labels.decision, labels.condition]
+        : [guide?.courseTitle ?? tx('主要治疗完整周期'), period || (schedule?.treatmentDays ? duration(schedule.treatmentDays, true) : course), guide?.captions[3]],
   ]
 })
 const colors = [
@@ -112,26 +133,19 @@ const slices = computed(() => {
     return { ...row, start, size, color: colors[i % colors.length] }
   })
 })
-const radar = computed(() =>
-  w.value.routes.filter((r, i, rows) => rows.findIndex((x) => x.country === r.country) === i).slice(0, 3),
-)
-// Compare standard routes across countries. Never substitute another method's amount.
-const bars = computed(() =>
-  [...new Set([radar.value[0], w.value.routes[1], ...radar.value.slice(1).reverse()])].filter(
-    (r): r is (typeof w.value.routes)[number] => !!r?.usd,
-  ),
-)
+const primary = computed(() => grouping.value.table)
+const radar = computed(() => plan.value.conflict ? [] : primary.value)
+const comparable = computed(() => radar.value.length > 1)
+const showChart = computed(() => grouping.value.comparable && comparable.value && radar.value.every(r =>
+  r.scores.length === 5 && r.scores.every(v => v != null && Number.isFinite(v) && v >= 0 && v <= 10)))
+const bars = computed(() => radar.value.filter(r => r.usd))
 const peak = computed(() => Math.max(1, ...bars.value.map((x) => mid(x.usd))))
 const chartStep = computed(() => {
   const step = peak.value / 7
   const unit = 10 ** Math.floor(Math.log10(step) - 1)
   return Math.ceil(step / unit) * unit
 })
-const waits = computed(() =>
-  w.value.routes
-    .filter((r, i, a) => a.findIndex((x) => x.country === r.country) === i)
-    .sort((a, b) => (a.days ? mid(a.days) : Infinity) - (b.days ? mid(b.days) : Infinity)),
-)
+const waits = computed(() => radar.value.filter(r => r.days).sort((a, b) => mid(a.days) - mid(b.days)))
 const longest = computed(() => Math.max(1, ...waits.value.map((x) => mid(x.days))))
 const oldRows = computed(() =>
   props.report.plan.costBreakdown &&
@@ -141,7 +155,10 @@ const oldRows = computed(() =>
 )
 const qa = computed(() => b.value.guide?.faq ?? [
   questions[0]!,
-  [tx('这份报告里的费用准不准？'), tx('这里只是初步预算，需按检查结果和医院书面报价核对。')],
+  [
+    tx('这份报告里的费用准不准？'),
+    [b.value.standard, b.value.standardNote, tx('这里只是初步预算，需按检查结果和医院书面报价核对。')].filter(Boolean).join(' '),
+  ],
   questions[2]!,
   questions[4]!,
   [
@@ -149,7 +166,7 @@ const qa = computed(() => b.value.guide?.faq ?? [
     t.value.advancedAnswer || tx('请医生结合适应条件、风险和预期获益评估。'),
   ],
   questions[3]!,
-  [tx('大概要在中国待多久？'), b.value.stay || pending.value],
+  [tx('大概要在中国待多久？'), [values.value[1]?.[1], values.value[1]?.[2]].filter(Boolean).join(' ') || pending.value],
 ])
 const open = ref(0)
 const separator = computed(() => (locale.value === 'zh' ? '：' : ': '))
@@ -299,10 +316,12 @@ async function downloadPdf() {
             </div>
           </div>
           <aside data-figma-node="5522:3014">
-            <strong :title="b.score == null ? pending : undefined">{{ b.score ?? '—' }}</strong
-            ><span v-if="b.score != null" class="score-unit">{{ locale === 'zh' ? '/ 100分' : '/ 100' }}</span>
+            <template v-if="b.score != null">
+              <strong>{{ b.score }}</strong><span class="score-unit">{{ locale === 'zh' ? '/ 100分' : '/ 100' }}</span>
+            </template>
+            <b v-else class="score-reason">{{ plan.reason }}</b>
             <p>{{ tx('来华就医可行性评分') }}</p>
-            <div class="score-track"><i :style="{ width: (b.score ?? 0) + '%' }" /></div>
+            <div v-if="b.score != null" class="score-track"><i :style="{ width: b.score + '%' }" /></div>
           </aside>
         </div>
         <a
@@ -333,7 +352,10 @@ async function downloadPdf() {
         <div class="grid metrics">
           <div v-for="(v, i) in values" :key="i" class="metric">
             <small>{{ v[0] }}</small>
-            <h3 :class="{ detail: i > 0 && (v[1]?.length ?? 0) > 14 }">
+            <h3 :class="{
+                detail: i > 0 && (v[1]?.length ?? 0) > 14,
+                'long-price': i === 0 && (v[1]?.length ?? 0) > 14,
+              }">
               {{ v[1] || pending }}
             </h3>
             <small v-if="v[2]">{{ v[2] }}</small>
@@ -342,7 +364,7 @@ async function downloadPdf() {
       </header>
       <section id="budget">
         <h2 data-figma-node="5522:3069">
-          <em>1</em>{{ heading('一、来华治疗要花多少钱')
+          <em>1</em>{{ plan.review ? plan.labels.budget : heading('一、来华治疗要花多少钱')
           }}<small>{{ tx('你最关心的问题，放在最前面') }}</small>
         </h2>
         <div class="panel" data-figma-node="5522:3074">
@@ -443,8 +465,8 @@ async function downloadPdf() {
             </div>
           </div>
         </div>
-        <div class="panel" data-figma-node="5522:3160" v-if="bars.length">
-          <h3>{{ tx('同一个病，不同选择，差多少钱') }}</h3>
+        <div class="panel" data-figma-node="5522:3160" v-if="bars.length > 1">
+          <h3>{{ plan.review ? plan.labels.world : tx('同一个病，不同选择，差多少钱') }}</h3>
           <div class="bars">
             <span class="scale" aria-hidden="true">
               <span v-for="n in 8" :key="n"
@@ -454,14 +476,14 @@ async function downloadPdf() {
             <div
               v-for="(r, i) in bars"
               :key="i"
-              :style="{ order: -i, '--bar-height': (mid(r.usd) / (7 * chartStep)) * 280 + 'px' }"
+              :style="{ '--bar-height': (mid(r.usd) / (7 * chartStep)) * 280 + 'px' }"
             >
               <strong>{{ r.country }} · {{ r.method }}</strong
               ><i
                 :style="{
                   height: 'var(--bar-height)',
                   '--amount': (mid(r.usd) / peak) * 100 + '%',
-                  background: i === 0 ? '#dd6b20' : ['#12395e', '#64748b', '#94a3b8'][bars.length - i - 1],
+                  background: i === 0 ? '#dd6b20' : colors[(i + 1) % colors.length],
                 }"
               /><b>{{ amount(r.usd, 'USD') || pending }}</b>
             </div>
@@ -516,19 +538,22 @@ async function downloadPdf() {
 
       <section id="world">
         <h2 data-figma-node="5522:3358">
-          <em>2</em>{{ heading('二、在世界各地治，分别要多少钱')
-          }}<small>{{ tx('费用 · 技术 · 等待时间 · 疗效') }}</small>
+          <em>2</em>{{ plan.review ? plan.labels.world : heading('二、在世界各地治，分别要多少钱')
+          }}<small>{{ plan.review ? plan.labels.dimensions : tx('费用 · 技术 · 等待时间 · 疗效') }}</small>
         </h2>
-        <div class="panel" data-figma-node="5522:3363">
+        <p v-if="plan.conflict" class="panel">{{ plan.labels.conflict }}</p>
+        <div v-else class="panel" data-figma-node="5522:3363">
           <p class="info">
-            {{ tx('按国家与治疗方式比较自费医疗预算，不含机票和住宿。各地收治条件和统计范围可能不同。') }}
+            {{ plan.review ? plan.labels.countries : tx('按国家与治疗方式比较自费医疗预算，不含机票和住宿。各地收治条件和统计范围可能不同。') }}
           </p>
           <div class="scroll">
             <table>
               <thead>
                 <tr>
                   <th
-                    v-for="x in ['国家', '治疗方式', '费用', '技术特点', '多久能开始治', '疗效数据']"
+                    v-for="x in plan.review
+                      ? [tx('国家'), plan.labels.service, tx('费用'), plan.labels.contents, plan.labels.access, plan.labels.result]
+                      : [tx('国家'), tx('治疗方式'), tx('费用'), tx('技术特点'), plan.labels.access, tx('疗效数据')]"
                     :key="x"
                   >
                     {{ tx(x) }}
@@ -559,7 +584,7 @@ async function downloadPdf() {
             {{ b.scoreBasis && locale === 'zh' ? w.warning.replace(/评分仅供方案比较。/, '') : w.warning }}
           </p>
         </div>
-        <div class="panel" data-figma-node="5522:3475">
+        <div v-if="waits.length" class="panel" data-figma-node="5522:3475">
           <h3>{{ tx('把等待时间单独拉出来看') }}</h3>
           <div class="wait-list">
             <div v-for="(r, i) in waits" :key="i" class="wait">
@@ -581,18 +606,17 @@ async function downloadPdf() {
       </section>
       <section id="compare">
         <h2 data-figma-node="5522:3533">
-          <em>3</em>{{ heading('三、一张图看懂各国差别')
+          <em>3</em>{{ showChart ? heading('三、一张图看懂各国差别') : plan.labels.table
           }}<small>{{
-            radar.some((r) => r.scores.some((v) => v == null)) ? tx('方案对比') : tx('分数越高，对你越有利')
+            showChart ? tx('分数越高，对你越有利') : tx('方案对比')
           }}</small>
         </h2>
         <div class="panel" data-figma-node="5522:3538">
-          <div class="coverage">
-            <ReportCoverage :report-locale="locale" :routes="radar" :samples="data.pricing?.studySamples">
+          <p v-if="!comparable" class="info">{{ plan.conflict || primary.length > 1 ? plan.labels.conflict : pending }}</p>
+          <div v-else class="coverage">
+            <ReportCoverage :report-locale="locale" :show-chart="showChart" :assessment="plan.review ? plan.labels : undefined" :routes="radar" :samples="data.pricing?.studySamples">
               <div v-if="w.interpretation.length" class="info">
-                <b>{{
-                  w.interpretation.length === 3 ? tx('这图怎么看，我帮你总结成三句') : tx('方案对比')
-                }}</b>
+                <b>{{ plan.labels.takeaway }}</b>
                 <p v-for="(x, i) in w.interpretation" :key="i">{{ i + 1 }}. {{ x }}</p>
               </div>
             </ReportCoverage>
@@ -625,7 +649,7 @@ async function downloadPdf() {
                   tx(
                     [
                       hasVolume(h.volume) ? h.volumeLabel || '病例量或机构定位' : '机构定位',
-                      '从接诊到开始治疗',
+                      plan.review ? plan.labels.access : '从接诊到开始治疗',
                       h.feeLabel || '费用或转诊',
                       '所在城市',
                     ][j]!,
@@ -662,7 +686,7 @@ async function downloadPdf() {
 
       <section id="specialists">
         <h2 data-figma-node="5522:3871">
-          <em>5</em>{{ tx('将由哪些医生为你治疗') }}<small v-if="t.teamCaption">{{ t.teamCaption }}</small>
+          <em>5</em>{{ plan.review ? plan.labels.specialist : tx('将由哪些医生为你治疗') }}<small v-if="t.teamCaption">{{ t.teamCaption }}</small>
         </h2>
         <div class="panel" data-figma-node="5522:3876">
           <h3 v-if="t.teamOverview">{{ t.teamOverview }}</h3>
@@ -731,7 +755,8 @@ async function downloadPdf() {
                 >
                 <div class="locked-fields">
                   <p v-for="label in [tx('个人主诊'), tx('指南执笔'), tx('国际会诊安排')]" :key="label">
-                    {{ label }}<img src="/images/figma/report-1222/4003.svg" alt="" />
+                    <span>{{ label }}<i class="locked-value" aria-hidden="true"></i></span>
+                    <img src="/images/figma/report-1222/4003.svg" alt="" />
                   </p>
                 </div>
                 <RouterLink :to="upgrade"
@@ -756,12 +781,12 @@ async function downloadPdf() {
 
       <section id="pathway">
         <h2 data-figma-node="5522:4040">
-          <em>6</em>{{ tx('从现在到治疗，一共分四步') }}<small>{{ t.duration }}</small>
+          <em>6</em>{{ plan.review ? plan.labels.path : tx('从现在到治疗，一共分四步') }}<small>{{ t.duration }}</small>
         </h2>
         <div class="panel" data-figma-node="5522:4045">
           <div class="path-intro">
             <h3>{{ tx('你的就医路径与时间线') }}</h3>
-            <p>{{ tx('来华几次、每次多久、每一步做什么——出发前心里就有数') }}</p>
+            <p>{{ plan.review ? plan.labels.itinerary : tx('来华几次、每次多久、每一步做什么——出发前心里就有数') }}</p>
           </div>
           <div class="timeline-list">
             <div v-for="(s, i) in t.timeline" :key="i" class="timeline">
