@@ -80,6 +80,8 @@ export type AningReport = {
     alternativeDescription?: string
     standardNote: string
     alternative: string
+    singlePlan?: boolean
+    screeningOffers?: Array<{ label: string; cny: number }>
     alternativeNote: string
     alternativeBasis?: 'basePlus' | 'independent' | 'variable'
     alternativeCny: [number, number] | null
@@ -102,6 +104,7 @@ export type AningReport = {
       days: [number, number] | null
       outcome: string
       experience: string
+      priceComparable?: boolean
       scores: Array<number | null>
     }>
     waitSummary?: string
@@ -163,4 +166,5 @@ export type AningReport = {
     family: string
   }
   rate: number
+  rateDate?: string
 }

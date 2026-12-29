@@ -138,6 +138,9 @@
   gap: 20px;
   align-items: start;
 }
+.aning .overview.triage {
+  grid-template-columns: minmax(0, 1fr);
+}
 .aning .summary {
   gap: 12px;
 }
@@ -577,8 +580,7 @@
   background: linear-gradient(#f4f7ff, white);
   border-radius: 0 20px 20px 0;
 }
-.aning .unlock a,
-.aning .offer a {
+.aning .unlock a {
   background: var(--blue);
   color: white;
   text-align: center;
@@ -681,9 +683,6 @@
   gap: 12px;
   align-items: baseline;
 }
-.aning .offer a {
-  margin-top: auto;
-}
 .aning .question button {
   display: flex;
   justify-content: space-between;
@@ -758,8 +757,7 @@
 }
 .aning .primary:hover,
 .aning .upgrade-actions > *:hover,
-.aning .unlock a:hover,
-.aning .offer a:hover {
+.aning .unlock a:hover {
   filter: brightness(0.92);
 }
 @media (max-width: 1150px) {
@@ -1660,9 +1658,12 @@
   color: inherit;
   margin-top: 4px;
 }
-.aning .coverage .unscored tbody td:nth-child(2) {
+.aning .coverage .unscored tbody td:nth-child(2):not([colspan]) {
   color: var(--ink);
   background: #fffaf6;
+}
+.aning .coverage .unscored tbody td[colspan] {
+  color: var(--ink);
 }
 .aning .locked-fields .locked-value {
   display: inline-block;

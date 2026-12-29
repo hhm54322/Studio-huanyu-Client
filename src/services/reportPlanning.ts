@@ -1,4 +1,5 @@
 import { translateSiteCopy } from '@/i18n/siteCopy'
+import { assessmentScope } from '@/utils/aning'
 import type { Locale } from '@/i18n/languages'
 import type { AningReport } from './aning'
 
@@ -10,8 +11,8 @@ export function planning(report: AningReport, locale: Locale) {
     tests: tx("补充分期检查要多久"),
     included: tx("如需补查，已计入在华停留时间"),
     optional: tx("初诊时，医生会判断你是否需要补查"),
-    budget: tx("来华看一次门诊要花多少钱"),
-    world: tx("在不同国家看初诊，分别要多少钱"),
+    budget: tx("这次来华评估要花多少钱"),
+    world: tx("在各地做评估，分别要多少钱"),
     dimensions: tx("费用 · 看诊内容 · 就诊安排"),
     countries: tx("先看同一项服务在各地要花多少钱。机票和住宿另算。"),
     service: tx("就诊项目"),
@@ -24,22 +25,28 @@ export function planning(report: AningReport, locale: Locale) {
     fee: tx("初诊评估预算"),
     items: tx("评估与检查"),
     total: tx("评估费用合计"),
-    scope: tx("含初诊和已有资料复核，补查另计"),
-    clinic: tx("以行前完成病历预审和远程会诊为前提"),
-    centre: tx("含初诊和按需补查，不含后续治疗"),
-    stay: tx("暂无可核实区间"),
-    stayNote: tx("需核对检查和复诊日期"),
+    scope: assessmentScope(budget),
+    clinic: tx("按行前已完成病历预审和远程会诊估算"),
+    centre: tx("为初诊和可能的补查预留，治疗时间另算"),
+    stay: tx("视检查安排而定"),
+    stayNote: tx("预留等结果和复诊的时间"),
+    visitDate: tx("按预约日期面诊"),
     course: tx("治疗周期"),
     decision: tx("尚未确定方案"),
     condition: tx("先看病理类型和分期，再定治疗方案"),
-    insufficient: tx("缺少可核实的对应服务或方案依据，暂不评分。"),
-    urgent: tx("需先处理紧急情况，暂不评分。"),
-    mismatch: tx("需先确认就诊专科，暂不评分。"),
+    insufficient: tx("暂无评分，可以先咨询接诊条件。"),
+    contact: tx("咨询来华就医方案和费用"),
+    mismatch: tx("请核对就诊专科和病情描述"),
     conflict: tx("这份报告的比较项目不一致，无法直接比较费用或疗效。请重新生成评估。"),
     access: tx("就诊安排"),
     table: tx("一张表看懂各地差别"),
   }
-  if (budget.medical.length > 1) labels.scope = tx("初诊及检查按明细估算，后续治疗另计")
+  if (budget.screeningOffers) {
+    labels.scope = budget.guide?.captions[0] || budget.standard
+    labels.fee = tx("自费预算")
+    labels.budget = tx("体检筛查") + ' · ' + tx("自费预算")
+    labels.items = tx("体检筛查")
+  }
   const planningOnly = budget.schedule?.planningOnly ??
     (/仅评估与计划|planning only/i.test(budget.standardNote) &&
       /不含治疗实施|excludes treatment/i.test(budget.standardNote))
@@ -55,8 +62,12 @@ export function planning(report: AningReport, locale: Locale) {
     labels.countries = tx("请先核对就诊项目和费用范围，初诊与治疗不能直接比价。")
   }
   const basis = budget.scoreBasis
-  const status = basis && 'status' in basis ? basis.status : undefined
-  const triage = status === 'urgent' || status === 'mismatch'
+  const status = basis && 'status' in basis && (basis.status === 'urgent' || basis.status === 'mismatch')
+    ? basis.status : report.alert ? 'urgent' : undefined
+  // Urgent symptoms add a warning to the same report. Only a specialty
+  // mismatch makes that department's treatment and price unsuitable.
+  const triage = status === 'mismatch'
+  const caution = status === 'urgent'
   const evidence = triage ? [] : pricing?.references ?? []
   const review = !!(budget.schedule?.reviewOnly || planningOnly) && !triage
   const source = (id: string, page: string) => evidence.find(r =>
@@ -68,14 +79,16 @@ export function planning(report: AningReport, locale: Locale) {
   const first = itinerary?.planningDays ?? general?.planningDays
   // A coordinated itinerary describes a planning interval, never an available slot.
   if (!itinerary) {
-    labels.clinic = tx("行前已预约，具体日期以医院确认为准")
+    labels.clinic = tx("行前约好门诊时的参考时间")
     labels.condition = tx("初诊后根据检查结果和就诊目标确定")
   }
-  const stay = review && !planningOnly ? source('consultationStay', 'pre-china-hospital-consult-checklist')?.planningDays : undefined
+  // This reference covers only the first appointment and any testing, even
+  // when the treatment itself is also included in the medical estimate.
+  const stay = source('consultationStay', 'pre-china-hospital-consult-checklist')?.planningDays
   const tests = review && !planningOnly ? itinerary?.stagingDays : undefined
   // Legacy reports may attach an operation's data to a radiotherapy heading.
   const conflict = world.routes.some(r =>
     /(?:IMRT|SBRT|放疗|radiotherapy|radioterapia)/i.test(r.method) &&
     /(?:肺叶切除|切除肺叶|lobectom)/i.test(r.tech) && !/不含|不适合|无法|不能|ineligible|unfit|instead of|without/i.test(r.tech))
-  return { labels, first, stay, tests, conflict, planningOnly, review, reason: triage ? labels[status] : labels.insufficient }
+  return { labels, first, stay, tests, conflict, planningOnly, review, triage, caution, reason: triage ? labels.mismatch : labels.insufficient }
 }

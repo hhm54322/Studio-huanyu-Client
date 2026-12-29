@@ -3,14 +3,18 @@ import { computed, ref } from 'vue'
 import { translateSiteCopy } from '@/i18n/siteCopy'
 import type { Locale } from '@/i18n/languages'
 import type { AningReport } from '@/services/aning'
+import { commonClinicalText } from '@/services/reportComparisonRows'
 import { matchingSamples, studyMethod, type StudyGroup } from '@/services/reportSamples'
 const props = defineProps<{ reportLocale: Locale; showChart: boolean; assessment?: { contents: string; result: string }; routes: AningReport['world']['routes']; samples?: StudyGroup[] }>()
 const tx = <T,>(value: T) => translateSiteCopy(value, props.reportLocale)
 const planning = computed(() => !props.showChart)
+const shared = computed(() => planning.value
+  ? ['', commonClinicalText(props.routes,'tech'), '', commonClinicalText(props.routes,'outcome'), '']
+  : [])
 const studies = computed(() => props.routes.map((r) => matchingSamples(props.samples, r.country, r.method)))
 const axes = computed(() =>
   planning.value
-    ? [tx('自费预算'), props.assessment?.contents ?? tx('技术特点'), tx('就诊安排'), props.assessment?.result ?? tx('疗效依据'), tx('就医体验')]
+    ? [tx('自费预算'), props.assessment?.contents ?? tx('技术特点'), tx('就诊安排'), props.assessment?.result ?? tx('预期效果与局限'), tx('就医体验')]
     : [tx('费用划算'), tx('技术实力'), tx('看病速度'), tx('疗效数据'), tx('就医体验')],
 )
 const details = computed(() => props.routes.map(r=>[
@@ -34,7 +38,7 @@ function toggle(i: number) {
 </script>
 <template>
   <p v-if="!planning" class="chart-key">
-    {{ tx('模型参考分，满分 10 分。缺少依据的维度留空，不连接成面。分数不代表医院排名或个人疗效。') }}
+    {{ tx('各项满分 10 分，资料不足的项目留空。评分仅供比较，不代表医院排名或个人疗效。') }}
   </p>
   <div v-if="!planning" class="comparison-chart">
     <svg viewBox="0 0 460 380" role="img" :aria-label="axes.join(' · ')">
@@ -94,8 +98,11 @@ function toggle(i: number) {
         </thead>
         <tbody>
           <tr v-for="(name, j) in axes" :key="j" v-show="!planning || details.some(row => row[j])">
-            <th>{{ name }}</th>
-            <td v-for="(_, i) in routes" :key="i">{{ display(i, j) }}</td>
+            <th scope="row">{{ name }}</th>
+            <td v-if="shared[j]" :colspan="routes.length">{{ shared[j] }}</td>
+            <template v-else>
+              <td v-for="(_, i) in routes" :key="i">{{ display(i, j) }}</td>
+            </template>
           </tr>
           <tr v-if="studies.some((group) => group.length)" class="sample-count">
             <th scope="row">{{ tx('研究病例数') }}</th>

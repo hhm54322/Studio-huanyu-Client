@@ -3,13 +3,13 @@ import { computed, ref } from 'vue'
 import ReportRail from './ReportRail.vue'
 import type { RouteLocationRaw } from 'vue-router'
 import type { GeneratedReport } from '@/services/reportSubmissions'
-import { comparisons, questions, familyNotes } from '@/data/freeReportCopy'
+import { comparisons } from '@/data/freeReportCopy'
 import { translateSiteCopy } from '@/i18n/siteCopy'
 import type { Locale } from '@/i18n/languages'
-import { amount, mid, sum, type Range } from '@/utils/aning'
+import { amount, listedAmount, medicalShares, mid, planAmount, sum, type Range } from '@/utils/aning'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
 import { planning } from '@/services/reportPlanning'
-import { comparisonRows } from '@/services/reportComparisonRows'
+import { comparisonRows, hospitalDetails, visibleRoutes } from '@/services/reportComparisonRows'
 import ReportCoverage from './ReportCoverage.vue'
 const { entryHref } = useWhatsAppContact('report-result')
 const props = defineProps<{
@@ -28,7 +28,16 @@ const emit = defineEmits<{
 const locale = computed(() => props.reportLocale)
 const tx = <T,>(value: T) => translateSiteCopy(value, locale.value)
 const data = computed(() => props.report.aning!)
+const exchangeLabel = computed(() => {
+  const amount = new Intl.NumberFormat(locale.value, { maximumFractionDigits: 4 }).format(data.value.rate)
+  const label = locale.value === 'zh' ? '1 美元 ≈ ' + amount + ' 元' : '1 USD ≈ ' + amount + ' CNY'
+  const day = data.value.rateDate
+  if (!day) return label
+  const age = Date.parse(props.report.generatedAt || props.report.date) - Date.parse(day)
+  return !Number.isFinite(age) || age < 0 || age > 7 * 86400000 ? label + ' · ' + day : label
+})
 const b = computed(() => data.value.budget)
+const planDisclaimer = computed(() => tx('以下费用供你规划来华预算，实际费用以医院账单为准。'))
 const t = computed(() => data.value.team)
 // Do not turn missing directory fields into a recommendation. Keep the
 // underlying hospital indices intact for linked expert previews.
@@ -36,24 +45,16 @@ function populated(value?:string) {
   return !!value?.trim() && !/^(?:[—–-]|待(?:进一步|院方)?核实(?:服务)?|样稿未单列|待确认|待定|pending(?: verification| confirmation)?|to (?:be )?(?:confirm(?:ed)?|verified)|a confirmar|por confirmar|pendente|perlu (?:konfirmasi|disahkan)|belum (?:disahkan|dikonfirmasi)|TBD|N\/A)[.。]?$/i.test(value.trim())
 }
 const candidates = computed(() => t.value.hospitals.filter(h => populated(h.name?.split(' · ').pop())))
+const siteDetails = computed(() => hospitalDetails(candidates.value))
+const detailLabels = ['医院情况', '诊疗重点', '会诊方式', '国际患者服务', '适合的情况'] as const
 const grouping = computed(() => comparisonRows(data.value))
-const w = computed(() => {
-  const world = data.value.world
-  if (grouping.value.complete || plan.value.conflict) return world
-  const message = grouping.value.comparable
-    ? tx('这里只列出与中国同项的服务，其他方案和费用见上表。')
-    : grouping.value.sameService ? tx('各地列出的项目名称相同，但缺少收费范围一致的报价。请按上表逐项核对包含的服务和另收费项目。')
-    : tx('各地列出的服务不同，下表只看服务内容与就诊安排。费用请按上表的具体项目分别核对。')
-  return { ...world, interpretation: [message] }
-})
-const pending = computed(() => tx('待进一步核实'))
-// Older snapshots mix patient notes, extra estimates and the audit trail.
-const reminders = computed(() => {
-  const source =
-    b.value.patientReminders ??
-    b.value.reminders.filter((s) => !/https?:|www\.| · |核对资料|^可行性评分|^Model feasibility/i.test(s))
-  return source.filter((s) => !/https?:|www\./i.test(s)).slice(0, 3)
-})
+// Both new and reopened reports arrive with the same sections.
+// An absent price comparison does not invalidate the other decision points.
+const w = computed(() => data.value.world)
+const options = computed(() => b.value.singlePlan ? [b.value.standard] : [b.value.standard, b.value.alternative])
+const offers = computed(() => visibleRoutes(data.value))
+const reminders = computed(() => (b.value.patientReminders ?? [])
+  .filter(s => !/https?:|www\./i.test(s)).slice(0, 3))
 const risk = computed(
   () =>
     data.value.alert ||
@@ -74,10 +75,13 @@ const baseAmount = computed(() => amount(priced.value) || tx('费用组成见下
 const perDay = computed(() => !!b.value.schedule?.dailyLiving)
 const living = computed(() => sum(perDay.value ? b.value.living.slice(0, 3) : b.value.living))
 const livingLabel = computed(() => perDay.value ? tx('一晚住宿及一天餐饮交通') : tx('在华生活'))
-const standardPrice = computed(
-  () => medical.value ? baseAmount.value :
-    priced.value ? priceLabel.value + ' · ' + baseAmount.value : baseAmount.value,
-)
+const subtotalPrefix = computed(() => !medical.value && priced.value ? priceLabel.value + ' · ' : '')
+const standardPrice = computed(() => subtotalPrefix.value + baseAmount.value)
+const planPrices = computed(() => [
+  priced.value ? subtotalPrefix.value + planAmount(priced.value) : baseAmount.value,
+  planAmount(b.value.alternativeCny) ||
+    (b.value.alternativeBasis === 'variable' ? tx('按实际加做项目另计') : tx('按方案单独报价')),
+])
 const usd = (r: Range) =>
   r ? amount([r[0] / data.value.rate, r[1] / data.value.rate], 'USD') : '—'
 const summaryPrice = computed(() => {
@@ -90,7 +94,7 @@ const summaryPrice = computed(() => {
   return '¥' + [...new Set(range.map(n => n / 10000 + '万'))].join(' – ')
 })
 function duration(range: [number, number] | null, weeks = false) {
-  if (!range) return pending.value
+  if (!range) return ''
   const [low, high] = range
   const useWeeks = weeks && low >= 7 && low % 7 === 0 && high % 7 === 0
   const scale = useWeeks ? 7 : 1
@@ -101,7 +105,7 @@ function duration(range: [number, number] | null, weeks = false) {
 }
 const plan = computed(() => planning(data.value, locale.value))
 const values = computed(() => {
-  const { guide, schedule, stay, firstVisit, course } = b.value
+  const { guide, schedule, stay, course } = b.value
   const reference = schedule?.reference
   const { labels, first, stay: stayRange, tests, review, conflict } = plan.value
   const period = reference && (reference.range[0] === reference.range[1] ? '' : reference.range[0] + ' – ') + new Intl.NumberFormat(locale.value, {
@@ -111,18 +115,18 @@ const values = computed(() => {
     ([lo, hi], [a, z]) => [lo + a, hi + z], [0, 0],
   )
   return [
-    [!medical.value ? priceLabel.value : review || plan.value.planningOnly ? labels.fee : tx('来华治疗总预算'),
+    [!medical.value ? priceLabel.value : review || plan.value.planningOnly ? labels.fee : tx('来华医疗费估算'),
       summaryPrice.value,
       review || plan.value.planningOnly ? labels.scope : guide?.captions[0]],
     !days && stayRange
-      ? [tx('在华停留时间'), duration(stayRange), labels.centre]
+      ? [tx('初诊在华停留参考'), duration(stayRange), labels.centre]
       : [tx('在华停留时间'), days ? duration(days) : review ? labels.stay : stay, review && !days ? labels.stayNote : guide?.captions[1]],
     !schedule?.arrival && first
       ? [tx('抵达后多久见到医生'), duration(first), labels.clinic]
-      : [tx('抵达后多久见到医生'), schedule?.arrival ? duration(schedule.arrival) : review ? labels.stay : firstVisit, guide?.captions[2]],
+      : [tx('抵达后多久见到医生'), schedule?.arrival ? duration(schedule.arrival) : labels.visitDate, guide?.captions[2]],
     tests
       ? [labels.tests, duration(tests), !days && stayRange ? labels.included : labels.optional]
-      : review || plan.value.planningOnly || conflict
+      : conflict
         ? [labels.course, labels.decision, labels.condition]
         : [guide?.courseTitle ?? tx('主要治疗完整周期'), period || (schedule?.treatmentDays ? duration(schedule.treatmentDays, true) : course), guide?.captions[3]],
   ]
@@ -140,11 +144,12 @@ const colors = [
 ]
 const slices = computed(() => {
   let offset = 0
+  const shares = medicalShares(b.value.medical, locale.value)
   return b.value.medical.map((row, i) => {
     const size = mid(medical.value) ? (mid(row.cny) / mid(medical.value)) * 100 : 0
     const start = offset
     offset += size
-    return { ...row, start, size, color: colors[i % colors.length] }
+    return { ...row, start, size, share: shares[i], color: colors[i % colors.length] }
   })
 })
 const primary = computed(() => grouping.value.table)
@@ -161,30 +166,14 @@ const chartStep = computed(() => {
 })
 const waits = computed(() => radar.value.filter(r => r.days).sort((a, b) => mid(a.days) - mid(b.days)))
 const longest = computed(() => Math.max(1, ...waits.value.map((x) => mid(x.days))))
-const qa = computed(() => b.value.guide?.faq ?? [
-  questions[0]!,
-  [
-    tx('这份报告里的费用准不准？'),
-    [b.value.standard, b.value.standardNote, tx('这里只是初步预算，需按检查结果和医院书面报价核对。')].filter(Boolean).join(' '),
-  ],
-  questions[2]!,
-  questions[4]!,
-  [
-    t.value.advancedQuestion || tx('更贵的技术一定更好吗？'),
-    t.value.advancedAnswer || tx('请医生结合适应条件、风险和预期获益评估。'),
-  ],
-  questions[3]!,
-  [tx('大概要在中国待多久？'), [values.value[1]?.[1], values.value[1]?.[2]].filter(Boolean).join(' ') || pending.value],
-])
+const qa = computed(() => b.value.guide?.faq ?? [])
 const open = ref(0)
 const separator = computed(() => (locale.value === 'zh' ? '：' : ': '))
 const narrative = b
 const hospitalType = computed(() => {
   const first = candidates.value[0]?.level
-  return first && candidates.value.every((h) => h.level === first) ? first : ''
+  return candidates.value.length > 1 && first && candidates.value.every((h) => h.level === first) ? first : ''
 })
-const labels = ['书面评估基础包', '标准面诊包', '深度面诊包']
-const axes = ['病理与病情', '治疗路径与方案', '费用明细', '医院与专家', '新药与新技术', '检查清单']
 function goToSection(key: string) {
   const el = document.getElementById(key)
   if (!el) return
@@ -208,8 +197,10 @@ const contents = computed(() => [
 ] as const)
 // Older reports may contain a whole case history in the disease field.
 const shortName = computed(() => {
-  const name = (b.value.disease || props.report.disease).split(/[，；（(]/)[0]!.trim()
-  return name.length <= 20 && !/^(你|患者)|[。；：\n]/.test(name) ? name : ''
+  const subject = props.report.disease || b.value.disease
+  if (!subject || /自述|疑似|可能|待(?:确诊|排|查|明确|评估)|考虑|未确诊|不能排除|尚不|症状|咨询|体检|无明确|检查结果/.test(subject)) return ''
+  const name = subject.split(/[，；（(]/)[0]!.trim()
+  return name.length <= 20 && !/^(你|患者|希望|想|已|根据)|[。；：\n]/.test(name) ? name : ''
 })
 const expertIndex = ref(0)
 const previews = computed(() => props.report.expertPreviews?.map(expert => {
@@ -234,7 +225,7 @@ const steps = [
   '与协调员确认就诊安排。',
 ]
 const hasVolume = (value: string) => /\d/.test(value) && !/暂无|未核实|unknown|unverified/i.test(value)
-const val = (s?: string) => (s ? tx(s) : pending.value)
+const val = (s?: string) => (s ? tx(s) : '')
 const article = ref<HTMLElement>()
 const downloading = ref(false)
 const downloadFailed = ref(false)
@@ -263,7 +254,7 @@ async function downloadPdf() {
 
 <template>
   <div class="aning" :lang="locale" translate="no" data-free-report-result>
-    <ReportRail :report-locale="locale" :sections="contents" @select="goToSection" />
+    <ReportRail v-if="!plan.triage" :report-locale="locale" :sections="contents" @select="goToSection" />
     <article ref="article" data-figma-node="5522:2934">
       <nav class="tools" data-figma-node="5522:2935">
         <button type="button" @click="emit('back')">
@@ -276,53 +267,52 @@ async function downloadPdf() {
       </nav>
       <p v-if="downloadFailed" class="note" role="alert">{{ tx('下载失败，请重试') }}</p>
       <header class="panel" data-figma-node="5522:2985">
-        <div class="overview">
+        <div class="overview" :class="{ triage: plan.triage || plan.caution }">
           <div class="summary">
             <small>{{ tx('已生成') }} · {{ issueDate }}</small>
-            <h1>
-              {{ tx('你好') }}{{ locale === 'zh' ? '，' : ', ' }}{{ patientName }}<br />{{
+            <h1 v-if="plan.triage">{{ report.subtitle || plan.reason }}</h1>
+            <h1 v-else>
+              <template v-if="populated(patientName)">{{ tx('你好') }}{{ locale === 'zh' ? '，' : ', ' }}{{ patientName }}<br /></template>{{
                 locale === 'zh' && shortName
                   ? '你的' + shortName + '来华就医评估报告已经准备好了'
                   : tx('你的来华就医评估报告已经准备好了')
               }}
             </h1>
-            <p>
+            <p v-if="!plan.triage">
               {{
                 tx(
-                  '我们把“能不能来、要花多少钱、去哪家医院、看哪位医生、大概要多久”这五件事，一次性给你讲清楚。你可以慢慢看，有任何一处看不明白，随时问我们。',
+                  '来中国看病，眼下能解决什么问题？大约要花多少钱、留多久？可以联系哪些医院、找哪类医生？这份报告帮你逐一了解。有疑问，随时问我们。',
                 )
               }}
             </p>
             <div class="metadata">
-              <span
+              <span v-if="!plan.triage && populated(report.disease)"
                 ><img src="/images/figma/report-1222/2995.svg" alt="" /><span
                   ><span class="field-label">{{ tx('病例') }}{{ separator }}</span
                   >{{ report.disease }}</span
                 ></span
               >
-              <span
+              <span v-if="populated(patientName)"
                 ><img src="/images/figma/report-1222/3000.svg" alt="" /><span
                   ><span class="field-label">{{ tx('患者代号') }}{{ separator }}</span
                   >{{ patientName }}</span
                 ></span
               >
-              <span
+              <span v-if="populated(report.id)"
                 ><img src="/images/figma/report-1222/3004.svg" alt="" /><span
                   ><span class="field-label">{{ tx('报告编号') }}{{ separator }}</span
                   >{{ report.id }}</span
                 ></span
               >
-              <span
+              <span v-if="!plan.triage"
                 ><img src="/images/figma/report-1222/3010.svg" alt="" /><span
                   ><span class="field-label">{{ tx('汇率参考') }}{{ separator }}</span
-                  >{{
-                    locale === 'zh' ? '1 美元 ≈ ' + data.rate + ' 元' : '1 USD ≈ ' + data.rate + ' CNY'
-                  }}</span
+                  ><span :title="data.rateDate">{{ exchangeLabel }}</span></span
                 ></span
               >
             </div>
           </div>
-          <aside data-figma-node="5522:3014">
+          <aside v-if="!plan.triage && !plan.caution" data-figma-node="5522:3014">
             <template v-if="b.score != null">
               <strong>{{ b.score }}</strong><span class="score-unit">{{ locale === 'zh' ? '/ 100分' : '/ 100' }}</span>
             </template>
@@ -331,44 +321,46 @@ async function downloadPdf() {
             <div v-if="b.score != null" class="score-track"><i :style="{ width: b.score + '%' }" /></div>
           </aside>
         </div>
+        <p v-if="risk" class="note" role="alert">{{ risk }}</p>
         <a
           class="primary"
           :href="entryHref('report-result-top')"
           data-contact-entry="report-result-top"
           target="_blank"
           rel="noopener noreferrer"
-          >{{ tx('看完想算准自己的费用？把病历发给我们')
+          >{{ plan.triage ? tx('请帮我选合适的专科') : plan.labels.contact
           }}<img src="/images/figma/report-1222/3033.svg" alt=""
         /></a>
-        <p v-if="risk" class="note" role="alert">{{ risk }}</p>
         <div class="intro" data-figma-node="5522:3036">
           <h3>{{ tx('阿宁对你说') }}</h3>
           <p class="message">{{ narrative.message }}</p>
-          <div>
+          <p v-if="plan.triage && narrative.next">{{ narrative.next }}</p>
+          <div v-if="!plan.triage">
             <b v-if="narrative.next">{{ tx('报告看完之后') }}{{ separator }}</b
             >{{ narrative.next }}
             <a href="#materials" @click.prevent="goToSection('materials')"
               >{{ tx('看看要准备哪些资料') }}<img src="/images/figma/report-1222/3046.svg" alt=""
             /></a>
           </div>
-          <p v-if="narrative.uncertainty">
-            <b>{{ tx('唯一还不确定的是什么') }}{{ separator }}</b
+          <p v-if="!plan.triage && narrative.uncertainty">
+            <b>{{ tx('最需要弄清的一点') }}{{ separator }}</b
             >{{ narrative.uncertainty }}
           </p>
         </div>
-        <div class="grid metrics">
+        <div v-if="!plan.triage" class="grid metrics">
           <div v-for="(v, i) in values" :key="i" class="metric">
             <small>{{ v[0] }}</small>
             <h3 :class="{
                 detail: i > 0 && (v[1]?.length ?? 0) > 14,
                 'long-price': i === 0 && (v[1]?.length ?? 0) > 14,
               }">
-              {{ v[1] || pending }}
+              {{ v[1] }}
             </h3>
             <small v-if="v[2]">{{ v[2] }}</small>
           </div>
         </div>
       </header>
+      <template v-if="!plan.triage">
       <section id="budget">
         <h2 data-figma-node="5522:3069">
           <em>1</em>{{ plan.review ? plan.labels.budget : heading('一、来华治疗要花多少钱')
@@ -376,38 +368,35 @@ async function downloadPdf() {
         </h2>
         <div class="panel" data-figma-node="5522:3074">
           <p class="info">
-            {{
-              b.planComparison ||
-              tx('以下为模型估算，供规划使用。治疗方案需经医生评估，最终金额以医院账单为准。')
-            }}
+            {{ b.planComparison || planDisclaimer }}
           </p>
-          <div v-if="b.standardDescription || b.alternativeDescription" class="info">
-            <b>{{ tx('方案对比') }}</b>
+          <div v-if="b.standardDescription || (!b.singlePlan && b.alternativeDescription)" class="info">
+            <b v-if="!b.singlePlan">{{ tx('方案对比') }}</b>
             <p v-if="b.standardDescription">
               <b class="method">{{ b.standard }}{{ separator }}</b
               >{{ b.standardDescription }}
             </p>
-            <p v-if="b.alternativeDescription">
+            <p v-if="!b.singlePlan && b.alternativeDescription">
               <b class="method">{{ b.alternative }}{{ separator }}</b
               >{{ b.alternativeDescription }}
             </p>
           </div>
           <div class="grid plans">
-            <div v-for="(name, i) in [b.standard, b.alternative].filter(Boolean)" :key="i" class="card">
-              <b> {{ i ? tx('备选方案') : tx('常规方案') }} · {{ val(name) }}</b>
-              <h3>
-                {{
-                  (i ? amount(b.alternativeCny) || (b.alternativeBasis === 'variable' ? tx('按实际加做项目另计') : tx('按方案单独报价')) : standardPrice)
-                    .replace(/^CNY /, '¥')
-                    .replace(' – ', ' – ¥')
-                }}
-              </h3>
+            <div v-for="(name, i) in options" :key="i" class="card" :style="b.singlePlan ? { gridColumn: '1 / -1' } : undefined">
+              <b>{{ val(name) }}</b>
+              <template v-if="i && b.screeningOffers">
+                <div v-for="offer in b.screeningOffers" :key="offer.label">
+                  <h3>{{ offer.label }} · {{ listedAmount(offer.cny) }}</h3>
+                  <small>{{ usd([offer.cny, offer.cny]) }}</small>
+                </div>
+              </template>
+              <h3 v-else>{{ planPrices[i] }}</h3>
               <small v-if="i ? b.alternativeCny : priced">{{ usd(i ? b.alternativeCny : priced) }}</small>
               <p>{{ i ? b.alternativeNote : b.standardNote }}</p>
             </div>
           </div>
           <p v-if="b.planComparison" class="info">
-            {{ tx('以下为模型估算，供规划使用。治疗方案需经医生评估，最终金额以医院账单为准。') }}
+            {{ planDisclaimer }}
           </p>
         </div>
         <div class="panel ringPanel" data-figma-node="5522:3104">
@@ -458,7 +447,7 @@ async function downloadPdf() {
                 <span class="swatch" :style="{ background: r.color }" />
                 <span>{{ r.chartLabel || r.item }}</span>
                 <strong>{{ amount(r.cny) || '—' }}</strong>
-                <b v-if="medical">{{ Math.round(r.size) }}%</b>
+                <b v-if="r.share">{{ r.share }}</b>
               </p>
               <p>
                 {{ livingLabel }} ·
@@ -492,11 +481,11 @@ async function downloadPdf() {
                   '--amount': (mid(r.usd) / peak) * 100 + '%',
                   background: i === 0 ? '#dd6b20' : colors[(i + 1) % colors.length],
                 }"
-              /><b>{{ amount(r.usd, 'USD') || pending }}</b>
+              /><b>{{ amount(r.usd, 'USD') }}</b>
             </div>
           </div>
           <p>
-            {{ tx('费用图按区间中点绘制。没有报价的项目留空，生活费不计入医疗费。') }}
+            {{ tx('图中只比较医疗费用，食宿和交通另算。') }}
           </p>
         </div>
         <div class="panel" data-figma-node="5522:3257">
@@ -572,7 +561,7 @@ async function downloadPdf() {
                   <th
                     v-for="x in plan.review
                       ? [tx('国家'), plan.labels.service, tx('费用'), plan.labels.contents, plan.labels.access, plan.labels.result]
-                      : [tx('国家'), tx('治疗方式'), tx('费用'), tx('技术特点'), plan.labels.access, tx('疗效数据')]"
+                      : [tx('国家'), tx('治疗方式'), tx('费用'), tx('技术特点'), plan.labels.access, tx('预期效果与局限')]"
                     :key="x"
                   >
                     {{ tx(x) }}
@@ -580,11 +569,17 @@ async function downloadPdf() {
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(r, i) in w.routes" :key="i">
+                <tr v-for="(r, i) in offers" :key="i">
                   <th>{{ r.country }}</th>
                   <td>{{ val(r.method) }}</td>
                   <td>
-                    <b>{{
+                    <template v-if="i === 1 && b.screeningOffers">
+                      <div v-for="offer in b.screeningOffers" :key="offer.label">
+                        <b>{{ offer.label }} · {{ listedAmount(offer.cny, 'CNY ') }}</b>
+                        <small>{{ usd([offer.cny, offer.cny]) }}</small>
+                      </div>
+                    </template>
+                    <b v-else>{{
                       amount(r.local, r.currency) ||
                       amount(r.usd, 'USD') ||
                       '—'
@@ -616,7 +611,7 @@ async function downloadPdf() {
                   }"
                 />
               </div>
-              <span>{{ r.days ? r.days.join('–') + ' ' + tx('天') : r.wait || pending }}</span>
+              <span>{{ r.days ? r.days.join('–') + ' ' + tx('天') : r.wait }}</span>
             </div>
           </div>
           <p v-if="w.waitSummary" class="wait-caption">{{ w.waitSummary }}</p>
@@ -630,7 +625,7 @@ async function downloadPdf() {
           }}</small>
         </h2>
         <div class="panel" data-figma-node="5522:3538">
-          <p v-if="!comparable" class="info">{{ plan.conflict || primary.length > 1 ? plan.labels.conflict : pending }}</p>
+          <p v-if="!comparable" class="info">{{ plan.conflict ? plan.labels.conflict : w.interpretation.join(" ") }}</p>
           <div v-else class="coverage">
             <ReportCoverage :report-locale="locale" :show-chart="showChart" :assessment="plan.review ? plan.labels : undefined" :routes="radar" :samples="data.pricing?.studySamples">
               <div v-if="w.interpretation.length" class="info">
@@ -649,7 +644,8 @@ async function downloadPdf() {
         <div class="panel" data-figma-node="5522:3628">
           <div v-for="(h, i) in candidates" :key="i" class="hospital card">
             <h3>
-              {{ h.name }} <small>{{ [h.level, h.serviceLabel].filter(populated).join(' · ') }}</small>
+              {{ h.name }}
+              <small>{{ [hasVolume(h.volume) && !hospitalType ? h.level : '', h.serviceLabel].filter(populated).join(' · ') }}</small>
             </h3>
             <b v-if="populated(h.highlight)">{{ h.highlight }}</b>
             <div class="grid">
@@ -668,7 +664,7 @@ async function downloadPdf() {
                   tx(
                     [
                       hasVolume(h.volume) ? h.volumeLabel || '病例量或机构定位' : '机构定位',
-                      plan.review ? plan.labels.access : '从接诊到开始治疗',
+                      '就诊安排',
                       h.feeLabel || '费用或转诊',
                       '所在城市',
                     ][j]!,
@@ -677,14 +673,11 @@ async function downloadPdf() {
                 ><b>{{ val(x) }}</b>
               </div>
             </div>
-            <p v-for="(x, j) in [h.profile, h.tech, h.mdt, h.international, h.fit]" :key="j" v-show="populated(x)">
-              <b
-                >{{ tx(['医院情况', '治疗技术', '会诊方式', '国际患者服务', '最适合'][j]!)
-                }}{{ separator }}</b
-              >{{ val(x) }}
+            <p v-for="{ index, value } in siteDetails.rows[i]" :key="index" v-show="populated(value)">
+              <b>{{ tx(detailLabels[index]!) }}{{ separator }}</b>{{ val(value) }}
             </p>
             <p v-if="populated(h.reason)" class="note">
-              <b>{{ i === 0 ? tx('为什么我们首选推荐它') : tx('为什么推荐它') }}{{ separator }}</b
+              <b>{{ tx('为什么推荐它') }}{{ separator }}</b
               >{{ h.reason }}
             </p>
             <div class="chips">
@@ -696,6 +689,9 @@ async function downloadPdf() {
               >
             </div>
           </div>
+          <p v-for="{ index, value } in siteDetails.shared" :key="index" v-show="populated(value)">
+            <b>{{ tx(detailLabels[index]!) }}{{ separator }}</b>{{ val(value) }}
+          </p>
           <template v-for="h in candidates" :key="h.name"
             ><p v-if="populated(h.choiceSummary)">{{ h.choiceSummary }}</p></template
           >
@@ -705,7 +701,7 @@ async function downloadPdf() {
 
       <section id="specialists">
         <h2 data-figma-node="5522:3871">
-          <em>5</em>{{ plan.review ? plan.labels.specialist : tx('将由哪些医生为你治疗') }}<small v-if="t.teamCaption">{{ t.teamCaption }}</small>
+          <em>5</em>{{ plan.review ? plan.labels.specialist : tx('哪些医生适合参与诊疗') }}<small v-if="t.teamCaption">{{ t.teamCaption }}</small>
         </h2>
         <div class="panel" data-figma-node="5522:3876">
           <h3 v-if="t.teamOverview">{{ t.teamOverview }}</h3>
@@ -750,7 +746,7 @@ async function downloadPdf() {
                   {{ expert.department }}
                 </div>
                 <div class="fit" v-if="centre">
-                  <b>{{ tx('适配环节') }}</b>
+                  <b>{{ tx('适合的情况') }}</b>
                   <span>{{ centre.fit }}</span>
                   <small>{{ centre.city }} · {{ centre.level }}</small>
                 </div>
@@ -806,12 +802,12 @@ async function downloadPdf() {
 
       <section id="pathway">
         <h2 data-figma-node="5522:4040">
-          <em>6</em>{{ plan.review ? plan.labels.path : tx('从现在到治疗，一共分四步') }}<small>{{ t.duration }}</small>
+          <em>6</em>{{ plan.review ? plan.labels.path : tx('从准备就医到回国随访') }}<small>{{ t.duration }}</small>
         </h2>
         <div class="panel" data-figma-node="5522:4045">
           <div class="path-intro">
             <h3>{{ tx('你的就医路径与时间线') }}</h3>
-            <p>{{ plan.review ? plan.labels.itinerary : tx('来华几次、每次多久、每一步做什么——出发前心里就有数') }}</p>
+            <p>{{ plan.review ? plan.labels.itinerary : tx('哪些事能在出发前安排，哪些要等面诊后再决定') }}</p>
           </div>
           <div class="timeline-list">
             <div v-for="(s, i) in t.timeline" :key="i" class="timeline">
@@ -841,15 +837,8 @@ async function downloadPdf() {
           <p>{{ t.upgradeIntro || t.upgrade }}</p>
           <p v-if="t.costFactors">{{ t.costFactors }}</p>
           <div class="records">
-            <p>
-              <b>{{ tx('申请前先确认') }}</b> ·
-              {{
-                [...new Set([t.requiredRecords, t.requiredTests].filter(Boolean))].join(' · ') ||
-                t.preparation
-                  .filter((x) => !/既往|以往|之前/.test(x.title))
-                  .map((x) => x.title)
-                  .join(' · ')
-              }}
+            <p v-if="populated(t.requiredRecords)">
+              <b>{{ tx('申请前先确认') }}</b> · {{ t.requiredRecords }}
             </p>
             <p v-if="populated(t.optional)">
               <b>{{ tx('有就交') }}</b> · {{ val(t.optional) }}
@@ -904,7 +893,7 @@ async function downloadPdf() {
               </thead>
               <tbody>
                 <tr v-for="(r, i) in comparisons" :key="i">
-                  <th>{{ tx(axes[i]!) }}</th>
+                  <th>{{ tx(r[0]) }}</th>
                   <td>{{ tx(r[1]) }}</td>
                   <td>{{ tx(r[2]) }}</td>
                 </tr>
@@ -915,13 +904,13 @@ async function downloadPdf() {
           <div class="grid">
             <div v-for="(x, i) in [tx('免费初步评估'), tx('专业版报告')]" :key="i" class="card">
               <h3>{{ x }}</h3>
-              <p v-for="(label, j) in ['费用', '方案', '医院', '预后']" :key="j">
+              <p v-for="(label, j) in ['费用', '方案', '医院', '后续安排']" :key="j">
                 <b>{{ tx(label) }}{{ separator }}</b
                 >{{
                   tx(
                     (i
-                      ? ['按病历和医院报价核实', '结合检查结果比较方案', '核对接诊与排期', '结合分期解读证据']
-                      : ['初步区间', '治疗方向', '候选名单', '群体资料参考'])[j]!,
+                      ? ['结合个人方案核对项目和收费', '结合检查结果比较方案', '核对接诊与排期', '根据已有结果整理复查和随访问题']
+                      : ['来华预算参考', '就诊方向', '候选名单', '提醒何时询问复查安排'])[j]!,
                   )
                 }}
               </p>
@@ -947,21 +936,20 @@ async function downloadPdf() {
               class="card offer"
               :class="{ featured: pack.highlight }"
             >
-              <b>{{ tx(labels[i]!) }}</b>
+              <b>{{ pack.name }}</b>
               <h3 :class="{ unpriced: !pack.price }">{{ pack.price || tx('费用请与协调员确认。') }}</h3>
               <p>{{ b.guide?.serviceIntro[i] ?? val(pack.subtitle) }}</p>
-              <p v-for="x in pack.features" :key="x">
+              <p v-for="(x, j) in pack.features" :key="x">
                 <img
                   :src="
-                    /^不含/.test(x)
+                    pack.featureDetails?.[j]?.status === 'excluded'
                       ? '/images/figma/report-1222/4327.svg'
                       : '/images/figma/report-1222/4278.svg'
                   "
                   alt=""
                 />
-                {{ tx(x) }}
+                {{ x }}
               </p>
-              <RouterLink :to="upgrade">{{ tx('查看套餐') }} →</RouterLink>
             </div>
           </div>
           <p class="note">
@@ -994,12 +982,13 @@ async function downloadPdf() {
           <p class="family-intro">{{ tx('面对治疗中的不确定性，家人可以从这几件事做起。') }}</p>
         </div>
         <div class="grid family" data-figma-node="5522:4533">
-          <div v-for="(r, i) in (b.guide?.family ?? familyNotes)" :key="i" class="card">
+          <div v-for="(r, i) in (b.guide?.family ?? [])" :key="i" class="card">
             <b>{{ tx(r[0]) }}</b>
-            <p>{{ !b.guide && i === 1 && t.family ? t.family : tx(r[1]) }}</p>
+            <p>{{ r[1] }}</p>
           </div>
         </div>
       </section>
+      </template>
       <p class="disclosure" data-figma-node="5522:4546">
         {{ tx('本报告为免费初步评估，仅供就医方向参考。治疗决定请和接诊医生共同作出。') }}
       </p>

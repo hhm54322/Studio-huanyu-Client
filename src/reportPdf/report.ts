@@ -22,6 +22,18 @@ async function desktop(root: HTMLElement, frame: HTMLIFrameElement) {
       )
     doc.head.append(copy)
   })
+  // A very short reduced-motion transition can still expose the unstyled
+  // font size during pagination. Never insert the article until the print
+  // document has its final styles. This applies only to the detached copy.
+  const still = doc.createElement('style')
+  still.textContent = [
+    ':root, :root *, :root *::before, :root *::after {',
+    '  transition: none !important; animation: none !important;',
+    '  scroll-behavior: auto !important;',
+    '}',
+  ].join('\n')
+  doc.head.append(still)
+  await Promise.all(ready)
   const wrapper = root.parentElement!.cloneNode(false) as HTMLElement
   const article = root.cloneNode(true) as HTMLElement
   // Only change the detached snapshot. Export every answer and every public
@@ -38,7 +50,9 @@ async function desktop(root: HTMLElement, frame: HTMLIFrameElement) {
   }
   wrapper.append(article)
   doc.body.append(wrapper)
-  await Promise.all(ready)
+  await Promise.all(Array.from(article.querySelectorAll('img'), (img) => img.decode()))
+  // Request the actual typefaces before waiting for the font set.
+  article.getBoundingClientRect()
   await doc.fonts.ready
   for (const question of article.querySelectorAll('#faq .question')) {
     const answer = question.querySelector('p')
@@ -118,19 +132,36 @@ function breaks(root: HTMLElement, limit: number) {
   return cuts
 }
 
-export async function reportPdf(root: HTMLElement) {
-  const frame = document.createElement('iframe')
-  try {
-    const article = await desktop(root, frame)
-    await Promise.all(Array.from(article.querySelectorAll('img'), (img) => img.decode()))
-    await article.ownerDocument.fonts.ready
+async function snapshot(article: HTMLElement) {
+  const doc = article.ownerDocument
+  for (let attempt = 0; attempt < 2; attempt++) {
     const width = article.clientWidth
-    const cuts = breaks(article, Math.floor(width * 1.4))
+    if (!width) throw new Error('Empty report')
+    const limit = Math.floor(width * 1.4)
+    const cuts = breaks(article, limit)
     const svg = await domToForeignObjectSvg(article, {
       font: false,
       style: { margin: '0' },
       backgroundColor: '#f8fafc',
     })
+    await doc.fonts.ready
+    // A late reflow can change a row boundary without changing the total
+    // height. Recompute all cuts, including the bottom of the disclosure.
+    const finalCuts = breaks(article, limit)
+    if (
+      width === article.clientWidth && cuts.length > 1 &&
+      cuts.length === finalCuts.length && cuts.every((cut, i) => cut === finalCuts[i]) &&
+      cuts[cuts.length - 1] === Math.ceil(article.getBoundingClientRect().height)
+    ) return { width, cuts, svg }
+  }
+  throw new Error('Report layout changed during export')
+}
+
+export async function reportPdf(root: HTMLElement) {
+  const frame = document.createElement('iframe')
+  try {
+    const article = await desktop(root, frame)
+    const { width, cuts, svg } = await snapshot(article)
     const foreign = svg.querySelector('foreignObject')!
     foreign.setAttribute('height', String(cuts[cuts.length - 1]))
     const doc = await PDFDocument.create()

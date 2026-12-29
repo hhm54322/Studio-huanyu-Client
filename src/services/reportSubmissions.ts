@@ -306,7 +306,7 @@ export type GeneratedReport = {
   }
   verifiedBudget?: { optionId: string; quoteId: string }
   disclaimer: string
-  generatedBy: 'llm' | 'rules'
+  generatedBy: 'llm' | 'rules' | 'knowledge'
   freeAssessmentVersion?: 1
   generatedAt?: string
 }
