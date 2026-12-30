@@ -34,6 +34,11 @@ python3 scripts/verify-univadoc.py dist --edge --full --redirects
 
 DNS 切换前可通过 `--connect-cname` 直连已分配的 CDN，保留真实 Host 与 TLS 校验。正式切换后的验收去掉该参数。
 
+### 独立站发布记录 · 20261230181037
+
+- 2026 年 12 月 30 日 18 时 24 分，`c96af52` 修复手机首页和牙科首次加载的页脚闪现。只更新患者站静态产物及配套 SEO 映射。首屏预热清单包含 MobileHome 和 DentalProjectSelection 的 JS、CSS。见[四语首屏复测记录](implementation/seo-batch-a-20261230.md#首屏复测)。
+- 已校验上版 5,242 个文件、本版 5,245 个文件和回滚归档。服务和公网验收后执行 Web 保留计划，复查 `web plan 0`。唯一回滚版本为 `20261230174516`。站点备份为 `/opt/huanyu/backups/website-before-20261230181037.tar.gz`，旧映射为 `/opt/huanyu/releases/20261230181037/seo-map-before.conf`，切换前配置快照为同目录的 `nginx-before.tar`。回滚时恢复站点和配套映射，检查 Nginx 配置后重载并复核公网版本。未改动后端、医院后台或报告生成。
+
 ### 独立站发布记录 · 20261230174516
 
 - 2026 年 12 月 30 日，前期独立站与 Muse 修订、SEO 批次 A 合并发布至 www.univadoc.com。Web 代码为 `9f17261`，同次验收调整了入口 HTML 的缓存策略，配置为 `16fb761`。本次未部署接口或工作台。详见[公网验收记录](implementation/seo-batch-a-20261230.md)。

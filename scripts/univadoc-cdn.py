@@ -30,7 +30,7 @@ refresh = sorted(set(refresh + public + ['/favicon.ico', '/favicon.svg'] +
                      [key for key in shells if key[3:] in public]))
 warm = {shells[key] for key in entries}
 for f in (dist / 'assets').iterdir():
-    if re.match(r'^(?:index|ui-icons|vue-vendor|PatientLayout|HomeSourceNode|homeSourceRegistry|HomeView|DentalView|DentalDesktopFlow|DentalMobileFlow|useWhatsAppContact)-[\w-]+\.(?:css|js)$', f.name):
+    if re.match(r'^(?:index|ui-icons|vue-vendor|PatientLayout|HomeSourceNode|homeSourceRegistry|HomeView|MobileHome|DentalView|DentalProjectSelection|DentalDesktopFlow|DentalMobileFlow|useWhatsAppContact)-[\w-]+\.(?:css|js)$', f.name):
         warm.add('/assets/' + f.name)
 for asset, hashed in json.loads((dist / 'asset-cache-manifest.json').read_text())['assets'].items():
     if asset.startswith(('/images/brand/univadoc-', '/images/figma/home-revision/hero-', '/favicon.svg')):

@@ -87,6 +87,8 @@ async function main(){
     await checkHead(page,'/en/hospitals')
     await page.goBack()
     await page.waitForURL(url=>url.pathname==='/en/')
+    // popstate changes the address before the router commits the home view.
+    await page.waitForSelector('main .home-revision',{state:'attached'})
     await checkHead(page,'/en/')
     await page.goto(origin+'/en/report?submissionNo=synthetic-qa-missing')
     await page.waitForFunction(()=>document.querySelector('meta[name=robots]')?.content.includes('noindex'))

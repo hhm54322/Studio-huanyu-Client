@@ -28,3 +28,9 @@
 - Local desktop screenshot: `artifacts/footer1222/release/1643-zh-dental-step-1.png`
 - Local mobile screenshot: `artifacts/footer1222/release/390-en-dental-implant.png`
 - Remaining differences: none
+
+## 2026-12-30 牙科首屏与页脚时序
+
+桌面项目选择 4542:5518、医生匹配 2294:6971 和上传 2294:8037 沿用原界面。首屏进入时等待所选步骤正文可用，宽度不超过 900 px 时不预加载桌面医生和上传组件。页脚没有增减占位、隐藏时间或样式变化。设计源连接、开始及结束比较见[同批首页记录](home-mobile-1225.md#2026-12-30-四语首页首次加载)。比对只用于界定本次变化，先前版本与旧牙科源的差异仍按原页面记录处理。
+
+artifacts/deployment/20261230181037/compare.log 记录三种宽度、三个步骤的旧版与修复版截图对照和滚动到底部的链接可见性。脚本 scripts/verify-patient-first-frame.cjs 对四语各步骤逐帧检查，结果见[首屏复测](../implementation/seo-batch-a-20261230.md#首屏复测)。
