@@ -5,7 +5,8 @@ import DentalCaseGrid from '@/components/common/DentalCaseGrid.vue'
 import { useSiteCopy } from '@/i18n/siteCopy'
 const { tx, tf } = useSiteCopy()
 
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { dentalFlow, dentalProjects } from '@/router/patientBody'
 import { useRoute, useRouter } from 'vue-router'
 import { dentalCompactWidth, getDentalFlowSession, saveDentalFlowSession } from '@/data/dentalFlowSession'
 import {
@@ -30,9 +31,8 @@ import { dentalSourceDialog } from '@/components/common/dentalSourceDialog'
 import { useWhatsAppTopic } from '@/composables/useWhatsAppContact'
 const route=useRoute(), router=useRouter()
 const savedFlow=getDentalFlowSession()
-const DentalDesktopFlow=defineAsyncComponent(()=>import('@/components/common/DentalDesktopFlow.vue'))
-const loadDentalProjectSelection=()=>import('@/components/common/DentalProjectSelection.vue')
-const DentalProjectSelection=defineAsyncComponent(loadDentalProjectSelection)
+const DentalDesktopFlow = dentalFlow.component
+const DentalProjectSelection = dentalProjects.component
 const implantDetailsAvailable = router.hasRoute('patient-dental-implant')
 const desktopDoctors=ref(typeof window!=='undefined'&&window.innerWidth>dentalCompactWidth)
 const desktopWidth=ref(typeof window!=='undefined'?window.innerWidth:1440)
@@ -187,9 +187,9 @@ async function setStep(step: DentalStep, scroll: 'rail' | 'top' = 'rail') {
   if (desktopDoctors.value && step !== activeStep.value) {
     loadingStep.value = step
     try {
-      if (step === 1) await loadDentalProjectSelection()
+      if (step === 1) await dentalProjects.load()
       else await Promise.all([
-        import('@/components/common/DentalDesktopFlow.vue'),
+        dentalFlow.load(),
         import('@/data/dentalFigmaDetails').then(source => source.loadDentalStep(step)),
       ])
     } catch {

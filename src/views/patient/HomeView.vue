@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { homeDesktopQuery, mobileHome } from '@/router/patientBody'
 import { useRoute } from 'vue-router'
 import HomeProcessRail from '@/components/common/HomeProcessRail.vue'
 import HomeRevisionSection from '@/components/common/HomeRevisionSection.vue'
@@ -26,7 +27,7 @@ const journeyCopy = computed(() => ({
   '4930:3492': infoText(locale.value, 'handover'),
 }))
 
-const MobileHome = defineAsyncComponent(() => import('@/components/common/MobileHome.vue'))
+const MobileHome = mobileHome.component
 const HomePatientStories = defineAsyncComponent(() => import('@/components/common/HomePatientStories.vue'))
 const HomeStrengthSection = defineAsyncComponent(() => import('@/components/common/HomeRevisionStrength.vue'))
 const HomePartnersSection = defineAsyncComponent(() => import('@/components/common/HomeRevisionPartners.vue'))
@@ -35,7 +36,7 @@ const HomeTrustSection = defineAsyncComponent(() => import('@/components/common/
 const route = useRoute()
 const page = ref<HTMLElement>()
 const activeDepartment = ref<string | null>(null)
-const desktop = window.matchMedia('(min-width: 701px)')
+const desktop = window.matchMedia(homeDesktopQuery)
 const wide = ref(desktop.matches)
 const updateWidth = () => { wide.value = desktop.matches }
 onMounted(() => desktop.addEventListener('change', updateWidth))

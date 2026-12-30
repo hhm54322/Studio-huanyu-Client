@@ -1,6 +1,7 @@
 import { trackMarketingPage } from '@/utils/marketingPixel'
-import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized, type RouterHistory } from 'vue-router'
 import { watch } from 'vue'
+import { dentalFlow, dentalProjects, homeDesktopQuery, mobileHome } from './patientBody'
 import { translateSiteCopy } from '@/i18n/siteCopy'
 import i18n from '@/i18n'
 import { patientCopyScope } from '@/i18n/patientCopyScopes'
@@ -132,11 +133,6 @@ const router = createRouter({
         {
           path: 'dental',
           name: 'patient-dental',
-          beforeEnter: async to => {
-            const { getDentalFlowSession } = await import('@/data/dentalFlowSession')
-            const step = to.query.step === '3' ? 3 : to.query.step === '2' ? 2 : to.query.step === '1' ? 1 : getDentalFlowSession()?.step || 1
-            if (step !== 1) await import('@/data/dentalFigmaDetails').then(source => source.loadDentalStep(step))
-          },
           component: () => import('@/views/patient/DentalView.vue'),
           meta: { title: '牙科服务' },
         },
@@ -285,6 +281,27 @@ router.afterEach((_to, _from, failure) => {
   if (!failure && document.documentElement.dataset.huanyuAppReady === 'true') window.__huanyuPatientLoad?.ready()
 })
 
+// These views split their initial body by viewport. Wait for the active
+// branch before revealing the shared layout, otherwise the footer paints
+// above the fold while the async component is still downloading.
+async function preparePatientBody(to: RouteLocationNormalized) {
+  if (to.name === 'patient-home' && !window.matchMedia(homeDesktopQuery).matches) {
+    await mobileHome.load()
+  }
+  if (to.name !== 'patient-dental') return
+
+  const { getDentalFlowSession, dentalCompactWidth } = await import('@/data/dentalFlowSession')
+  const step = to.query.step === '3' ? 3 : to.query.step === '2' ? 2 : to.query.step === '1' ? 1 : getDentalFlowSession()?.step || 1
+  if (step === 1) {
+    await dentalProjects.load()
+  } else {
+    await Promise.all([
+      import('@/data/dentalFigmaDetails').then(source => source.loadDentalStep(step)),
+      window.innerWidth > dentalCompactWidth ? dentalFlow.load() : undefined,
+    ])
+  }
+}
+
 // Resolve the complete target-page copy before committing navigation. A slow
 // or failed pack never exposes untranslated UI or overwrites a newer choice.
 router.beforeEach(async (to, from) => {
@@ -303,7 +320,11 @@ router.beforeEach(async (to, from) => {
     if (language !== preferred || (!requested && (inPatientSite || language !== defaultPatientLocale || to.query.lang !== undefined))) {
       return { path: to.path, query: { ...to.query, lang: language }, hash: to.hash }
     }
-    if (!await useAppStore().setLocale(language, patientCopyScope(to.path))) {
+    const [localeReady] = await Promise.all([
+      useAppStore().setLocale(language, patientCopyScope(to.path)),
+      to.name !== from.name ? preparePatientBody(to) : undefined,
+    ])
+    if (!localeReady) {
       throw new Error('Patient language resource failed')
     }
   }
