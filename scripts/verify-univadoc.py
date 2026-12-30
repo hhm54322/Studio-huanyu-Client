@@ -70,12 +70,13 @@ def verify_host(host):
         file = entry['pages'][route]
         h = exact(host, route, file)
         if opt.edge or opt.local_port:
-            check('s-maxage=600' in h.get('cache-control', ''), (host, route, 'shell TTL'))
+            check('no-store' in h.get('cache-control', '') and 'HIT' not in h.get('x-cache', '').upper(),
+                  (host, route, 'shared HTML cache must be disabled', h.get('cache-control'), h.get('x-cache')))
         for identity in ['Cookie: probe=univadoc', 'Authorization: Bearer synthetic-probe']:
             _, h = get(host, route, identity)
             check('no-store' in h.get('cache-control', '') and 'HIT' not in h.get('x-cache', '').upper(),
                   (host, route, identity.split(':')[0], h.get('cache-control'), h.get('x-cache')))
-    for route in ['/en/report?submissionNo=synthetic-missing', '/en/my-services', '/id/?token=synthetic', '/ms/professional-report']:
+    for route in ['/en/?token=synthetic', '/en/dental?sourceSubmissionNo=synthetic', '/en/report?submissionNo=synthetic-missing', '/en/my-services', '/id/?token=synthetic', '/ms/professional-report']:
         body, h = get(host, route)
         check(b'noindex' in body and b'rel="canonical"' not in body and 'no-store' in h.get('cache-control', ''),
               (host, route, 'private HTML'))
@@ -115,6 +116,7 @@ redirect('/report?token=synthetic&lang=ms', '/ms/report?token=synthetic', 'univa
 redirect('/', '/en/')
 redirect('/steps', '/id/steps', headers=['Accept-Language: fr, ID-ID;q=0.9,en;q=0.6'])
 redirect('/', '/zh/', headers=['Cookie: univadoc_locale=zh','Accept-Language: ms-MY'])
+redirect('/en/?lang=ms', '/en/')
 redirect('/news?lang=xx','/en/news',headers=['Cookie: univadoc_locale=id'])
 redirect('/about?lang=en','/en/about',headers=['Cookie: univadoc_locale=ms'])
 for language in ['zh','en','ms','id']:
