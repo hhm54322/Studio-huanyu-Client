@@ -9,11 +9,11 @@
 1. 仅从本次确定发布的版本构建。检查 `.env.production`、`src/seo/metadata.ts`、`public/robots.txt` 和构建生成的站点地图。执行 `node scripts/verify-seo.mjs dist`。站内规范链接、四语 hreflang、x-default、分享图片和结构化数据都指向 HTTPS 的 www 主域名。无语言标识时依次使用明确选择的语言、浏览器语言和英文，报告结果等含隐私参数的入口不进站点地图。
 2. 阿里云 DNS 的 `www` 和 `@` 分别使用各自 CDN 生成的 CNAME，沿用旧站的图片小文件及全球（不含中国内地）范围。回源到原新加坡 ECS，Host 和 HTTPS SNI 必须匹配对应新域名。API 直连源站，保留新旧前端的精确 CORS 白名单。分别检查边缘和源站证书、到期时间和续期。保留 ACME 验证路径，验证时不要缓存。
 3. 源站继续使用 `/var/www/huanyu`。按 `scripts/nginx/huanyu-web.conf` 与线上差异合并。同步发布本次构建的 `seo-nginx-map.conf`，保留旧路由、WebP、公共资源和渠道的共享配置。禁止将完整模板覆盖到原有多个虚拟主机上。先执行 `nginx -t` 再 reload。
-4. 分别检查两个 CDN 域名缓存键隔离 Cookie、Authorization 与查询参数，遵循源站 Cache-Control。仅 www 主域名白名单中的匿名 GET/HEAD 在使用规范四语目录且无查询参数时允许共享 HTML 600 秒。禁止缓存带 Cookie、Authorization、报告、业务参数和归因参数的入口。身份隔离未验证时关闭共享 HTML。哈希静态资源、按内容命名的页面壳缓存一年，保留老文件支持在途客户端。版本、缓存清单、Worker、报告结果、管理接口及跳转均不得强制缓存。
-5. 每次切换后刷新两域名的入口 HTML、版本、Worker、缓存清单、robots 和 sitemap，按实际构建预热首页、牙科页和首屏依赖。先检查源站再查公网版本、4 种语言、规范链接、私密页 noindex、API 健康及 CORS、登录态不命中公共 HTML。验收通过才按下文进行组件轮换。
+4. 分别检查两个 CDN 域名缓存键隔离 Cookie、Authorization 与查询参数，遵循源站 Cache-Control。公开入口 HTML 一律使用 private、no-store。已实测即使源站按请求头分流，边缘仍可能向带凭据或语言参数的用户复用匿名页面。禁止缓存带 Cookie、Authorization、报告、业务参数和归因参数的入口。身份隔离未验证时关闭共享 HTML。哈希静态资源、按内容命名的页面壳缓存一年，保留老文件支持在途客户端。版本、缓存清单、Worker、报告结果、管理接口及跳转均不得强制缓存。
+5. 每次切换后刷新两域名的入口 HTML、版本、Worker、缓存清单、robots 和 sitemap，按实际构建预热首页、牙科的哈希页面壳和首屏依赖。先检查源站再查公网版本、4 种语言、规范链接、私密页 noindex、API 健康及 CORS、登录态不命中公共 HTML。验收通过才按下文进行组件轮换。
 6. 旧域名的公开页面按路径永久跳转到新主域名，保留语言、UTM 和路径。旧 API、报告、个人服务、含敏感参数的请求、客户管理与专家入口不跨域转发。保留旧域名解析和有效 HTTPS。搜索平台在新旧站都验证后提交新站点地图和地址更改，后续跟踪索引、抓取错误及旧链接。不要将域名变更视为搜索引擎已经完成迁移。
 
-### 2026-12-30 SEO 批次 A 的发布前置步骤（本地候选）
+### 2026-12-30 SEO 批次 A 的发布步骤
 
 - 主域名为 `www.univadoc.com`，首页使用 `/en/`、`/id/`、`/ms/`、`/zh/`，内页统一无尾斜线。原 `?lang=`、`/trust-faq`、`/about-us`、葡语和非规范路径在源站返回 301。保留非语言参数。不要让 CDN 将带参数的重定向结果共享给其他访客。含个人凭据的链接只做同域路径规范化，后台、接口、渠道、旧域名上的私人报告继续按原入口处理。
 - 目录映射和新站点配置必须配套使用。只在本地验收时可执行 `python3 scripts/verify-univadoc.py dist --local-port 4330 --full`，要求该端口已在回环地址加载本次 Nginx 模板和产物。该参数限制访问到回环地址，脚本不跟随 301。详见[批次 A 记录](implementation/seo-batch-a-20261230.md)。
@@ -33,6 +33,13 @@ python3 scripts/verify-univadoc.py dist --edge --full --redirects
 用 `python3 scripts/univadoc-cdn.py dist` 预览刷新与预热清单，确认构建版本后在已授权的阿里云 CLI 环境加 `--execute` 提交，并用返回的任务编号核对完成情况。脚本仅对两个独立站域名操作，不预热私有页面或 API。旧域名迁移规则见 `ops/nginx/univadoc-legacy-redirects.map.conf`。
 
 DNS 切换前可通过 `--connect-cname` 直连已分配的 CDN，保留真实 Host 与 TLS 校验。正式切换后的验收去掉该参数。
+
+### 独立站发布记录 · 20261230174516
+
+- 2026 年 12 月 30 日，前期独立站与 Muse 修订、SEO 批次 A 合并发布至 www.univadoc.com。Web 代码为 `9f17261`，同次验收调整了入口 HTML 的缓存策略，配置为 `16fb761`。本次未部署接口或工作台。详见[公网验收记录](implementation/seo-batch-a-20261230.md)。
+- 实测原缓存策略会让带语言参数、Cookie 或授权头的访客命中公共首页。保持入口 HTML 关闭共享缓存，保留静态资源长缓存。部署和回滚均须同步更新站点映射、Nginx 片段及入口 HTML，再清理边缘缓存。检查 `/en/?lang=ms` 跳回 `/en/`，并检查带测试令牌的首页返回独立的 noindex 页面。
+- 回滚目标为 `20261230021456`。前端备份在 `/opt/huanyu/backups/website-before-20261230174516.tar.gz`，原站点配置、两份共享片段及旧 SEO 映射在 `/opt/huanyu/releases/20261230174516/nginx-before.tar`。若需回滚，先核对当前版本，再成套恢复并检查 Nginx。只在确认不再引用时移除本次新增的两个 univadoc 片段。不要删除新旧哈希资源。
+- Web 的保留脚本已执行并复核为 `web plan 0`，网站回滚归档只剩一份。医院后台、渠道、专家服务与 API 未参与轮换。
 
 ### 首次上线记录 · 20261229153445
 
