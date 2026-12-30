@@ -10,6 +10,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, provide, inject, ref, w
 import { RouterLink } from 'vue-router'
 import { alignSourceText, cancelSourceText } from '@/utils/sourceBaseline'
 import PatientDesktopNavigation from '@/components/layout/PatientDesktopNavigation.vue'
+import { specialistVisitText } from '@/data/consultationCopy'
 import { publicContacts, publicContactText } from '@/data/publicContacts'
 import { patientContactKey } from '@/composables/useWhatsAppContact'
 import { useSiteCopy } from '@/i18n/siteCopy'
@@ -50,6 +51,7 @@ const props = defineProps<{
   baselineNodes?: string[]
   baselineScale?: number
   preserveTextLines?: boolean
+  preserveGeometry?: boolean
   replica?: boolean
   /** Keep the Figma geometry in the DOM, but defer image requests until the
    * source root is close to the viewport. */
@@ -97,13 +99,14 @@ const sourceBrandShell = computed(() => props.node.type === 'FRAME'
 const sourceBrandImage = computed(() => props.node.type === 'ROUNDED_RECTANGLE'
   && /^未标题-1 [12]$/.test(props.node.name) && props.node.width === 148 && props.node.height === 48)
 const preserveSourceLogo = computed(() => props.node.id === '4542:6619')
+const sourceCopy = (text: string) => specialistVisitText(text) ?? publicContactText(text)
 const textOverride = computed(() => {
-  const override=props.texts?.[props.node.id] ?? publicContactText(props.node.text)
+  const override=props.texts?.[props.node.id] ?? sourceCopy(props.node.text)
   const translated=brandMark?props.node.text:tx(override ?? props.node.text)
-  return localized.value && translated!==props.node.text ? translated : override
+  return translated!==props.node.text ? translated : override
 })
 const controlLabel = computed(() => {
-  const label=publicContactText(control.value?.label || '') ?? control.value?.label
+  const label=sourceCopy(control.value?.label || '') ?? control.value?.label
   if(!label || !control.value?.labelValues)return tx(label)
   return tf(label,Object.fromEntries(Object.entries(control.value.labelValues).map(([key,value])=>[key,typeof value==='string'?tx(value):value])))
 })
@@ -119,7 +122,7 @@ const localeStyleKey=computed(()=>JSON.stringify(Object.fromEntries(Object.entri
 }))))
 const localeLayout = ownsLocaleLayout ? computed(() => {
   void fontRevision.value
-  return localized.value ? sourceLocaleLayout(props.node, text=>sourceBrandCopy(text)?text:tx(publicContactText(text)??text), {texts:props.texts,hidden:props.hidden,styles:JSON.parse(localeStyleKey.value)}) : {styles:{},height:props.node.height}
+  return localized.value && !props.preserveGeometry ? sourceLocaleLayout(props.node, text=>sourceBrandCopy(text)?text:tx(sourceCopy(text)??text), {texts:props.texts,hidden:props.hidden,styles:JSON.parse(localeStyleKey.value)}) : {styles:{},height:props.node.height}
 }) : parentLocaleLayout!
 if(ownsLocaleLayout) {
   provide(SOURCE_LOCALE_LAYOUT,localeLayout)
@@ -240,9 +243,9 @@ if (tracksBaselines || ownsDeferredImages) onBeforeUnmount(() => { alignmentRun+
     </HomeSourceNode>
   </div>
   <PatientDesktopNavigation v-else-if="patientNavigation && node.visible && !unavailableEntry && !hidden?.includes(node.id)" :source="node" :style="style" :data-figma-node="node.id" :data-figma-name="node.name" />
-  <component ref="imageElement" :is="tag" v-else-if="node.visible && !unavailableEntry && !hidden?.includes(node.id)" v-bind="{...linkAttributes,...sourceAttributes}" :data-figma-node="replica ? undefined : node.id" :data-figma-name="replica ? undefined : node.name" :data-preserve-pending-entries="preservePendingEntries || undefined" :data-source-brand="brandMark || undefined" :data-source-locale-height="ownsLocaleLayout && localized ? localeLayout.height : undefined" :data-source-images="root && deferImages || ownsDeferredImages ? imageReady ? 'loaded' : 'deferred' : undefined" :data-source-action="control?.action" :type="tag === 'button' ? 'button' : undefined" :aria-label="controlLabel" :style="style" :class="{ 'home-source-node--root': root, 'home-source-node--text':node.type==='TEXT' }" @click="control?.action && emit('activate', control.action, $event)">
+  <component ref="imageElement" :is="tag" v-else-if="node.visible && !unavailableEntry && !hidden?.includes(node.id)" v-bind="{...linkAttributes,...sourceAttributes}" :data-figma-node="replica ? undefined : node.id" :data-figma-name="replica ? undefined : specialistVisitText(node.name) ?? node.name" :data-preserve-pending-entries="preservePendingEntries || undefined" :data-source-brand="brandMark || undefined" :data-source-locale-height="ownsLocaleLayout && localized ? localeLayout.height : undefined" :data-source-images="root && deferImages || ownsDeferredImages ? imageReady ? 'loaded' : 'deferred' : undefined" :data-source-action="control?.action" :type="tag === 'button' ? 'button' : undefined" :aria-label="controlLabel" :style="style" :class="{ 'home-source-node--root': root, 'home-source-node--text':node.type==='TEXT' }" @click="control?.action && emit('activate', control.action, $event)">
     <div v-if="node.name === 'Footer'" class="source-footer-placeholder" data-source-footer-placeholder aria-hidden="true" />
-    <img v-else-if="sourceBrandShell || sourceBrandImage && !preserveSourceLogo" class="home-source-brand-logo" :class="{ 'home-source-brand-logo--mobile': node.id === '1528:118' }" src="/images/brand/univadoc-2026-11-30-dark.png" alt="Univadoc+" draggable="false" />
+    <img v-else-if="sourceBrandShell || sourceBrandImage && !preserveSourceLogo" class="home-source-brand-logo" :class="{ 'home-source-brand-logo--mobile': node.id === '1528:118' }" src="/images/brand/univadoc-2026-11-30-dark.png" alt="Univadoc" draggable="false" />
     <template v-else>
       <img v-if="node.svg" :src="imageReady ? node.svg : undefined" :loading="deferImages ? 'lazy' : 'eager'" alt="" aria-hidden="true" draggable="false" />
       <img v-else-if="node.text === '\uf005'" class="home-source-node__font-awesome-glyph" :src="imageReady ? '/images/figma/doctor-review-star.svg' : undefined" :loading="deferImages ? 'lazy' : 'eager'" alt="" aria-hidden="true" draggable="false" />

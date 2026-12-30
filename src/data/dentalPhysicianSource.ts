@@ -114,7 +114,7 @@ export function createDentalPhysicianMatching(ids: number[]) {
     actions[idFor('2294:7099')] = { action: `doctor:${doctor.id}`, label: `查看${doctor.name}医生详情` }
     if (hasCases) actions[idFor('2294:7088')] = { action: `doctor-cases:${doctor.id}`, label: `查看${doctor.name}案例集` }
     actions[idFor('2294:7101')] = { action: `quote:${doctor.id}`, label: `获取${doctor.name}医生免费报价` }
-    actions[idFor('2294:7093')] = { action: `institution:${doctor.id}`, label: `查看${doctor.hospital}` }
+    actions[idFor('2294:7093')] = { action: `institution:${doctor.id}`, label: '查看{arg0}', labelValues: {arg0:doctor.hospital} }
     return { card, height: cardHeight }
   })
   const rowHeights = Array.from({ length: Math.ceil(cards.length / 3) }, (_, row) =>

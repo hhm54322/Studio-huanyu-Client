@@ -115,8 +115,8 @@
     "links": "Quick Links",
     "contact": "Contact",
     "follow": "Follow Us",
-    "desc": "Huanyu Cloud Medical is the world's first AI-driven cross-border medical navigation platform, dedicated to making China's top medical resources accessible to global patients.",
-    "copyright": "© 2025 Huanyu Cloud Medical. All rights reserved.",
+    "desc": "Univadoc is the world's first AI-driven cross-border medical navigation platform, dedicated to making China's top medical resources accessible to global patients.",
+    "copyright": "© 2025 Univadoc. All rights reserved.",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "help": "Help Center"
@@ -185,7 +185,7 @@
     "upgrade": "Upgrade to Pro"
   },
   "trust": {
-    "title": "Why Choose Huanyu Cloud Medical",
+    "title": "Why Choose Univadoc",
     "ai": "AI Matching + Expert Review",
     "transparent": "Full Transparency, Itemized Billing",
     "followup": "Full-cycle Post-treatment Management",
@@ -340,10 +340,10 @@
     "diseases": "Specialties"
   },
   "about": {
-    "title": "About Huanyu Cloud Medical",
+    "title": "About Univadoc",
     "subtitle": "Redefining Safety and Transparency in Cross-border Medical Care",
     "mission": "Our Mission",
-    "missionText": "Huanyu Cloud Medical is the world's first PLG-driven cross-border medical intelligence engine. We do one thing: make world-class healthcare truly accessible.",
+    "missionText": "Univadoc is the world's first PLG-driven cross-border medical intelligence engine. We do one thing: make world-class healthcare truly accessible.",
     "values": "Five Core Value Promises",
     "v1": {
       "title": "01 Full Transparency",
@@ -365,7 +365,7 @@
       "title": "05 Compliance & Emergency Response",
       "desc": "98.5% medical translation accuracy; anomaly alert system triggers immediately; intelligent compliance monitoring throughout your journey."
     },
-    "compareTitle": "Huanyu Cloud Medical vs Traditional Medical Agents",
+    "compareTitle": "Univadoc vs Traditional Medical Agents",
     "compare": {
       "transparency": "Transparency",
       "objectivity": "Objectivity",
@@ -376,7 +376,7 @@
       "trust": "Trust Basis"
     },
     "traditional": "Traditional Agent",
-    "huanyu": "Huanyu Cloud Medical",
+    "huanyu": "Univadoc",
     "team": "Core Team",
     "contact": "Contact Us",
     "contactDesc": "For any questions or partnership inquiries, please feel free to contact us",
@@ -408,9 +408,9 @@
       "dental": "Dental",
       "hospitals": "Hospitals",
       "doctors": "Doctors",
-      "cases": "Patient stories",
+      "cases": "Patient Stories",
       "insurance": "Insurance guide",
-      "about": "About us",
+      "about": "About Us",
       "checkup": "Health screening",
       "specialty": "Specialist care",
       "traditional": "Traditional Chinese medicine",
@@ -423,7 +423,7 @@
     },
     "whatsapp": {
       "label": "Chat on WhatsApp",
-      "aria": "Contact Huanyu Medical support on WhatsApp",
+      "aria": "Contact Univadoc support on WhatsApp",
       "generalMessage": "Hello, I would like to ask about cross-border medical care. Could you advise on feasibility and an estimated cost range?",
       "topicMessage": "Hello, I would like to ask about cross-border medical care for {disease}. Could you advise on feasibility and an estimated cost range?",
       "countryLine": "Country/region: {country}",
@@ -467,9 +467,9 @@
       "ask": "Ask Aning",
       "trust": "Trust & FAQ",
       "services": "Medical services",
-      "cases": "Patient stories",
+      "cases": "Patient Stories",
       "insurance": "Insurance guide",
-      "about": "About us",
+      "about": "About Us",
       "specialty": "Specialist care"
     },
     "flow": {

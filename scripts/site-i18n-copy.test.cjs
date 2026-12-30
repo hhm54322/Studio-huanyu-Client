@@ -26,9 +26,12 @@ const catalog = Object.fromEntries([
   ['上海', 'Shanghai'], ['治疗', 'Treatment'], ['随访', 'Follow-up'],
   ['0T磁共振', 'Zero-tesla MRI'],
 ].map(([source, target]) => [siteCopyKey(source), target]))
+const brandAliases = {}
 const api = loadTs('src/i18n/siteCopy.ts', id => {
   if (id === 'vue') return { computed: fn => ({ get value() { return fn() } }) }
   if (id === './index') return { default: { global: { locale: { value: 'en' }, getLocaleMessage: () => ({ siteCopy: catalog }) } } }
+  if (id === 'virtual:huanyu-patient-copy') return { brandAliases }
+  if (id === './siteEditorial') return loadTs('src/i18n/siteEditorial.ts', () => loadTs('src/i18n/patientInfo.ts'))
   if (id === './copyKey') return { siteCopyKey }
   if (id === './languages') return { resolveLocale: code => ['zh', 'en', 'id', 'ms', 'pt'].includes(code) ? code : undefined }
   if (id === './site-copy/templates.json') return { default: JSON.parse(fs.readFileSync('src/i18n/site-copy/templates.json', 'utf8')) }
@@ -100,4 +103,87 @@ test('copy extraction preserves prose URLs and medical decimals while excluding 
   assert.equal(skipJsonCopyField('sourceImage', { sourceImage: '案例一.png' }), true)
   assert.equal(stripCopyListMarker('3.0T磁共振'), '3.0T磁共振')
   assert.equal(stripCopyListMarker('1. 擅长疾病：鼻炎'), '擅长疾病：鼻炎')
+})
+
+test('large public figures retain their value across local scale words and price ranges', async () => {
+  const { copyNumbers } = await import('./site-i18n-values.mjs')
+  for (const amount of ['US$60 billion', 'US$60 miliar', 'USD 60 bilion', 'US$ 60 bilhões']) {
+    assert.equal(copyNumbers(amount), copyNumbers('600亿美元'))
+  }
+  for (const amount of ['7.89 million', '7,89 juta', '7.89 juta', '7,89 milhões']) {
+    assert.equal(copyNumbers(amount), copyNumbers('789万'))
+  }
+  assert.equal(copyNumbers('¥900 000–1 400 000'), copyNumbers('¥90-140万'))
+  assert.notEqual(copyNumbers('US$6 billion'), copyNumbers('600亿美元'))
+  assert.notEqual(copyNumbers('US$60 million'), copyNumbers('600亿美元'))
+  assert.notEqual(copyNumbers('1.28 mg'), copyNumbers('128万'))
+})
+
+test('all appointment CTA revisions resolve to one in-person price across the five catalogs', async () => {
+  const { specialistVisitLabel, specialistVisitText } = loadTs('src/data/consultationCopy.ts')
+  assert.equal(specialistVisitLabel, '预约专家面诊 $300起')
+  for (const old of ['预约专家面诊', '预约专家面诊 $185起', '预约专家面诊 $200起']) {
+    assert.equal(specialistVisitText(old), specialistVisitLabel)
+  }
+  assert.equal(specialistVisitText('预约主任专家视频会诊 $185起'), undefined)
+  const { extract } = await import('./site-i18n-catalog.mjs')
+  const { sources } = extract(true)
+  assert.deepEqual(Object.values(sources).filter(text => text.startsWith('预约专家面诊')), [specialistVisitLabel])
+  for (const locale of ['zh', 'en', 'id', 'ms', 'pt']) {
+    const copy = JSON.parse(fs.readFileSync(`src/i18n/site-copy/${locale}.json`, 'utf8'))
+    assert.match(copy[siteCopyKey(specialistVisitLabel)], /\$300\b/, locale)
+  }
+})
+
+test('brand corrections cover the locked public sources in every supported patient language', async () => {
+  const { extract } = await import('./site-i18n-catalog.mjs')
+  const { sources, brandAliases: aliases } = extract(true)
+  Object.assign(brandAliases, aliases)
+  const news = 'Joyful Medical 医学内容审校流程更新'
+  const approved = 'Univadoc 医学内容审校流程更新'
+  assert.equal(tx(news, 'zh'), approved)
+  assert.equal(tx('问问寰宇小助手', 'zh'), '问阿宁')
+  assert.equal(tx('Joyful Medical patient file.pdf', 'zh'), 'Joyful Medical patient file.pdf')
+  assert.equal(tx('univadoc.com', 'zh'), 'univadoc.com')
+  assert.equal(tx('contact@univadoc.com', 'zh'), 'contact@univadoc.com')
+  for (const locale of ['zh', 'en', 'id', 'ms', 'pt']) {
+    const copy = JSON.parse(fs.readFileSync('src/i18n/site-copy/' + locale + '.json', 'utf8'))
+    for (const [key, source] of Object.entries(sources)) {
+      assert.doesNotMatch(copy[key], /Joyful Medical|Universal Doctor|Unido?ctor|\bHuanyu\b|寰宇|Univadoc Univadoc/i, locale + '/' + key)
+      if (source.includes('Univadoc')) assert.match(copy[key], /Univadoc/, locale + '/' + key)
+    }
+    catalog[siteCopyKey(approved)] = copy[siteCopyKey(approved)]
+    assert.equal(tx(news, locale), copy[siteCopyKey(approved)])
+  }
+})
+
+test('production copy removes competitor names from design chunks only and respects legal identities', async () => {
+  const { publicBrandCopy } = await import('./patient-brand.mjs')
+  const { patientLocalePlugin } = await import('./patient-locale-plugin.mjs')
+  const { renderChunk } = patientLocalePlugin({})
+  const text = '["Image (Joyful Medical 医学内容审校流程更新)","Universal Doctor 是一家跨境医疗协调平台"]'
+  for (const id of ['/docs/figma-source/revision/news/source-tree.json', '/src/data/about-source/5112-381.json']) {
+    assert.equal(renderChunk(text, { moduleIds: [id] }).code, '["Image (Univadoc 医学内容审校流程更新)","Univadoc 是一家跨境医疗协调平台"]')
+  }
+  assert.equal(renderChunk(text, { moduleIds: ['/src/data/unrelated.ts'] }), undefined)
+  const identity = 'Hong Kong Huanyu Cloud Medical Technology Co., Ltd.'
+  assert.equal(publicBrandCopy(identity), identity)
+  assert.equal(publicBrandCopy('https://example.com/Huanyu Huanyu@example.org'), 'https://example.com/Huanyu Huanyu@example.org')
+})
+
+test('public design text uses reviewed labels in all five patient locales', () => {
+  for (const code of ['zh','en','id','ms','pt']) {
+    if (code !== 'en') assert.doesNotMatch(tx('01 · BEFORE TRAVEL', code), /BEFORE TRAVEL/)
+    for (const label of ['Book Medical Consultation', 'Confirm Plan & Visa', 'Travel Arrangement', 'Arrival & Treatment', 'Recovery & Exploration', 'Insurance & Settlement', 'Post-Return Follow-up']) {
+      assert.notEqual(tx(label, code), label)
+    }
+    assert.doesNotMatch(tx('20个高频就医疑问', code), /20/)
+    assert.doesNotMatch(tx('每 12 个月【待核实】', code), /待核实|verified/i)
+    assert.match(tx('免费初筛 / 60💲书面评估 / 235💲视频面诊', code), /\$60.*\$235/)
+  }
+  assert.equal(tx('语言：中文 / 英语 / 阿拉伯语', 'en'), 'Confirm language needs in advance')
+  const metrics = ['10k+ patient inquiries', '5+ countries', '20+ partner clinics', '80+ certified doctors']
+  assert.deepEqual(metrics.map(label => tx(label, 'zh')), ['1万+ 患者咨询', '5+ 个国家', '20+ 合作诊所', '80+ 认证医生'])
+  assert.deepEqual(metrics.map(label => tx(label, 'en')), metrics)
+  assert.equal(tx('LIM SIEW JUE（Jue Lim）', 'en'), 'Lim Siew Jue (Jue Lim)')
 })

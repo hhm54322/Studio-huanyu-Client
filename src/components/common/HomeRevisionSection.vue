@@ -20,7 +20,7 @@ const props = defineProps<{
   styles?: Record<string, string>
 }>()
 const emit = defineEmits<{ activate: [action: string, event: MouseEvent] }>()
-const { tx } = useSiteCopy()
+const { tx, localized } = useSiteCopy()
 const section = ref<HTMLElement | null>(null)
 const desktop = shallowRef(props.source)
 watch(() => props.source, source => { if (source) { desktop.value=source;translatedHeight.value=0 } })
@@ -100,6 +100,29 @@ const baselineNodes = computed(() => {
 })
 const sourceStyles = computed(() => {
   const styles: Record<string, string> = { ...mobileAssetStyles.value, ...props.styles }
+  if (localized.value && !mobile.value) {
+    // The Chinese heading hugs two short lines. Reuse the full left column
+    // for translations and keep the adjacent preview in its original track.
+    if (desktop.value?.id === '4930:3610') {
+      for (const id of [3613, 3614, 3615, 3616, 3617]) styles[`4930:${id}`] = 'width:100%;text-align:left;'
+      for (const id of [3623, 3628, 3633]) styles[`4930:${id}`] = 'width:calc(100% - 27px);'
+    }
+    // The outlined link also needs room for the border and trailing icon.
+    if (desktop.value?.id === '4930:4250') styles['4930:4343'] = 'width:172px;'
+    if (desktop.value?.id === '4930:4397') {
+      // Timeline inset 40 each side, dot gutter 32, year 75 + gap 20.
+      styles['4930:4408'] = 'width:calc(100% - 80px);'
+      for (let row = 4409; row <= 4434; row += 5) {
+        styles[`4930:${row}`] = 'width:100%;'
+        styles[`4930:${row + 1}`] = 'width:calc(100% - 64px);'
+        styles[`4930:${row + 3}`] = 'width:calc(100% - 95px);'
+      }
+    }
+    if (desktop.value?.id === '4930:4677') {
+      // Reserve two title lines in every tile, keeping rankings aligned.
+      for (const id of [4690, 4697, 4704, 4711]) styles[`4930:${id}`] = 'height:40px;'
+    }
+  }
   if (!props.hero || width.value <= 1440 || !desktop.value) return styles
   const extra = width.value - 1440
   const root = desktop.value
@@ -190,6 +213,27 @@ const reservedHeight = computed(() => {
 .is-mobile :deep([data-figma-node="4930:4984"]) { row-gap:20px!important; }
 .is-mobile :deep([data-figma-node="4930:5000"]) { position:relative!important;inset:auto!important;margin-bottom:calc(var(--source-mosaic-height) - 387px)!important;order:1;pointer-events:none; }
 .is-mobile :deep([data-figma-node="4930:4990"]) { order:2;text-align:center; }
+/* Keep leading checks, timeline dots and years beside their copy. */
+.is-mobile:not(:lang(zh)) :deep([data-figma-node="4930:3617"]) { text-align:left!important; }
+.is-mobile:not(:lang(zh)) :deep([data-figma-node="4930:3618"] > *) {
+  display:grid!important;grid-template-columns:17px minmax(0,1fr);gap:10px!important;
+}
+.is-mobile:not(:lang(zh)) :deep([data-figma-node="4930:3618"] > * > :first-child) { padding:0!important; }
+.is-mobile:not(:lang(zh)) :deep(:is([data-figma-node="4930:4337"],[data-figma-node="4930:4714"])) {
+  flex-flow:row wrap!important;justify-content:center;align-items:stretch!important;gap:12px!important;
+}
+.is-mobile:not(:lang(zh)) :deep([data-figma-node="4930:4405"]) {
+  flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:12px!important;
+}
+.is-mobile:not(:lang(zh)) :deep([data-figma-node="4930:4408"] > *) { padding:0 0 20px 22px!important; }
+.is-mobile:not(:lang(zh)) :deep([data-figma-node="4930:4408"] > :last-child) { padding-bottom:0!important; }
+.is-mobile:not(:lang(zh)) :deep([data-figma-node="4930:4408"] > :not(:last-child)::before) {
+  content:'';position:absolute;left:5px;top:14px;height:100%;width:1px;background:#ffffff59;
+}
+.is-mobile:not(:lang(zh)) :deep([data-figma-node="4930:4408"] > * > :first-child) { gap:4px!important; }
+.is-mobile:not(:lang(zh)) :deep([data-figma-node="4930:4408"] > * > :last-child) {
+  position:absolute!important;left:0!important;top:9px!important;width:11px!important;height:11px!important;
+}
 /* Keep card text at its reading size on landscape phones and small tablets. */
 @media (701px <= width <= 900px) {
   .is-mobile :deep(:is(
@@ -198,7 +242,30 @@ const reservedHeight = computed(() => {
     [data-figma-node="4930:4257"], [data-figma-node="4930:4455"],
     [data-figma-node="4930:4484"], [data-figma-node="4930:4636"],
     [data-figma-node="4930:4685"], [data-figma-node="4930:4728"]
-  )) { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px!important; }
+  )) { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important; }
+  .is-mobile :deep(:is([data-figma-node="4930:4636"],[data-figma-node="4930:4685"],[data-figma-node="4930:4728"]) > *) {
+    grid-area:auto!important;
+  }
   .is-mobile :deep([data-home-card-cta]) { padding-inline:0!important; }
+}
+/* In the two-column tablet layout, the summary absorbs spare height. */
+.is-mobile :deep([data-figma-node="4930:3048"] > [data-figma-name="Article"] > :first-child),
+.is-mobile :deep([data-home-card-copy]),
+.is-mobile :deep([data-home-card-copy] > :first-child) { flex: 1 0 auto !important; }
+.is-mobile :deep([data-home-card-copy] [data-home-card-cta]) { margin-top: auto !important; }
+
+/* Photo cards share the row height. Keep the extra space above the action. */
+.home-revision-section:not(.is-mobile):not(:lang(zh)) :deep(
+  [data-figma-name="Article"] > :first-child:has([data-home-card-cta])
+) { height: 100% !important; }
+.home-revision-section:not(.is-mobile):not(:lang(zh)) :deep(
+  [data-figma-name="Article"] > :first-child > :nth-child(2):has([data-home-card-cta])
+) { height: auto !important; bottom: 0 !important; }
+.home-revision-section:not(.is-mobile):not(:lang(zh)) :deep(
+  [data-figma-name="Article"] :has(> [data-home-card-cta])
+) { height: auto !important; bottom: 28px !important; }
+.home-revision-section:not(.is-mobile):not(:lang(zh)) :deep([data-figma-name="Article"] [data-home-card-cta]) {
+  top: auto !important;
+  bottom: 0 !important;
 }
 </style>

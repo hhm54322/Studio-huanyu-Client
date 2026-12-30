@@ -1,3 +1,4 @@
+import { specialistVisitLabel } from '@/data/consultationCopy'
 import { publicContacts } from './publicContacts'
 import type { HomeSourceNodeData as Node, HomeSourceAction } from '@/components/common/HomeSourceNode.vue'
 import source from '../../docs/figma-source/trust/revision-2026-10-29/source-tree-2026-10-29.json'
@@ -39,6 +40,6 @@ for (const [id, href] of [
   ['204:6040', '/guides/steps-flow'], ['1582:2014', '/report'],
 ]) link(id!, href!)
 action('1582:2010', 'consultation', '免费问阿宁')
-action('1582:2018', 'consultation', '预约专家面诊 $200起')
+action('1582:2018', 'consultation', specialistVisitLabel)
 trustAssurances.forEach((id, i) => action(id, `assurance:${i}`))
 ;['143:2598', '143:2611', '143:2619', '143:2627'].forEach((id, i) => action(id, `faq:${i}`))

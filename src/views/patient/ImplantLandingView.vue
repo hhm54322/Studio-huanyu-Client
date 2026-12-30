@@ -12,9 +12,10 @@ const app = useAppStore()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
-const primary = ['en','zh'] as const
-const lang = computed(() => app.locale === 'zh' ? 'zh' : 'en')
-const dictionary = { en, zh }
+import id from '@/data/implant-landing/muse-id.json'
+import ms from '@/data/implant-landing/muse-ms.json'
+const lang = computed(() => app.locale === 'pt' ? 'en' : app.locale)
+const dictionary = { en, zh, id, ms }
 const copy = computed(() => dictionary[lang.value])
 const headline = computed(() => copy.value.h1.split('70%'))
 
@@ -67,9 +68,9 @@ onBeforeUnmount(() => {
   </a>
   <div class="hsp"></div>
   <a class="wa-top" :aria-label="copy.float" v-bind="link('booking')" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="#1cab52" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"></path></svg><span>WhatsApp</span></a>
-  <div class="lang" role="group" aria-label="Language">
-    <button v-for="code in primary" :key="code" type="button" :aria-pressed="lang === code" :class="{ on: lang === code }" @click="switchLang(code)">{{ code === 'zh' ? patientLanguages[0].label : 'EN' }}</button>
-  </div>
+  <select class="lang" :value="lang" :aria-label="patientLanguages.find(item=>item.code===lang)?.label" @change="switchLang(($event.target as HTMLSelectElement).value as Locale)">
+    <option v-for="item in patientLanguages" :key="item.code" :value="item.code">{{ item.short }}</option>
+  </select>
 </div></header>
 
 <div id="top">
@@ -391,4 +392,9 @@ h3 { font-weight:700 }
   .save { padding:8px;gap:5px;font-size:12px }
   .prow { font-size:13px; padding-inline:10px;gap:6px }
 }
+.hbar > .lang { align-self: stretch; }
+.hbar > .wa-top { align-self: stretch; align-items: center; }
+select.lang {display:block; padding:0 10px; height:44px;align-self:center;flex:none;background:white;color:var(--teal-d);font-weight:700}
+.prow>span{min-width:0;overflow-wrap:normal}
+@media(max-width:500px){.prow.cn{flex-wrap:wrap}.prow.cn .most{order:3}.implant-muse .price{flex-wrap:wrap}}
 </style>

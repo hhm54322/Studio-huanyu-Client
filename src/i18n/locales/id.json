@@ -115,8 +115,8 @@
     "links": "Tautan Cepat",
     "contact": "Kontak",
     "follow": "Ikuti Kami",
-    "desc": "Huanyu Cloud Medical adalah platform navigasi medis lintas batas pertama yang didorong oleh AI, yang didedikasikan untuk menjadikan sumber daya medis China yang terbaik dapat diakses oleh pasien global.",
-    "copyright": "© 2025 Huanyu Cloud Medical. Seluruh hak cipta dilindungi.",
+    "desc": "Univadoc adalah platform navigasi medis lintas batas pertama yang didorong oleh AI, yang didedikasikan untuk menjadikan sumber daya medis China yang terbaik dapat diakses oleh pasien global.",
+    "copyright": "© 2025 Univadoc. Seluruh hak cipta dilindungi.",
     "privacy": "Kebijakan Privasi",
     "terms": "Syarat Layanan",
     "help": "Pusat Bantuan"
@@ -185,7 +185,7 @@
     "upgrade": "Tingkatkan ke Pro"
   },
   "trust": {
-    "title": "Mengapa Memilih Huanyu Cloud Medical",
+    "title": "Mengapa Memilih Univadoc",
     "ai": "Pencocokan AI + Tinjauan Ahli",
     "transparent": "Transparansi Penuh, Tagihan Terperinci",
     "followup": "Manajemen Pasca-rawatan Penuh",
@@ -340,10 +340,10 @@
     "diseases": "Spesialisasi"
   },
   "about": {
-    "title": "Tentang Huanyu Cloud Medical",
+    "title": "Tentang Univadoc",
     "subtitle": "Mendefinisikan Ulang Keamanan dan Transparansi dalam Perawatan Medis Lintas Batas",
     "mission": "Misi Kami",
-    "missionText": "Huanyu Cloud Medical adalah mesin intelijen medis lintas batas pertama yang didorong oleh PLG. Kami melakukan satu hal: menjadikan perawatan kesehatan kelas dunia benar-benar dapat diakses.",
+    "missionText": "Univadoc adalah mesin intelijen medis lintas batas pertama yang didorong oleh PLG. Kami melakukan satu hal: menjadikan perawatan kesehatan kelas dunia benar-benar dapat diakses.",
     "values": "Lima Janji Nilai Inti",
     "v1": {
       "title": "01 Transparansi Penuh",
@@ -365,7 +365,7 @@
       "title": "05 Kepatuhan & Respons Darurat",
       "desc": "Akurasi terjemahan medis 98.5%; sistem peringatan anomali memicu segera; pemantauan kepatuhan intelijen sepanjang perjalanan Anda."
     },
-    "compareTitle": "Huanyu Cloud Medical vs Agen Medis Tradisional",
+    "compareTitle": "Univadoc vs Agen Medis Tradisional",
     "compare": {
       "transparency": "Transparansi",
       "objectivity": "Objektivitas",
@@ -376,7 +376,7 @@
       "trust": "Basis Kepercayaan"
     },
     "traditional": "Agen Tradisional",
-    "huanyu": "Huanyu Cloud Medical",
+    "huanyu": "Univadoc",
     "team": "Tim Inti",
     "contact": "Hubungi Kami",
     "contactDesc": "Untuk pertanyaan atau permintaan kemitraan, silakan hubungi kami",
@@ -423,7 +423,7 @@
     },
     "whatsapp": {
       "label": "Konsultasi WhatsApp",
-      "aria": "Hubungi layanan pelanggan Huanyu Medical melalui WhatsApp",
+      "aria": "Hubungi layanan pelanggan Univadoc melalui WhatsApp",
       "generalMessage": "Halo, saya ingin berkonsultasi tentang layanan medis lintas negara. Mohon informasi mengenai kelayakan dan perkiraan kisaran biaya.",
       "topicMessage": "Halo, saya ingin berkonsultasi tentang layanan medis lintas negara untuk {disease}. Mohon informasi mengenai kelayakan dan perkiraan kisaran biaya.",
       "countryLine": "Negara/wilayah: {country}",

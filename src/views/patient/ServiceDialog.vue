@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PatientConsent from '@/components/common/PatientConsent.vue'
+const hasConsent = ref(false)
 import { computed, nextTick, ref } from 'vue'
 import { isAxiosError } from 'axios'
 import { X } from 'lucide-vue-next'
@@ -71,6 +73,7 @@ const incomplete = computed(() => {
 const money = (amount: number) => (amount / 100).toLocaleString('en-US', {style:'currency',currency:'USD'})
 async function open(operation: Operation, target = '', detail = '') {
   if (opened.value) return
+  hasConsent.value = false
   op.value = operation
   id.value = target
   kind.value = detail
@@ -101,6 +104,7 @@ function chooseFiles(event: Event) {
   files.value = Array.from((event.target as HTMLInputElement).files || [])
 }
 async function submit(result?: keyof typeof outcomes) {
+  if (op.value !== 'simulateDeposit' && !hasConsent.value) return
   if (busy.value || incomplete.value || (op.value === 'simulateDeposit' && !result)) return
   if (files.value.length > 20 || files.value.some(file => file.size > 50 * 1024 * 1024)) {
     error.value = '每条记录最多 20 份资料，单份不超过 50 MB。'
@@ -191,10 +195,11 @@ async function submit(result?: keyof typeof outcomes) {
           <button type="button" v-for="(outcome,result) in outcomes" :key="result" :class="{primary:result==='success'}" @click="submit(result)">{{ tx(outcome[0]) }}</button>
         </template>
         <p v-if="error" role="alert">{{ tx(error) }}</p>
+        <PatientConsent v-if="op !== 'simulateDeposit' && !incomplete" v-model="hasConsent" />
         <div class="actions" v-if="op!=='simulateDeposit'">
           <button type="button" @click="modal?.close()">{{ tx('返回') }}</button>
           <button class="primary" v-if="incomplete" type="button" @click="modal?.close(); emit('done','profile','')">{{ tx('前往患者资料') }}</button>
-          <button class="primary" v-else type="submit">{{ tx(busy ? '提交中…' : op==='profile' ? '保存资料' : '确认提交') }}</button>
+          <button class="primary" v-else type="submit" :disabled="!hasConsent">{{ tx(busy ? '提交中…' : op==='profile' ? '保存资料' : '确认提交') }}</button>
         </div>
       </fieldset>
     </form>

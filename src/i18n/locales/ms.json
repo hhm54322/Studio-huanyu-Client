@@ -23,7 +23,7 @@
     },
     "whatsapp": {
       "label": "Hubungi di WhatsApp",
-      "aria": "Hubungi khidmat pelanggan Huanyu Medical melalui WhatsApp",
+      "aria": "Hubungi khidmat pelanggan Univadoc melalui WhatsApp",
       "generalMessage": "Helo, saya ingin bertanya tentang rawatan perubatan rentas sempadan. Boleh berikan maklumat tentang kesesuaian dan anggaran julat kos?",
       "topicMessage": "Helo, saya ingin bertanya tentang rawatan perubatan rentas sempadan bagi {disease}. Boleh berikan maklumat tentang kesesuaian dan anggaran julat kos?",
       "countryLine": "Negara/wilayah: {country}",

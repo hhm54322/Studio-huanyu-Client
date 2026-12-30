@@ -16,7 +16,7 @@ const expanded = defineModel<Set<number>>('expandedAssurances', { required: true
 const expandedFaq = defineModel<Set<number>>('expandedFaq', { required: true })
 const article = ref<TrustArticleKey | null>(null), languageOpen = ref(false)
 const root = ref<HTMLElement | null>(null)
-const toolkitOffset = ref(0)
+let toolkitObserver: ResizeObserver | undefined
 let stickyFrame = 0
 let trigger: HTMLElement | null = null
 const scale = computed(() => Math.min(1, width.value / 1440))
@@ -32,7 +32,7 @@ const assuranceDetails = [
   ['143:3672', '143:2581'],
 ] as const
 const baselineNodes = [...trustNodes.values(), ...assuranceNodes.values()].filter(n => n.textLines).map(n => n.id)
-const texts = { '143:2669': '一药一码，全链路可追溯', '1582:2019': '预约专家面诊 $200起' }
+const texts = { '143:2669': '一药一码，全链路可追溯' }
 const faqCopy = ['', '根据疾病类型和治疗方向，优先匹配主任医师、教授、学科带头人及多学科会诊团队，专家信息可在预约前核验。', '合作医院执行国家医疗质量和院感规范，部分机构通过 JCI 等国际体系认证，具体标准会随医院推荐一并说明。', '平台会按病情核对药物可及性、设备条件和适应证，涉及具体用药与治疗方案时，以执业医生评估为准。']
 const attributes = computed(() => {
   const result: Record<string, Record<string, string | number | boolean>> = {}
@@ -44,7 +44,6 @@ const attributes = computed(() => {
 })
 const styles = computed(() => {
   const result: Record<string,string>=figmaFullBleedStyles(trustSource,width.value,['143:2531','143:2937'])
-  result['204:5638']=`transform:translateY(${toolkitOffset.value}px);`
   trustAssurances.forEach((id,i) => {
     const expandedHeight = i === 1 ? 350 : 374
     result[id]=`height:${expanded.value.has(i)?expandedHeight:262}px;overflow:hidden;`
@@ -122,31 +121,37 @@ function openArticle(event:MouseEvent|KeyboardEvent){
   event.preventDefault();trigger=el;el.focus({preventScroll:true});article.value=el.dataset.trustArticle as TrustArticleKey
 }
 async function closeArticle(){article.value=null;await nextTick();trigger?.focus({preventScroll:true})}
+// Match the centered toolkit sidebar on the unscaled page. In this canvas
+// native sticky would use the unscaled viewport. Keep the right column in
+// normal flow and move only the left rail within the three toolkit stages.
 function updateToolkitSticky(){
   stickyFrame=0
   const toolkit=root.value?.querySelector<HTMLElement>('[data-figma-node="204:5636"]')
-  const rail=root.value?.querySelector<HTMLElement>('[data-figma-node="204:5638"]')
+  const rail=toolkit?.querySelector<HTMLElement>('[data-figma-node="204:5638"]')
   if(!toolkit||!rail)return
-  // Use the copied 273px resting position and 96px bottom section padding.
-  // A source canvas is scaled below 1440px; native CSS sticky would then use
-  // unscaled viewport coordinates and let the title scroll out of view.
-  const top=parseFloat(getComputedStyle(rail).top),height=parseFloat(getComputedStyle(rail).height)
-  const offset=165-toolkit.getBoundingClientRect().top/scale.value-top
-  toolkitOffset.value=Math.min(Math.max(0,offset),Math.max(0,parseFloat(getComputedStyle(toolkit).height)-96-height-top))
+  const bounds=toolkit.getBoundingClientRect()
+  const {height}=rail.getBoundingClientRect()
+  const origin=rail.offsetTop*scale.value
+  const centered=(innerHeight-height)/2
+  const end=bounds.height-96*scale.value-height
+  const offset=Math.max(0,Math.min(centered-bounds.top,end)-origin)
+  toolkit.style.setProperty('--toolkit-offset',`${offset/scale.value}px`)
 }
 function scheduleSticky(){if(!stickyFrame)stickyFrame=requestAnimationFrame(updateToolkitSticky)}
-function resize(){width.value=innerWidth;languageOpen.value=false;void nextTick(updateToolkitSticky)}
-watch(faqDelta,()=>void nextTick(updateToolkitSticky))
+function resize(){width.value=innerWidth;languageOpen.value=false;void nextTick(scheduleSticky)}
+watch([faqDelta,localizedHeight],()=>void nextTick(scheduleSticky))
 function outside(e:MouseEvent){if(!(e.target as HTMLElement).closest('.trust-source-languages,[data-figma-node="484:1496"]'))languageOpen.value=false}
 let observer:IntersectionObserver|undefined
 const animations=new Set<Animation>()
 onMounted(()=>{
   addEventListener('resize',resize,{passive:true});addEventListener('scroll',scheduleSticky,{passive:true});document.addEventListener('click',outside);updateToolkitSticky()
+  toolkitObserver=new ResizeObserver(scheduleSticky)
+  root.value?.querySelectorAll('[data-figma-node="204:5636"],[data-figma-node="204:5638"]').forEach(el=>toolkitObserver?.observe(el))
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(!entry.isIntersecting)return;observer?.unobserve(entry.target);const animation=entry.target.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'translateY(0)'}],{duration:620,easing:'cubic-bezier(.22,1,.36,1)'});animations.add(animation);animation.finished.catch(()=>{}).finally(()=>animations.delete(animation))}),{threshold:.05})
   trustArticles.forEach(([id])=>{const el=root.value?.querySelector(`[data-figma-node="${id}"]`);if(el)observer?.observe(el)})
 })
-onBeforeUnmount(()=>{removeEventListener('resize',resize);removeEventListener('scroll',scheduleSticky);if(stickyFrame)cancelAnimationFrame(stickyFrame);document.removeEventListener('click',outside);observer?.disconnect();animations.forEach(a=>a.cancel())})
+onBeforeUnmount(()=>{toolkitObserver?.disconnect();removeEventListener('resize',resize);removeEventListener('scroll',scheduleSticky);if(stickyFrame)cancelAnimationFrame(stickyFrame);document.removeEventListener('click',outside);observer?.disconnect();animations.forEach(a=>a.cancel())})
 </script>
 <template>
   <div ref="root" class="trust-desktop-source" :style="{height:`${Math.max(pageHeight,localizedHeight)*scale}px`}" @click="openArticle" @keydown="openArticle">
@@ -162,6 +167,7 @@ onBeforeUnmount(()=>{removeEventListener('resize',resize);removeEventListener('s
   </div>
 </template>
 <style scoped>
+.trust-desktop-source :deep([data-figma-node="204:5638"]) { translate:0 var(--toolkit-offset, 0px); }
 .trust-desktop-source{position:relative;overflow-anchor:none;font-family:'PingFang SC',sans-serif;-webkit-font-smoothing:antialiased}
 .trust-desktop-source__canvas,.trust-desktop-source__header>div:first-child{position:absolute;top:0;left:50%;width:1440px;transform-origin:top center}
 .trust-desktop-source__header{position:fixed;inset:0 0 auto;z-index:60;height:64px;pointer-events:none}

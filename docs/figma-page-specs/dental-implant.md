@@ -86,3 +86,13 @@
 - Verification run: 2026-11-23。本地测到 61 秒、1280×720，分别播放原版 WebM 和 MP4，23 个 FAQ 答案均可打开且各不相同。完成动画后跳转、返回牙科项目和进入上传页通过。证据为 `behavior-final.json` 和 `goal-native/layout-matrix.json`。
 - 最终截图包括正文、动画第 0 / 2 / 4 步、固定导航、页脚释放和展开 FAQ。专项结果见 `goal-native/final-state-captures-implant.json` 和 `goal-native/implant/animation-layout.json`。
 - Remaining differences: 动画滚入播放保留演示的动态状态，Figma 为完成态示意。九步内容可展开阅读。全站设计审计仍存在历史源锁或证据校验失败。
+
+## 2026-12-30 中文版对照与多语排版
+
+DentalImplantView.vue 的统计行 4542:3566–3587。复核 4542:3529 的原始 goal-before.fig，统计节点未列入差异。保留 1216 宽四列、列距 24、数字行 56、说明上距 16；单个数值含百分号不可断行。
+
+设计源连接、比对范围及本地截图见 [五语回归记录](site-i18n.md#2026-12-30-中文版对照与多语排版)。
+
+### 2026-12-30 多语言布局复核
+
+4542:3541、4542:4816 的同排操作等高，4542:3567 手机数字区按两列排版。 核对范围与本地证据见[五语布局记录](site-i18n.md#2026-12-30-逐页五语布局核对)。

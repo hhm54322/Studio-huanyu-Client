@@ -45,3 +45,7 @@
 - Local mobile screenshot: `artifacts/dental-revision-20261123/goal-native/news/local-first-390.png`
 - Verification run: 2026-11-23。首屏、推荐、列表与信任区对照截图已留档，9 张卡片图片在桌面及手机高度统一。搜索、排序、分类、摘要与咨询入口已实测。五语及各屏宽证据见 `goal-native/layout-matrix.json` 和 `goal-native/final-state-captures-other.json`。
 - Remaining differences: 依据已提供内容，阅读全文使用查看摘要，底部无「查看更多内容 (3篇)」入口。全站设计审计有历史源锁或旧截图校验失败。
+
+### 2026-12-30 多语言布局复核
+
+4542:6030、4542:6466、4542:6523 按中文断点复核热门标签、卡片和操作组。 核对范围与本地证据见[五语布局记录](site-i18n.md#2026-12-30-逐页五语布局核对)。

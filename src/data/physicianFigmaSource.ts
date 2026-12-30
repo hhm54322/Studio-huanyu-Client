@@ -57,7 +57,11 @@ export const physicianRecords: PhysicianRecord[] = [
   }),
   ...documentRecords.filter(record => !originalDoctors.some(original => original.name === record.name)),
 ]
-export const physicianDepartments = [...new Set(physicianRecords.map(record => record.departmentSource))].sort()
+// Use a common filter for synonymous department labels. Preserve the
+// doctor's own published affiliation in the card and profile.
+const aliases = new Map([['心内科', '心血管内科'], ['耳鼻喉科', '耳鼻咽喉科']])
+function filterDepartment(name: string) { return aliases.get(name) || name }
+export const physicianDepartments = [...new Set(physicianRecords.map(record => filterDepartment(record.departmentSource)))].sort()
 
 const avatarByNameDepartment: Record<string, string> = {
   '周莉莉::血液内科': '/images/figma/physicians-revision/image-65b522a475e04b2b9c3f9d41fd3398f003f9c315.webp',
@@ -173,7 +177,7 @@ function matchesPreset(record: PhysicianRecord, index: number) {
 
 export function filteredPhysicianRecords(filter: number, department = '') {
   return physicianRecords.filter(record => {
-    if (department && record.departmentSource !== department) return false
+    if (department && filterDepartment(record.departmentSource) !== filterDepartment(department)) return false
     return matchesPreset(record, filter)
   })
 }

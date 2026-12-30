@@ -3,7 +3,8 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAutoplayCarousel } from '@/composables/useAutoplayCarousel'
 import { useSiteCopy } from '@/i18n/siteCopy'
 import source from '@/data/about-source/5112-1349.json'
-const { tx } = useSiteCopy()
+import { infoText } from '@/i18n/patientInfo'
+const { tx, locale } = useSiteCopy()
 const nodes = new Map<string, typeof source.root>()
 function collect(node: typeof source.root) {
   nodes.set(node.id, node)
@@ -105,11 +106,8 @@ function updateKeyboardFocus(event: FocusEvent) {
             :aria-hidden="index < position || index >= position + visibleCount"
           >
             <header>
-              <span class="about-reviews__verified"
-                ><img src="/images/figma/about-2026-12-03/node-5112-1361.svg" alt="" />{{
-                  tx(text(1364))
-                }}</span
-              ><img
+              <span class="about-reviews__feedback">{{ infoText(locale, 'feedback') }}</span>
+              <img
                 class="about-reviews__quote-icon"
                 src="/images/figma/about-2026-12-03/node-5112-1365.svg"
                 alt=""
@@ -202,7 +200,7 @@ function updateKeyboardFocus(event: FocusEvent) {
   justify-content: space-between;
   gap: 12px;
 }
-.about-reviews__verified {
+.about-reviews__feedback {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -213,11 +211,7 @@ function updateKeyboardFocus(event: FocusEvent) {
   font-size: 10px;
   line-height: 18px;
 }
-.about-reviews__verified img {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
+
 .about-reviews__quote-icon {
   width: 28px;
   height: 28px;

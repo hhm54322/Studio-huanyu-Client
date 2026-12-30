@@ -48,7 +48,7 @@ const composition = computed(() => {
   for (const node of all) {
     if (node.type === 'TEXT' && titleRoutes[node.text]) actions[node.id] = { href:titleRoutes[node.text] }
     if (node.text === '隐私政策' || node.text === '服务条款') actions[node.id] = { action:'pending', label:node.text }
-    if (/^未标题-1 [12]$/.test(node.name)) actions[node.id] = { href:'/', label:'寰宇云医首页' }
+    if (/^未标题-1 [12]$/.test(node.name)) actions[node.id] = { href:'/', label:'Univadoc首页' }
   }
   const cardNodes = doctorPageDescendants(model.card)
   const cardText = (text: string) => cardNodes.find(node => node.text.trim() === text)
@@ -108,7 +108,7 @@ const composition = computed(() => {
   const buttonGroup = model.card.children.find(node => node.children.some(child => child.name === 'Button'))!
   const institutionButton = buttonGroup.children[0]!
   if (!doctor.value.sourceProfile) replaceDentalText(institutionButton.children[0]!, `${doctor.value.city}牙科机构`)
-  actions[institutionButton.id] = { action:'institution', label:`查看${doctor.value.hospital}` }
+  actions[institutionButton.id] = { action:'institution', label:'查看{arg0}', labelValues:{arg0:doctor.value.hospital} }
   actions[buttonGroup.children[1]!.id] = { action:'quote', label:`获取${doctor.value.name}医生免费报价` }
   const labels = ['医生简介','治疗流程',`案例集 · ${dentalPhysicianCases(doctor.value).length}`,`患者评价 · ${doctor.value.sourceProfile ? 128 : doctor.value.reviews.length}`,'在华就诊保障服务 · 10']
   attributes[model.menu.id] = { role:'tablist', 'aria-label':'医生资料' }

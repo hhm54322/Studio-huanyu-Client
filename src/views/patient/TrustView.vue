@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { specialistVisitLabel } from '@/data/consultationCopy'
 import { useSiteCopy } from '@/i18n/siteCopy'
 const { tx } = useSiteCopy()
 
@@ -308,7 +309,8 @@ function openConsultation() {
                   aria-hidden="true"
                 /></button>
               <Transition name="accordion" @before-enter="faqBeforeEnter" @enter="faqEnter" @after-enter="faqAfterEnter" @before-leave="faqBeforeLeave" @leave="faqLeave">
-                <div v-if="activeFaq === index" :id="`trust-faq-answer-${index}`" class="accordion-panel">
+                <!-- Keep the translated answers available to aria-controls and FAQPage while collapsed. -->
+                <div v-show="activeFaq === index" :id="`trust-faq-answer-${index}`" class="accordion-panel">
                   <p v-html="tx(item.a)"></p>
                 </div>
               </Transition>
@@ -450,7 +452,7 @@ function openConsultation() {
               alt=""
               aria-hidden="true"
             />{{ tx("生成可行性报告") }}</RouterLink
-          ><button class="dark" type="button" @click="openConsultation">{{ tx(" 预约专家面诊 $200起") }}<img
+          ><button class="dark" type="button" @click="openConsultation">{{ tx(specialistVisitLabel) }}<img
               class="cta-icon"
               :src="trustAsset('Icon-10.svg')"
               alt=""

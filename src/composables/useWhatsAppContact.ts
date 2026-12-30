@@ -1,7 +1,6 @@
 import { onMounted, computed, inject, onBeforeUnmount, provide, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useAppStore } from '@/stores/app'
 import { resolveLocale } from '@/i18n/languages'
 import { resolveContactTopic } from '@/data/contactTopics'
 import { publicContacts } from '@/data/publicContacts'
@@ -13,7 +12,7 @@ export const patientContactKey: InjectionKey<ReturnType<typeof providePatientCon
 
 /** One route/i18n watcher per patient shell, rather than one per source-tree node. */
 export function providePatientContact() {
-  const route = useRoute(), { locale } = useI18n(), app = useAppStore()
+  const route = useRoute(), { locale } = useI18n()
   const acquisition = getLeadAcquisition()
   // Simultaneous first clicks in this tab share a short-lived seed until the
   // redirect sets its HttpOnly binding cookie. No user ID goes into a URL.
@@ -34,8 +33,7 @@ export function providePatientContact() {
   const country = shallowRef<string>()
   const landingTopic = shallowRef<string>()
   watch(() => route.query, query => {
-    const language = resolveLocale(query.lang)
-    if (language && language !== app.locale) void app.setLocale(language)
+    // Locale loading and switching are owned by the router before navigation.
     const campaign = readAttribution(query)
     if (campaign) {
       attribution.value = campaign

@@ -11,6 +11,7 @@ import { adaptSourceToMobile } from '@/utils/adaptSourceToMobile'
 import { sourceAtOrigin } from '@/utils/sourceAtOrigin'
 import source from '../../../docs/figma-source/november-revision-2026-11-23/implant/source-tree-2026-11-23.json'
 
+import { infoText } from '@/i18n/patientInfo'
 const { tx, locale } = useSiteCopy()
 const route = useRoute()
 const router = useRouter()
@@ -94,7 +95,9 @@ const anatomyId = id(3629)
 const anatomy = sourceAtOrigin(node(anatomyId))
 const slotNodes = [animationId, filmId]
 const faqHeight = node('4548:7234').y + node('4548:7248').y
-const hideNested = [node('4548:7248').id, ...slotNodes.flatMap(key => node(key).children.map(child => child.id))]
+// The design repeats a five-star graphic on every quote, independent of its source.
+const ratingDecorations = Array.from({ length: 9 }, (_, index) => 4420 + index * 10)
+const hideNested = [3954, 3961, 3968, 3975, ...ratingDecorations].map(id).concat([node('4548:7248').id, ...slotNodes.flatMap(key => node(key).children.map(child => child.id))])
 const texts: Record<string, string> = {
   // Keep the source typography when the whole translated heading replaces
   // its Chinese rich-text runs.
@@ -108,10 +111,15 @@ const texts: Record<string, string> = {
   [id(3885)]: '当一整排牙即将脱落或已经缺失时，无需逐颗种植。把 4 或 6 颗植体固定在骨量最好的位置，再以螺丝固定一排 12–14 颗牙的固定桥。这就是 All-on-4 / All-on-6。植体位置通过 CBCT 扫描和数字化规划确定。',
   [id(3900)]: get(3900).text,
 }
-const displayTexts = computed(() => locale.value === 'zh' ? { ...texts,
+const displayTexts = computed(() => ({
+  ...texts,
+  [id(3764)]: infoText(locale.value, 'film'),
+  [id(4755)]: infoText(locale.value, 'exclusions'),
+  ...(locale.value === 'zh' ? {
   [id(3862)]: texts[id(3862)]!.replace('治疗让划', '治疗计划'),
   [id(3900)]: texts[id(3900)]!.replace('手术当天或次月', '手术当天或次日'),
-} : texts)
+  } : {}),
+}))
 const anchors = Object.fromEntries(Object.entries(sections).map(([name, key]) => [key, name])) as Record<string, Anchor>
 const sectionSources = get(3531).children.filter(layer => layer.visible && layer.id !== topStrip.id).map(layer => {
   const prepared = layer.id === faqId ? {
@@ -131,7 +139,7 @@ const actions: Record<string, HomeSourceAction> = {
   [id(3542)]: { href: uploadPath }, [id(3547)]: { action: 'how-it-works' },
   [id(4399)]: { action: 'consultation' },
   [id(4817)]: { href: uploadPath }, [id(4822)]: { action: 'faq' },
-  [id(4906)]: { href: '/', label: '寰宇云医首页' },
+  [id(4906)]: { href: '/', label: 'Univadoc首页' },
 }
 const width = ref(typeof window === 'undefined' ? 1440 : window.innerWidth)
 const desktop = computed(() => width.value > 900)
@@ -277,6 +285,37 @@ onBeforeUnmount(() => {
 .implant-page { position:relative;width:100%;color:#13202a;background:#fff; }
 .implant-page__header { position:absolute;z-index:12;top:0;left:0;right:0; }
 .implant-page__section { position:relative;scroll-margin-top:68px; }
+/* Clear the four desktop column assignments when the mobile grid has two. */
+.implant-page--mobile :deep([data-figma-node="4542:3567"] > *) {
+  grid-area: auto !important;
+  align-self: stretch !important;
+  justify-content: flex-start !important;
+  height: auto !important;
+  gap: 0 !important;
+}
+.implant-page--mobile :deep([data-figma-node="4542:3567"] > * > *) {
+  padding-inline: 0 !important;
+  justify-content: center !important;
+  text-align: center;
+}
+.implant-page--mobile:not(:lang(zh)) :deep(:is([data-figma-name="Text"],[data-figma-name="Definition Term"],[data-figma-name^="Frame "], [data-figma-name="Heading 4"]):has(> .home-source-node--text)) {
+  width: fit-content !important;
+  padding-inline: 0 !important;
+  flex-wrap: nowrap !important;
+}
+.implant-page--mobile:not(:lang(zh)) :deep([data-figma-name="Text"]:has(> .home-source-node--text:only-child)) {
+  padding-inline: 10px !important;
+}
+/* Keep each value intact even when fallback fonts have wider digits. */
+.implant-page:not(:lang(zh)) :deep(:is([data-figma-node="4542:3570"],[data-figma-node="4542:3575"],[data-figma-node="4542:3580"],[data-figma-node="4542:3585"])) {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  text-align: center !important;
+}
+.implant-page:not(:lang(zh)):not(.implant-page--mobile) :deep([data-figma-node="4542:3567"] > * > :first-child > .home-source-node--text) {
+  left: 0 !important;
+  width: 100% !important;
+}
 .implant-page__section :deep([data-implant-motion]) { isolation:isolate; }
 .implant-page__section :deep([data-implant-motion][data-motion-seen]) { transition:opacity .75s ease,translate .75s cubic-bezier(.2,.75,.25,1); }
 .implant-page__section :deep([data-implant-motion][data-motion-seen="false"]) { opacity:0;translate:0 36px; }
@@ -312,4 +351,10 @@ onBeforeUnmount(() => {
 .implant-page--mobile .implant-page__back { min-height:64px; }
 .implant-page--mobile .implant-page__back-track { min-height:64px; }
 @media (prefers-reduced-motion:reduce) { .implant-page__section :deep([data-implant-motion][data-motion-seen]) { opacity:1;translate:none;transition:none; }.implant-page__section :deep([data-implant-motion]::before) { animation:none;transition:none;transform:none; } }
+.implant-page--mobile:not(:lang(zh)) :deep(:is([data-figma-node="4542:3541"],[data-figma-node="4542:4816"])) {
+  align-items: stretch !important;
+}
+.implant-page--mobile:not(:lang(zh)) :deep(:is([data-figma-node="4542:3541"],[data-figma-node="4542:4816"]) > *) {
+  height: auto !important; min-height: 50px; justify-content: center; text-align: center;
+}
 </style>

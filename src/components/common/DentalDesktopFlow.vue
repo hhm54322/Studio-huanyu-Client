@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PatientConsent from '@/components/common/PatientConsent.vue'
+const hasConsent = defineModel<boolean>('consent', { required: true })
 import { useSiteCopy } from '@/i18n/siteCopy'
 const { tx, localized, locale } = useSiteCopy()
 
@@ -186,13 +188,16 @@ const attributes = computed(() => {
     if (arrow) result[arrow.id] = { class: 'dental-live-arrow' }
   })
   sortNodes.forEach((id, index) => { result[id] = { 'aria-pressed': props.sort === sorts[index] } })
-  result['2294:8114'] = { disabled: props.status === 'submitting' || props.submitted, 'aria-busy': props.status === 'submitting' }
+  result['2294:8114'] = { disabled: !hasConsent.value || props.status === 'submitting' || props.submitted, 'aria-busy': props.status === 'submitting' }
   result['2294:8078'] = { class: 'dental-live-picker', 'data-upload-state': props.status }
   return result
 })
 const sorts = ['recommended', 'experience', 'rating', 'price'] as const
 const sortNodes = ['2294:7047', '2294:7049', '2294:7051', '2294:7053']
 const paint = (id: string) => dentalNode(id).css.split('position:absolute;')[0]!.split('\n').filter(line => /^(?:border|background|box-shadow)/.test(line.trim())).join(';')
+// The source gap is 48px. Leave space for a second line of consent links
+// in longer locales, using the existing space below the upload action.
+const consentOffset = 24
 const styles = computed(() => {
   const backgrounds = dentalDescendants(source.value).filter(node => node.width === 1440 && (node.name === 'Footer' || node.name === 'Section' && node.y === 0 && node.css.includes('url(')))
   const result: Record<string, string> = figmaFullBleedStyles(source.value, props.width, backgrounds.map(node => node.id))
@@ -238,6 +243,8 @@ const styles = computed(() => {
     })
   }
   if (props.step === 3) {
+    result['2294:8071'] = 'overflow:visible;'
+    result['2294:8114'] = 'margin-top:' + consentOffset + 'px;'
     if (props.form.budget) result['2294:8095'] = 'visibility:hidden;'
     if (props.form.visitTime) result['2294:8103'] = 'visibility:hidden;'
     if (props.form.notes) result['2294:8113'] = 'visibility:hidden;'
@@ -263,20 +270,21 @@ function activate(action: string) {
   else if (action.startsWith('sort:')) emit('sort', action.slice(5) as 'recommended' | 'experience' | 'rating' | 'price')
   else if (action === 'filter') emit('filter')
   else if (action === 'reset') { emit('reset'); emit('sort', 'recommended') }
-  else if (action === 'submit' && props.status !== 'submitting' && !props.submitted) emit('submit')
+  else if (action === 'submit' && hasConsent.value && props.status !== 'submitting' && !props.submitted) emit('submit')
   else if (action === 'consultation') emit('consultation')
 }
 function filterChanged(key: keyof Filters, event: Event) { emit('update-filter', key, (event.target as HTMLSelectElement).value) }
 function formChanged(key: 'budget' | 'visitTime' | 'notes', event: Event) { emit('update-form', key, (event.target as HTMLInputElement).value) }
 const typography = (id: string) => dentalNode(id).css.split('\n').filter(line => /^(?:color:|font-|line-height:|letter-spacing:|text-align:)/.test(line.trim())).join(';')
 const controlStyle = (frame: string, text: string, value: string) => `${typography(text)};${dentalNode(frame).layoutCss?.split('\n').filter(line => /^padding:/.test(line.trim())).join(';')};color:${value ? '#0F172A' : 'transparent'};`
-const feedbackStyle = computed(() => `${typography('2294:8115')};color:${props.status === 'error' ? '#DD6B20' : '#1E3A5F'};top:${dentalNode('2294:8114').y + dentalNode('2294:8114').height + 24}px;`)
+const feedbackStyle = computed(() => `${typography('2294:8115')};color:${props.status === 'error' ? '#DD6B20' : '#1E3A5F'};top:${dentalNode('2294:8114').y + dentalNode('2294:8114').height + consentOffset + 24}px;`)
 const feedback = computed(() => props.error || (props.status === 'submitting' ? '正在安全上传资料…' : props.status === 'success' ? '资料已记录，顾问会尽快与你联系。' : props.status === 'ready' ? `已选择 ${props.files.length} 个文件，可提交评估。` : ''))
 </script>
 <template>
   <div ref="root" class="dental-desktop-flow" :data-dental-step="step">
     <DentalSourceCanvas :key="step" :node="source" :width="width" :height="canvasHeight" :actions="actions" :texts="texts" :attributes="attributes" :styles="styles" :hidden="hidden" @activate="activate">
       <template #after="{ node }">
+        <PatientConsent v-if="step === 3 && node.id === '2294:8071'" v-model="hasConsent" class="dental-upload-consent" />
         <span v-if="localized && step === 2 && node.id === '2294:7036'" class="dental-localized-filter-label">{{ tx('筛选') }}</span>
         <template v-for="project in projects" :key="project.id">
           <div v-if="!project.detail && node.id === project.content.id" :id="`dental-details-${project.data.id}`" class="dental-live-detail dental-added-detail" :aria-hidden="!project.expanded" :style="{ top: `${project.summaryHeight}px`, height: `${project.expanded ? project.extraHeight : 0}px` }">
@@ -307,6 +315,8 @@ const feedback = computed(() => props.error || (props.status === 'submitting' ? 
 </template>
 <style scoped>
 .dental-desktop-flow { width:100%; }
+.dental-upload-consent { position:absolute; inset:100% 0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:3px 8px; margin:0; padding:6px 0; font-size:14px; line-height:18px; }
+.dental-upload-consent :deep(label) { margin:0; }
 .dental-desktop-flow :deep(:is([data-figma-node="2294:6989"],[data-figma-node="2294:6995"],[data-figma-node="2294:7001"],[data-figma-node="2294:8055"],[data-figma-node="2294:8061"],[data-figma-node="2294:8067"])) { width:40px!important; height:40px!important; min-width:40px!important; max-width:40px!important; flex:none!important; border-radius:50%!important; }
 .dental-desktop-flow :deep(:is([data-figma-node="2294:6990"],[data-figma-node="2294:6996"],[data-figma-node="2294:7002"],[data-figma-node="2294:8056"],[data-figma-node="2294:8062"],[data-figma-node="2294:8068"])) { left:50%!important; transform:translateX(-50%)!important; }
 .dental-floating-action { position:fixed; left:50%; z-index:45; transform-origin:top center; font-family:'PingFang SC',sans-serif; -webkit-font-smoothing:antialiased; }

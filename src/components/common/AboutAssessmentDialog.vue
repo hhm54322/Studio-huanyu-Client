@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PatientConsent from '@/components/common/PatientConsent.vue'
+const hasConsent = ref(false)
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSiteCopy } from '@/i18n/siteCopy'
@@ -32,6 +34,7 @@ watch(
   async (open) => {
     await nextTick()
     if (open) {
+      hasConsent.value = false
       trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
       dialog.value?.showModal()
     } else {
@@ -45,6 +48,7 @@ function choose(event: Event) {
   files.value = Array.from(input.files || [])
 }
 async function submit() {
+  if (!hasConsent.value) return
   if (!name.value.trim() || !contact.value.trim()) return
   setAboutAssessmentDraft({
     name: name.value.trim(),
@@ -114,7 +118,8 @@ onBeforeUnmount(() => dialog.value?.close())
                 :aria-label="tx(text('5113:151'))"
                 @change="choose" /></span
           ></label>
-          <button class="about-assessment__submit" type="submit" data-figma-node="5113:160">
+          <PatientConsent v-model="hasConsent" />
+          <button class="about-assessment__submit" :disabled="!hasConsent" type="submit" data-figma-node="5113:160">
             {{ tx(text('5113:161'))
             }}<img src="/images/figma/about-2026-12-03/node-5113-162.svg" alt="" />
           </button>

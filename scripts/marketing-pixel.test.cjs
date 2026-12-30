@@ -6,6 +6,10 @@ const fs = require('node:fs')
 const code = ts.transpileModule(fs.readFileSync('src/utils/marketingPixel.ts','utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
 }).outputText
+const language = { exports: {} }
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/i18n/languages.ts','utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+}).outputText, language)
 function fixture(referrer = '') {
   const scripts = [], listeners = {}
   class Element {
@@ -14,25 +18,25 @@ function fixture(referrer = '') {
   }
   const env = {
     exports: {}, URL, window: {}, Element,
-    require: () => ({seoPublicPaths:['/', '/about', '/dental-implant', '/report']}),
+    require: name => name === '@/i18n/languages' ? language.exports : ({seoPublicPaths:['/', '/about', '/dental-implant', '/report']}),
     document: {referrer, createElement: () => ({}), head:{appendChild: s => scripts.push(s)},
       addEventListener: (name, fn) => { listeners[name] = fn }}
   }
   vm.runInNewContext(code, env)
   return {
     scripts,
-    go(path) { env.location = new URL(path,'https://www.huanyumedical.com'); env.exports.trackMarketingPage() },
+    go(path) { env.location = new URL(path,'https://www.univadoc.com'); env.exports.trackMarketingPage() },
     click(origin) { listeners.click({isTrusted:true,type:'click',button:0,target:new Element(origin)}) },
     calls() { return Array.from(env.window.fbq.queue, args => Array.from(args)) }
   }
 }
 test('one init, no language duplicates, no event parameters, only implant WhatsApp clicks', () => {
   const f = fixture()
-  f.go('/'); f.click('https://www.huanyumedical.com/go/wa')
-  f.go('/dental-implant?fbclid=Ab_123')
-  f.go('/dental-implant?lang=zh')
-  f.click('https://wa.me.invalid'); f.click('https://www.huanyumedical.com/go/wa')
-  f.go('/about'); f.click('https://www.huanyumedical.com/go/wa')
+  f.go('/en/'); f.click('https://www.univadoc.com/go/wa')
+  f.go('/en/dental-implant?fbclid=Ab_123')
+  f.go('/zh/dental-implant')
+  f.click('https://wa.me.invalid'); f.click('https://www.univadoc.com/go/wa')
+  f.go('/id/about'); f.click('https://www.univadoc.com/go/wa')
   assert.equal(f.scripts.length,1)
   assert.deepEqual(f.calls(), [
     ['set','autoConfig',false,'1893648941832194'], ['init','1893648941832194'],
@@ -41,9 +45,9 @@ test('one init, no language duplicates, no event parameters, only implant WhatsA
 })
 test('no initial script for sensitive URLs or a private referrer', () => {
   const f = fixture()
-  for (const path of ['/hospital','/report','/professional-report','/?token=x','/dental-implant?age=18','/dental-implant?submissionNo=x']) f.go(path)
+  for (const path of ['/en/report','/ms/?token=x','/hospital','/report','/professional-report','/?token=x','/dental-implant?age=18','/dental-implant?submissionNo=x']) f.go(path)
   assert.equal(f.scripts.length,0)
-  const g = fixture('https://www.huanyumedical.com/report?token=x')
+  const g = fixture('https://www.univadoc.com/report?token=x')
   g.go('/dental-implant')
   assert.equal(g.scripts.length,0)
 })

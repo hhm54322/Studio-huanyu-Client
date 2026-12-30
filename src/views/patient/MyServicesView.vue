@@ -97,7 +97,7 @@ async function logout() {
   await refresh()
 }
 function download(number: string, lines: string[]) {
-  const url = URL.createObjectURL(new Blob(['\ufeff', '寰宇云医\n', number, '\n', lines.join('\n')], {type:'text/plain;charset=utf-8'}))
+  const url = URL.createObjectURL(new Blob(['\ufeff', 'Univadoc\n', number, '\n', lines.join('\n')], {type:'text/plain;charset=utf-8'}))
   const a = document.createElement('a')
   a.href = url
   a.download = `${number}.txt`

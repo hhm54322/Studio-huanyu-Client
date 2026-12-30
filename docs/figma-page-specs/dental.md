@@ -2,6 +2,13 @@
 
 # 牙科服务 · 项目选择与城市医生匹配
 
+## 2026-12-30 牙科统计翻译复查
+
+- 08:59 UTC 同会话 IAB 2、标签 1 已读 Design / Layers / Properties（文件 s6gMozOqPBJFujindYruwb，入口 5522:2888）。本次仅复查“修改”页项目选择帧 `4542:5518` 的 `4542:5529`，不使用入口帧作为牙科来源。
+- 实施源 `goal-before.fig` 至第 29 份导出，统计条随既有视频改到 y877，四个文字节点 `4542:5533 / 5537 / 5543 / 5552` 无变化。第 28 至 29 份的 157 个范围含依赖未变化。见 `artifacts/muse30/29-{70c8cc4270,union,during}.json`。数字 40px/600，标签 16px/400，行高 40px，原色与图标不动。保留原有四个值与含义，仅按页面语种显示文字。
+
+- 本地复测保留 40px 数字行框。说明文字 16px 配 24px 行高，与数字共用基线，避免两个不同字号的 40px 行框将整排推至 48px。四组内容在 1216px 内容区内居中，保持 32px 间距。五语桌面及手机截图见 `artifacts/muse30/numbers/metrics-final.png`，布局数据见 `geometry-final.log`。
+
 ## 2026-12-01 牙科介绍视频
 
 - 同会话 IAB 2 连接 Figma 后在现有源标签 17 的 Dev Mode 读取 `5070:965`。实施前 `(61).fig` 与 `goal-before.fig` 对照确认：`4542:5518` 第一页添加视频封面，`4542:5553` 牙齿扫描层隐藏；第二、三步的源帧 `2294:6971 / 2294:8037` 保持其既有布局。交付 `(62).fig` 导出于 2026-12-01T07:24:05.311Z，SHA-256 `976ee17cddd301c2753b8cddee67f59fa6d48504685e0a03a63114c3876547e9`，四个相关范围 unchanged。证据见 `artifacts/dental-video-20261201/` 中的连接、Inspect 及源比较报告。
@@ -431,3 +438,7 @@ artifacts/dec26/layout.log 和 multi{1440,390}{zh,en,id,ms,pt}{1,2,3}.png 记录
 ### 2026-12-26 五语操作按钮高度复核
 
 IAB 2 / tab 1，13:45:45Z，session 01a278b5-247f-74d1-b439-3cf4fc81d4f6，Design / Layers / Properties 已核验。2294:6971 见 artifacts/figma-source-gate/buttons-before.json，差异仍仅根节点。2294:7098 的两项操作 7099、7101 沿用中文 42px，间隔 8px。2294:7209 和 4542:5846 悬浮操作保留源高度 48px，文字 24px 行高，两侧 24px，图标 20px，间隔 8px。非中文按单行所需宽度居中。Chrome 1642×901，五语卡片和悬浮操作检查记录见 artifacts/dec26/button-results.log，截图 btn{en,zh,id,ms,pt}.png 和 next{en,zh,id,ms,pt}.png。
+
+### 2026-12-30 多语言布局复核
+
+三步工作区的项目卡和并排操作采用同一行高。 核对范围与本地证据见[五语布局记录](site-i18n.md#2026-12-30-逐页五语布局核对)。

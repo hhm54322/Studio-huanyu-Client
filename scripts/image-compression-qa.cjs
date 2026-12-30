@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const { chromium } = require('/tmp/huanyu-visual-qa-tools/node_modules/playwright')
 const sharp = require('/tmp/huanyu-visual-qa-tools/node_modules/sharp')
 
-const base = process.env.HUANYU_QA_URL || 'https://www.huanyumedical.com'
+const base = process.env.HUANYU_QA_URL || 'https://www.univadoc.com'
 const output = path.resolve('docs/figma-verification/image-compression-2026-09-30')
 const routes = ['/', '/about', '/why-china', '/hospitals', '/cases', '/diseases-technologies', '/dental', '/steps', '/cost', '/insurance', '/trust', '/report']
 async function main() {

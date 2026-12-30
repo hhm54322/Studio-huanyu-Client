@@ -216,3 +216,7 @@ The current official export and live Design node `190:5550` retain the matcher h
 ## 2026-12-01 手机布局复测
 
 - 案例卡的姓名与摘要容器随外语增高，头像保持原比例。使用源节点 `4342:1210`。六个病例详情及智能匹配按五语复测，证据见 `artifacts/mobile-audit-20261201/source-cases.json` 与 `artifacts/mobile-audit-20261201/verify-states-final/`。
+
+### 2026-12-30 多语言布局复核
+
+4342:1240 同排筛选操作共用可用行高。 核对范围与本地证据见[五语布局记录](site-i18n.md#2026-12-30-逐页五语布局核对)。

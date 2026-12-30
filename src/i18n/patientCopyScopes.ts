@@ -1,7 +1,7 @@
 // Both the build-time splitter and runtime loader use this route inventory.
 // Keep all optional dialogs/details reachable from a page in that page's pack.
 export const patientCopyViews: Record<string, string> = {
-  home: 'HomeView', 'why-china': 'WhyChinaView', trust: 'TrustView',
+  contact: 'PatientInfoView', home: 'HomeView', 'why-china': 'WhyChinaView', trust: 'TrustView',
   insurance: 'InsuranceView', hospitals: 'HospitalView', doctors: 'PhysicianView',
   report: 'ReportView', 'professional-report': 'ProfessionalReportView', 'my-services': 'MyServicesView', cases: 'CaseView', dental: 'DentalView',
   'dental-doctor': 'DentalDoctorView', 'dental-implant-detail': 'DentalImplantView', 'dental-implant': 'ImplantLandingView', 'diseases-technologies': 'DiseaseTechnologyView',

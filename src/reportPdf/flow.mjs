@@ -148,7 +148,7 @@ function reference(text) {
     const url = new URL(match[0])
     if (!url.username && !url.password && !url.port &&
       ((url.hostname === 'ft.shdingzhidental.com' && /^\/zj-yczz\/(326|327|329)\.html$/.test(url.pathname) && !url.search && !url.hash) ||
-       (url.hostname === 'huanyumedical.com' && /^\/dental\/doctors\/(che-yinglin|wan-qiancheng|zheng-rui|huang-jianrong|li-teng|jiang-gang)$/.test(url.pathname) && url.search === '?lang=zh' && !url.hash) ||
+       (['www.univadoc.com', 'univadoc.com', 'huanyumedical.com'].includes(url.hostname) && /^\/dental\/doctors\/(che-yinglin|wan-qiancheng|zheng-rui|huang-jianrong|li-teng|jiang-gang)$/.test(url.pathname) && url.search === '?lang=zh' && !url.hash) ||
        ['www.jiahui.com','casadental.com.sg','drjameswilson.co.uk','drstoute.com','www.bjcancer.org.cn','www.londonspine.com','en.z2hospital.com','qd3y.cn','summitks.com','osshealth.com','www.ramsayhealth.co.uk',
         'www.singhealth.com.sg','doi.org','hje.org.uk','scottishmedicines.org.uk','www.ahslyy.com.cn','english.pkuph.cn','muhn.edu.cn','www.spirehealthcare.com','www.nice.org.uk','www.newvictoria.co.uk','toothi.co.uk','www.moh.gov.sg'].includes(url.hostname) ||
       /(?:^|\.)(?:gov\.cn|edu\.cn|cicams\.ac\.cn|shca\.org\.cn|cancer\.gov|qst\.go\.jp|osaka-himak\.or\.jp)$/.test(url.hostname))) return url.href

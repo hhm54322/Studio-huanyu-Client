@@ -161,3 +161,7 @@ The complete, ordered source inventory is stored in `docs/figma-source/insurance
 ## 2026-12-01 手机布局复测
 
 - 报销条件展开后允许较长单词在容器内折行。对比了展开分支 `419:943`，来源见 `artifacts/mobile-audit-20261201/source-insurance.json`；五语路径、条件、常见问题和评估界面见 `artifacts/mobile-audit-20261201/verify-states-final/`。
+
+### 2026-12-30 多语言布局复核
+
+方案与路径卡按行等高，窄屏对照表按完整词宽排版。 核对范围与本地证据见[五语布局记录](site-i18n.md#2026-12-30-逐页五语布局核对)。

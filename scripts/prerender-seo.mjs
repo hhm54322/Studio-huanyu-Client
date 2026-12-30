@@ -2,6 +2,7 @@
 // analytics, APIs or patient data are involved in generating public HTML.
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import sharp from 'sharp'
 import { chromium } from 'playwright-core'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, unlinkSync, existsSync } from 'node:fs'
@@ -17,7 +18,9 @@ for (const [key, file] of Object.entries(map.pages)) {
   const html = read(file)
   const canonical = new URL(html.match(/rel="canonical" href="([^"]+)"/)[1])
   if (canonical.pathname + canonical.search === key) {
-    entries.set(key, { file, title: html.match(/<title>(.*?)<\/title>/)[1].split(' | ')[0] })
+    const schema = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1])
+    const organization = schema['@graph'].find(item => item['@type'] === 'Organization')
+    entries.set(key, { file, organization, title: html.match(/<title>(.*?)<\/title>/)[1].split(' | ')[0] })
   }
 }
 const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -43,14 +46,14 @@ function extract() {
     const url = new URL(img.src, location.href)
     if (url.origin === location.origin && /^\/(images|static-assets)\//.test(url.pathname)
       && img.alt.trim() && !/^Univadoc/i.test(img.alt) && !img.closest('header,footer,nav') && (img.width >= 100 || img.id === 'clinicImg')) {
-      images.set(url.pathname, img.alt)
+      images.set(url.pathname, [img.alt])
     }
   }
   const clinic = main.querySelector('#clinicImg')?.getAttribute('src')
   const faq = document.getElementById('patient-faq-schema')?.textContent
   const nav = [...main.querySelectorAll('a[href]')].map(a => new URL(a.href))
     .filter(u => u.origin === location.origin).map(u => u.pathname)
-  main.querySelectorAll('h1,header,footer,nav,aside,script,style,form,input,select,textarea,[role=dialog],[data-source-footer-placeholder],.implant-faq,[aria-controls*="-answer-"],[id^="trust-answer-"]').forEach(el => el.remove())
+  main.querySelectorAll('h1,header,footer,nav,aside,script,style,form,input,select,textarea,[role=dialog],[data-source-footer-placeholder],.implant-faq,[aria-controls*="-answer-"],[id^="trust-answer-"],[id^="insurance-faq-answer-"]').forEach(el => el.remove())
   // Exclude sidebar links and standalone action captions. Keep headings
   // that use buttons to open details, e.g. the news article titles.
   main.querySelectorAll('button,a').forEach(el => {
@@ -62,8 +65,12 @@ function extract() {
 
 function render(key, data) {
   const { heading, lines, images, faq, nav } = data
-  const [path, lang] = key.split('?lang=')
-  assert(heading && lines.join('').length > 120, 'Incomplete page ' + key)
+  const lang = key.split('/')[1], path = key.slice(3)
+  // Contact links are serialized separately. Verify both paragraphs and the subheading.
+  const complete = path === '/contact'
+    ? lines.length >= 3 && lines.some(([,level]) => level === 2) && nav.includes('/go/wa')
+    : lines.join('').length > 120
+  assert(heading && complete, 'Incomplete page ' + key)
   let body = '<main><article><h1>' + escape(heading) + '</h1>'
   let section = false
   for (const [line, level] of lines) {
@@ -80,35 +87,54 @@ function render(key, data) {
   if (faq) for (const question of JSON.parse(faq).mainEntity) {
     body += `<section><h2>${escape(question.name)}</h2><p>${escape(question.acceptedAnswer.text)}</p></section>`
   }
-  for (const [src, alt] of images) {
-    body += `<img loading="lazy" decoding="async" src="${escape(src)}" alt="${escape(alt)}">`
+  for (const [src, [alt, width, height]] of images) {
+    body += `<img loading="lazy" decoding="async" width="${width}" height="${height}" src="${escape(src)}" alt="${escape(alt)}">`
   }
   body += '</article><nav><ul>'
-  const paths = [...entries.keys()].filter(k => k.endsWith('='+lang)).map(k => k.split('?')[0])
+  const paths = [...entries.keys()].filter(k => k.startsWith('/'+lang+'/')).map(k => k.slice(3))
   const related = paths.filter(p => {
     if (p === path) return false
-    if (p === '/' || nav.includes(p)) return true
+    if (p === '/' || nav.includes('/' + lang + p)) return true
     if (path === '/') return !p.slice(1).includes('/')
     if (path === '/steps' || path === '/trust' || path.startsWith('/guides/')) return p.startsWith('/guides/') || p.startsWith('/steps')
     if (path.startsWith('/dental') || path === '/doctors') return p.startsWith('/dental')
     return ['/doctors','/hospitals','/steps','/trust'].includes(p)
   })
   for (const route of related) {
-    const href = route + '?lang=' + lang
+    const href = '/' + lang + route
     body += `<li><a href="${escape(href)}">${entries.get(href).title}</a></li>`
   }
-  return body + '</ul></nav></main>'
+  // Only public, fixed contact details. Never serialize acquisition/session data.
+  const organization = entries.get(key).organization
+  const query = new URLSearchParams({ src: path === '/dental-implant' ? 'landing' : 'site',
+    page: path === '/' ? 'patient-home' : 'patient-' + path.slice(1).replaceAll('/', '-'),
+    entry: 'static-footer', lang, contact_path: path, channel: 'unknown' })
+  return body + '</ul></nav><footer><a href="mailto:' + escape(organization.email) + '">' + escape(organization.email) +
+    '</a> · <a href="tel:' + escape(organization.telephone) + '">' + escape(organization.telephone) +
+    '</a> · <a href="/go/wa?' + escape(query.toString()) + `">WhatsApp</a><span>© ${escape(organization.legalName)} / Univadoc</span></footer></main>`
 }
 
+const imageSizes = new Map()
 async function build(page, key, file) {
   await page.goto(origin + key, { waitUntil: 'domcontentloaded' })
   await page.waitForSelector('html[data-huanyu-app-ready=true] main h1', { state: 'attached', timeout: 20000 })
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
   const data = await page.evaluate(extract)
+  // Image requests are blocked in the prerender browser. Use the source
+  // dimensions, including EXIF orientation, to reserve the correct aspect ratio.
+  for (const [src, values] of data.images) {
+    const path = resolve(root, '.' + decodeURIComponent(src))
+    assert(path.startsWith(root + sep))
+    if (!imageSizes.has(src)) imageSizes.set(src, sharp(path).metadata())
+    const metadata = await imageSizes.get(src)
+    const { width, height } = metadata.autoOrient || metadata
+    assert(width && height, src)
+    values.push(width, height)
+  }
   const body = render(key, data)
   let head = '<noscript><style>#huanyu-boot{display:none}#app main{max-width:72ch;margin:auto;padding:1rem;font:1rem/1.6 system-ui}#app img{max-width:100%;height:auto}</style></noscript>'
   if (data.faq) head += `<script type="application/ld+json" id="patient-faq-schema">${data.faq}</script>`
-  if (key.startsWith('/dental-implant?')) {
+  if (key.slice(3) === '/dental-implant') {
     assert(data.images.some(([src]) => src === data.clinic), 'Missing clinic image')
     head += `<link rel="preload" as="image" fetchpriority="high" href="${escape(data.clinic)}">`
   }

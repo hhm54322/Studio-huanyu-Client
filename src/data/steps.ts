@@ -28,7 +28,7 @@ export const stepsData: StepData[] = [
     subtitle: 'Confirm Plan & Visa',
     icon: 'FileText',
     content:
-      '确认治疗方案和费用明细 → 签署知情同意书 → 医院出具医疗邀请函 → 寰宇云医协助签证申请（M字医疗签证）',
+      '确认治疗方案和费用明细 → 签署知情同意书 → 医院出具医疗邀请函 → Univadoc协助签证申请（M字医疗签证）',
     time: '3-7天',
     cost: '签证费自理（各国不同，约$100-$200）',
     actions: ['确认方案', '签署同意书', '医疗邀请函', '签证申请'],
@@ -39,7 +39,7 @@ export const stepsData: StepData[] = [
     subtitle: 'Travel Arrangement',
     icon: 'Plane',
     content:
-      '预订机票（寰宇云医可协助查询优惠航班）→ 预订医院附近住宿（推荐合作酒店/公寓）→ 安排机场接送（专车服务）→ 准备行前资料包（医院地图、联系人、注意事项）',
+      '预订机票（Univadoc可协助查询优惠航班）→ 预订医院附近住宿（推荐合作酒店/公寓）→ 安排机场接送（专车服务）→ 准备行前资料包（医院地图、联系人、注意事项）',
     time: '出发前1-2周',
     cost: '机票+住宿自理',
     actions: ['预订机票', '预订住宿', '机场接送', '行前资料包'],

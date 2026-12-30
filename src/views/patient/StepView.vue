@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useSiteCopy } from '@/i18n/siteCopy'
+import { useCompactLabel } from '@/i18n/compactLabels'
+const shortLabel = useCompactLabel()
 const { tx } = useSiteCopy()
 
 import { onBeforeUnmount, onMounted, ref } from 'vue'
@@ -53,6 +55,13 @@ const exactNodes = new Map([travelSource.root, aftercareSource.root].flatMap(nod
 const exactTravelCards = ['204:5836', '204:5828', '204:5851', '204:5859', '204:5867'].map(id => sourceAtOrigin(exactNodes.get(id)!))
 const exactAfterCards = ['204:6028', '204:6045'].map(id => sourceAtOrigin(exactNodes.get(id)!))
 const localizedCardHeights=ref<Record<string,number>>({})
+// The design uses two fixed tracks. Both source cards in a row must
+// reserve the taller translation, including the painted background.
+function rowHeight(cards: HomeSourceNodeData[], index: number) {
+  const start = index - index % 2
+  return Math.max(...cards.slice(start, start + 2).map(card =>
+    Math.max(card.height, localizedCardHeights.value[card.id] || 0)))
+}
 const sourceBaselineNodes = [...exactNodes.values()].filter(node => node.textLines).map(node => node.id)
 const sourceAttributes = Object.fromEntries(['204:5833', '204:5842', '204:5856', '204:5864', '204:5873', '204:6036', '204:6050'].map(id => [id, { role: 'heading', 'aria-level': 4 }]))
 const sourceActions: Record<string, HomeSourceAction> = {
@@ -68,14 +77,14 @@ const sourceActions: Record<string, HomeSourceAction> = {
 
     <nav class="phase-nav" :aria-label="tx('流程阶段')"><div class="hy-container"><a v-for="phase in phaseSections" :key="phase.id" :href="`#${phase.id}`"><b>{{ tx(phase.no) }}</b><span><strong>{{ tx(phase.label) }}</strong><small>{{ tx(phase.title) }}</small></span></a></div></nav>
 
-    <section id="before" class="hy-section journey-section"><div class="hy-container"><SectionHeading kicker="01 · BEFORE TRAVEL" :title="tx('从咨询到赴华，先把决策做清楚')" :description="tx('每一步都标注核心事项、参考时间与费用说明，方便患者和家属提前准备。')" /><div class="journey-list"><article v-for="(step, index) in stepsData" :key="step.number" data-reveal><div class="journey-index"><span>{{ tx(step.number) }}</span><i /></div><div class="journey-icon"><component :is="iconMap[step.icon] || FileText" /></div><div class="journey-main"><small>{{ tx(step.subtitle) }}</small><h2>{{ tx(step.title) }}</h2><p>{{ tx(step.content) }}</p><div class="journey-actions"><span v-for="action in step.actions" :key="action"><Check class="h-3.5 w-3.5" />{{ tx(action) }}</span></div></div><aside><span><Clock3 class="h-4 w-4" /><i><small>{{ tx("参考时间") }}</small>{{ tx(step.time) }}</i></span><span><Banknote class="h-4 w-4" /><i><small>{{ tx("费用说明") }}</small>{{ tx(step.cost) }}</i></span></aside></article></div></div></section>
+    <section id="before" class="hy-section journey-section"><div class="hy-container"><SectionHeading kicker="01 · BEFORE TRAVEL" :title="tx('从咨询到赴华，先把决策做清楚')" :description="tx('每一步都标注核心事项、参考时间与费用说明，方便患者和家属提前准备。')" /><div class="journey-list"><article v-for="(step, index) in stepsData" :key="step.number" data-reveal><div class="journey-index"><span>{{ tx(step.number) }}</span><i /></div><div class="journey-icon"><component :is="iconMap[step.icon] || FileText" /></div><div class="journey-main"><small>{{ tx(step.subtitle) }}</small><h2>{{ tx(step.title) }}</h2><p>{{ tx(step.content) }}</p><div class="journey-actions"><span v-for="action in step.actions" :key="action" :title="tx(action)"><Check class="h-3.5 w-3.5" />{{ shortLabel(action) }}</span></div></div><aside><span><Clock3 class="h-4 w-4" /><i><small>{{ tx("参考时间") }}</small>{{ tx(step.time) }}</i></span><span><Banknote class="h-4 w-4" /><i><small>{{ tx("费用说明") }}</small>{{ tx(step.cost) }}</i></span></aside></article></div></div></section>
 
     <section id="travel" ref="toolkit" class="toolkit-stages" :style="{ '--toolkit-card-scale': cardScale }">
       <div class="hy-container toolkit-stages__layout">
         <div class="toolkit-stage__copy"><h2>{{ tx("来华就医全流程") }}<br />{{ tx("工具包") }}</h2><p>{{ tx("确认来华就医，获取全套办理模板、清单与流程指引") }}</p></div>
         <div class="toolkit-stages__content">
-          <section class="toolkit-stage-panel"><header class="toolkit-stage__heading"><h3>{{ tx("02 出行中 · 落地办理工具") }}</h3><p>{{ tx("确认来华，办理入境、药品、陪护等手续") }}</p></header><div class="toolkit-stage__cards"><article v-for="(tool, index) in travelTools" :key="tool.title" :class="{ 'toolkit-stage__card--visa': tool.title === '签证申请清单', 'toolkit-stage__card--source': desktopArticle }" :style="desktopArticle ? { height: `${Math.max(exactTravelCards[index]!.height,localizedCardHeights[exactTravelCards[index]!.id]||0) * cardScale}px` } : undefined" data-reveal><HomeSourceNode v-if="desktopArticle" :node="exactTravelCards[index]!" root @layout="localizedCardHeights[exactTravelCards[index]!.id]=$event" :actions="sourceActions" :attributes="sourceAttributes" :baseline-nodes="sourceBaselineNodes" /><template v-else><img class="toolkit-stage__icon" :src="tool.icon" alt="" /><div class="toolkit-stage__card-copy"><h4>{{ tx(tool.title) }}</h4><p>{{ tx(tool.copy) }}</p><RouterLink v-if="tool.action && tool.path" :to="tool.path">{{ tx("阅读全文 ") }}<img src="/images/figma/steps-toolkit-arrow.svg" alt="" /></RouterLink></div></template></article></div></section>
-          <section id="after" class="toolkit-stage-panel toolkit-stage-panel--after"><header class="toolkit-stage__heading"><h3>{{ tx("03 在华&回国 · 就诊随访工具") }}</h3><p>{{ tx("抵达中国就诊，出院回国后的资料与远程服务") }}</p></header><div class="toolkit-stage__cards"><article v-for="(tool, index) in afterTools" :key="tool.title" :class="{ 'toolkit-stage__card--source': desktopArticle }" :style="desktopArticle ? { height: `${Math.max(exactAfterCards[index]!.height,localizedCardHeights[exactAfterCards[index]!.id]||0) * cardScale}px` } : undefined" data-reveal><HomeSourceNode v-if="desktopArticle" :node="exactAfterCards[index]!" root @layout="localizedCardHeights[exactAfterCards[index]!.id]=$event" :actions="sourceActions" :attributes="sourceAttributes" :baseline-nodes="sourceBaselineNodes" /><template v-else><img class="toolkit-stage__icon" :src="tool.icon" alt="" /><div class="toolkit-stage__card-copy"><h4>{{ tx(tool.title) }}</h4><p>{{ tx(tool.copy) }}</p><RouterLink v-if="tool.action && tool.path" :to="tool.path">{{ tx("阅读全文 ") }}<img src="/images/figma/steps-toolkit-arrow.svg" alt="" /></RouterLink></div></template></article></div></section>
+          <section class="toolkit-stage-panel"><header class="toolkit-stage__heading"><h3>{{ tx("02 出行中 · 落地办理工具") }}</h3><p>{{ tx("确认来华，办理入境、药品、陪护等手续") }}</p></header><div class="toolkit-stage__cards"><article v-for="(tool, index) in travelTools" :key="tool.title" :class="{ 'toolkit-stage__card--visa': tool.title === '签证申请清单', 'toolkit-stage__card--source': desktopArticle }" :style="desktopArticle ? { height: `${rowHeight(exactTravelCards, index) * cardScale}px` } : undefined" data-reveal><HomeSourceNode v-if="desktopArticle" :node="exactTravelCards[index]!" root @layout="localizedCardHeights[exactTravelCards[index]!.id]=$event" :actions="sourceActions" :attributes="sourceAttributes" :baseline-nodes="sourceBaselineNodes" /><template v-else><img class="toolkit-stage__icon" :src="tool.icon" alt="" /><div class="toolkit-stage__card-copy"><h4>{{ tx(tool.title) }}</h4><p>{{ tx(tool.copy) }}</p><RouterLink v-if="tool.action && tool.path" :to="tool.path">{{ tx("阅读全文 ") }}<img src="/images/figma/steps-toolkit-arrow.svg" alt="" /></RouterLink></div></template></article></div></section>
+          <section id="after" class="toolkit-stage-panel toolkit-stage-panel--after"><header class="toolkit-stage__heading"><h3>{{ tx("03 在华&回国 · 就诊随访工具") }}</h3><p>{{ tx("抵达中国就诊，出院回国后的资料与远程服务") }}</p></header><div class="toolkit-stage__cards"><article v-for="(tool, index) in afterTools" :key="tool.title" :class="{ 'toolkit-stage__card--source': desktopArticle }" :style="desktopArticle ? { height: `${rowHeight(exactAfterCards, index) * cardScale}px` } : undefined" data-reveal><HomeSourceNode v-if="desktopArticle" :node="exactAfterCards[index]!" root @layout="localizedCardHeights[exactAfterCards[index]!.id]=$event" :actions="sourceActions" :attributes="sourceAttributes" :baseline-nodes="sourceBaselineNodes" /><template v-else><img class="toolkit-stage__icon" :src="tool.icon" alt="" /><div class="toolkit-stage__card-copy"><h4>{{ tx(tool.title) }}</h4><p>{{ tx(tool.copy) }}</p><RouterLink v-if="tool.action && tool.path" :to="tool.path">{{ tx("阅读全文 ") }}<img src="/images/figma/steps-toolkit-arrow.svg" alt="" /></RouterLink></div></template></article></div></section>
         </div>
       </div>
     </section>
@@ -102,7 +111,7 @@ const sourceActions: Record<string, HomeSourceAction> = {
 .toolkit-stage__cards article { display: flex; height: 305px; box-sizing: border-box; flex-direction: column; align-items: flex-start; justify-content: space-between; overflow: hidden; border-radius: 24px; padding: 24px; background: #0f213e; transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .4s ease; }
 .toolkit-stage__cards article.toolkit-stage__card--visa { height: 304px; justify-content: flex-start; gap: 80px; }
 .toolkit-stage-panel--after .toolkit-stage__cards article { height: 304px; }
-.toolkit-stage__cards article.toolkit-stage__card--source { display: block; padding: 0; gap: 0; background: transparent; }
+.toolkit-stage__cards article.toolkit-stage__card--source { display: block; padding: 0; gap: 0; background: #0f213e; }
 .toolkit-stage__card--source :deep(.home-source-node--root) { transform: scale(var(--toolkit-card-scale, 1))!important; transform-origin: top left; }
 .toolkit-stage__cards article:hover { transform: translateY(-7px); box-shadow: 0 20px 50px rgba(1,17,33,.2); }
 .toolkit-stage__icon { display: block; width: 32px; height: 32px; flex: none; }
@@ -142,5 +151,17 @@ const sourceActions: Record<string, HomeSourceAction> = {
 @media (prefers-reduced-motion: reduce) {
   .toolkit-stage__cards article, .toolkit-stage__cards a img, .toolkit-stage__cards button img { transition: none; }
   .toolkit-stage__cards article:hover { transform: none; }
+}
+.journey-actions { align-items: stretch; }
+@media (min-width: 701px) {
+  .journey-actions { flex-wrap: nowrap; }
+  .journey-actions span { min-width: min-content; padding-inline: 5px; }
+}
+/* Above 850px the time and cost panel moves beside the journey. Size
+   the tags against the remaining text column rather than the viewport. */
+.journey-main { container-type: inline-size; }
+@container (max-width: 490px) {
+  .journey-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 94px), 1fr)); }
+  .journey-actions span { min-width: 0; padding-inline: 4px; }
 }
 </style>

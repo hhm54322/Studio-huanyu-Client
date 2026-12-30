@@ -19,17 +19,19 @@ export declare const patientLanguages: readonly [{
     readonly label: "Bahasa Melayu";
     readonly short: "MS";
     readonly flag: "🇲🇾";
-}, {
-    readonly code: "pt";
-    readonly label: "Português";
-    readonly short: "PT";
-    readonly flag: "🇵🇹";
 }];
-export type Locale = (typeof patientLanguages)[number]['code'];
-export declare const defaultPatientLocale: Locale;
+export type PatientLocale = (typeof patientLanguages)[number]['code'];
+export type Locale = PatientLocale | 'pt';
+export declare const defaultPatientLocale: PatientLocale;
 export declare const patientLocalePreferenceKey = "huanyu.patient-locale.v1";
 export declare function resolveLocale(value: unknown): Locale | undefined;
-export declare function savedLocale(): Locale;
+export declare function resolveSiteLocale(value: unknown): PatientLocale | undefined;
+export declare function directoryLocale(path: string): "zh" | "en" | "id" | "ms" | undefined;
+export declare function patientPath(path: string): string;
+export declare function patientDirectory(path: string, language: Locale): string;
+export declare function savedLocale(): PatientLocale;
+export declare const localeCookie = "univadoc_locale=";
+export declare const localeCookieOptions = "; Path=/; Max-Age=31536000; SameSite=Lax";
 export declare function rememberPatientLocale(locale: Locale): void;
-export declare function patientPageLocale(path: string, locale: Locale): Locale;
+export declare function patientPageLocale(_path: string, locale: Locale): PatientLocale;
 export declare function initialAppLocale(path: string): Locale;

@@ -2,7 +2,7 @@
 // A single guard is shared by entry, route and language failures. Live pages
 // are never refreshed automatically, including in-progress patient forms.
 function installPatientLoadRecovery(version, routes) {
-  const initialPath = location.pathname.replace(/\/$/, '') || '/'
+  const initialPath = location.pathname.replace(/^\/(?:zh|en|ms|id)(?=\/|$)/, '').replace(/\/$/, '') || '/'
   const publicPage = routes.includes(initialPath) || /^\/dental\/doctors\/[^/]+$/.test(initialPath)
   if (!publicPage) return
   let ready = false
@@ -18,7 +18,6 @@ function installPatientLoadRecovery(version, routes) {
     en: ['Loading…', 'Loading is taking longer than expected. Check your connection.', 'Page resources could not be loaded. Please try again.', 'Reload', 'Dismiss'],
     id: ['Memuat…', 'Pemuatan lebih lama dari biasanya. Periksa koneksi Anda.', 'Sumber daya halaman gagal dimuat. Silakan coba lagi.', 'Muat ulang', 'Tutup'],
     ms: ['Memuatkan…', 'Pemuatan mengambil masa lebih lama. Semak sambungan anda.', 'Sumber halaman gagal dimuatkan. Sila cuba lagi.', 'Muat semula', 'Tutup'],
-    pt: ['A carregar…', 'O carregamento está a demorar. Verifique a ligação.', 'Não foi possível carregar a página. Tente novamente.', 'Recarregar', 'Fechar'],
   }
   function copy() {
     return strings[document.documentElement.dataset.patientLocale] || strings[window.__huanyuInitialLocale] || strings.en

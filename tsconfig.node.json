@@ -26,7 +26,10 @@
     "src/i18n/languages.ts",
     "src/i18n/patientCopyScopes.ts",
     "src/data/guideRoutes.ts",
+    "src/data/publicContacts.ts",
     "scripts/patient-seo-plugin.ts",
+    "scripts/patient-not-found.ts",
+    "src/i18n/patientInfo.ts",
     "src/seo/metadata.ts",
     "src/seo/catalog.json"
   ]

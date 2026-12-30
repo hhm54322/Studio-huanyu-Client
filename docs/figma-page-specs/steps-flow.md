@@ -182,3 +182,7 @@ The seven desktop cards use the complete already-extracted Design subtrees (`204
 - 来源比对 `artifacts/figma-source-gate/mobile-steps-20261117.json`：采用本次 IAB 导出与本机存档的 `204:5813`、`204:6013` 对比，结果 unchanged；存档文件名重用，不能据此独立证明相对 10 月 29 日原始版本无变化。最终历史基线及全页面设计验收仍待核查。
 - 320px 实际访问签证文章、六篇目录文章均渲染，入口、文字和整页宽度已检查；桌面设计验收未在此宣称通过。
 - 交付前通过当前会话 IAB 官方保存的新源 `寰宇云医 (22).fig` 与本次检查源 `寰宇云医 (21).fig` 对比，两节点无变化，证据 `artifacts/figma-source-gate/mobile-steps-delivery-20261117.json`；历史基线限制仍保留。
+
+### 2026-12-30 多语言布局复核
+
+步骤标签按文字列宽度自动排列。工具卡按同排最长说明计算高度。 核对范围与本地证据见[五语布局记录](site-i18n.md#2026-12-30-逐页五语布局核对)。

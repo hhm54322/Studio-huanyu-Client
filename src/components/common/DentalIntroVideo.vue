@@ -3,25 +3,36 @@ import { nextTick, ref } from 'vue'
 import { Play } from 'lucide-vue-next'
 import { useSiteCopy } from '@/i18n/siteCopy'
 
-const { tx } = useSiteCopy()
+import { infoText } from '@/i18n/patientInfo'
+const { tx, locale } = useSiteCopy()
+const poster = '/images/implant-muse/clinic-treatment.jpg'
+const failed = ref(false)
+function unavailable() {
+  controls.value = false
+  failed.value = true
+}
 const player = ref<HTMLVideoElement>()
 const controls = ref(false)
 
 function play() {
   if (!player.value) return
   controls.value = true
-  void player.value.play().catch(() => {})
+  void player.value.play().catch(unavailable)
   void nextTick(() => player.value?.focus({ preventScroll: true }))
 }
 </script>
 
 <template>
   <div class="dental-intro-video">
-    <video ref="player" :controls="controls" :tabindex="controls ? 0 : -1" playsinline preload="none" aria-label="Univadoc in 60 Seconds"
-      width="1216" height="685" poster="/images/figma/dental-project-2026-12-01/video-poster.webp">
-      <source src="/videos/univadoc-in-60-seconds.mp4" type="video/mp4" />
+    <RouterLink v-if="failed" to="/dental/implants">
+      <img :src="poster" alt="" width="1216" height="685" />
+      <span>{{ tx('种植牙') }} · {{ tx('更多详情') }}</span>
+    </RouterLink>
+    <video v-else ref="player" @error="unavailable"  :controls="controls" :tabindex="controls ? 0 : -1" playsinline preload="none" :aria-label="infoText(locale, 'video')"
+      width="1216" height="685" :poster="poster">
+      <source @error="unavailable" src="/videos/univadoc-in-60-seconds.mp4" type="video/mp4" />
     </video>
-    <button v-if="!controls" type="button" :aria-label="`${tx('播放')} · Univadoc in 60 Seconds`" @click="play">
+    <button v-if="!failed && !controls" type="button" :aria-label="`${tx('播放')} · ${infoText(locale,'video')}`" @click="play">
       <Play fill="currentColor" aria-hidden="true" />
     </button>
   </div>
@@ -37,7 +48,8 @@ function play() {
   background: #111c25;
 }
 
-video {
+a span { position:absolute; bottom:24px; left:24px; padding:12px; border-radius:8px; background:#13202a; color:white; }
+a, img, video {
   display: block;
   width: 100%;
   height: 100%;

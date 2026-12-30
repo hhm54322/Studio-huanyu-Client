@@ -115,8 +115,8 @@
     "links": "快速链接",
     "contact": "联系我们",
     "follow": "关注我们",
-    "desc": "寰宇云医是全球首个AI驱动的跨境医疗智能导航平台，致力于让全球患者零门槛触达中国优质医疗资源。",
-    "copyright": "© 2025 寰宇云医 Global MediNav. All rights reserved.",
+    "desc": "Univadoc是全球首个AI驱动的跨境医疗智能导航平台，致力于让全球患者零门槛触达中国优质医疗资源。",
+    "copyright": "© 2025 Univadoc. All rights reserved.",
     "privacy": "隐私政策",
     "terms": "服务条款",
     "help": "帮助中心"
@@ -185,7 +185,7 @@
     "upgrade": "升级到专业版"
   },
   "trust": {
-    "title": "为什么选择寰宇云医",
+    "title": "为什么选择Univadoc",
     "ai": "AI精准匹配 × 专家人工复核",
     "transparent": "全程透明可视，逐条费用清单",
     "followup": "全周期术后管理，跨境云病房",
@@ -340,10 +340,10 @@
     "diseases": "擅长病种"
   },
   "about": {
-    "title": "关于寰宇云医",
+    "title": "关于Univadoc",
     "subtitle": "重新定义跨境就医的安全感与透明度",
     "mission": "我们的使命",
-    "missionText": "寰宇云医是全球首个由PLG理念驱动的跨境医疗智能引擎。我们只做一件事：让世界上最优质的医疗资源，真正触手可及。",
+    "missionText": "Univadoc是全球首个由PLG理念驱动的跨境医疗智能引擎。我们只做一件事：让世界上最优质的医疗资源，真正触手可及。",
     "values": "五大核心价值承诺",
     "v1": {
       "title": "01 全程透明可视",
@@ -365,7 +365,7 @@
       "title": "05 合规保障 × 应急响应",
       "desc": "病历翻译准确率98.5%；异常预警系统第一时间触发；智能合规系统全程监控就医流程。"
     },
-    "compareTitle": "寰宇云医 vs 传统医疗中介",
+    "compareTitle": "Univadoc vs 传统医疗中介",
     "compare": {
       "transparency": "信息透明度",
       "objectivity": "方案客观性",
@@ -376,7 +376,7 @@
       "trust": "信任基础"
     },
     "traditional": "传统中介",
-    "huanyu": "寰宇云医",
+    "huanyu": "Univadoc",
     "team": "核心团队",
     "contact": "联系我们",
     "contactDesc": "如有任何问题或合作意向，欢迎随时与我们联系",
@@ -423,7 +423,7 @@
     },
     "whatsapp": {
       "label": "WhatsApp 咨询",
-      "aria": "通过 WhatsApp 联系寰宇医疗客服",
+      "aria": "通过 WhatsApp 联系Univadoc客服",
       "generalMessage": "您好，我想咨询跨境就医服务，请介绍可行性及大致费用范围。",
       "topicMessage": "您好，我想咨询{disease}相关的跨境就医服务，请介绍可行性及大致费用范围。",
       "countryLine": "国家/地区：{country}",

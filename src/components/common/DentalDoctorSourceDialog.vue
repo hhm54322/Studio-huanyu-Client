@@ -66,7 +66,7 @@ const root=computed(()=>{
   if(record.value){
     if(props.institution){
       const title=nodes.find(node=>node.id==='2294:7642')!
-      replaceDentalText(title,`${record.value.institutionLabel}（${record.value.city}）`)
+      replaceDentalText(title, `${tx(record.value.institutionLabel)}（${tx(record.value.city)}）`)
       title.css+=';width:784px;white-space:normal;'
     }else populateDentalPhysicianIdentity(panel,record.value)
     if(documentMode.value){

@@ -6,7 +6,7 @@ import { useSiteCopy } from '@/i18n/siteCopy'
 import { useScroll } from '@/composables/useScroll'
 import { useAppStore, type Locale } from '@/stores/app'
 import { homeFigmaActions } from '@/data/homeFigmaActions'
-import { patientLanguages } from '@/i18n/languages'
+import { patientLanguages, patientPath } from '@/i18n/languages'
 
 const HomeFigmaSection = defineAsyncComponent(() => import('@/components/common/HomeFigmaSection.vue'))
 const HomeSourceNode = defineAsyncComponent(() => import('@/components/common/HomeSourceNode.vue'))
@@ -20,7 +20,7 @@ const props = defineProps<{ landing?: boolean }>()
 type Panel = 'language' | 'navigation'
 const open = ref<Panel>()
 const serviceMenuOpen = ref(false)
-const mobileMaxWidth = 900
+const mobileMaxWidth = 1100
 const width = ref(typeof window === 'undefined' ? 1440 : window.innerWidth)
 const mobile = computed(() => width.value <= mobileMaxWidth)
 const landingMobile = computed(() => mobile.value && props.landing)
@@ -115,7 +115,7 @@ function onMobileClick(event: MouseEvent) {
   const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href]')
   if (!link) return
   close()
-  if (new URL(link.href, location.href).pathname === '/dental' && route.path === '/dental' && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+  if (patientPath(new URL(link.href, location.href).pathname) === '/dental' && route.path === '/dental' && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
     window.dispatchEvent(new CustomEvent('dental-navigation-home'))
 }
 async function switchLang(code: Locale) {
@@ -168,9 +168,11 @@ onUnmounted(() => {
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect v-for="y in [6, 11, 16]" :key="y" x="3" :y="y" width="18" height="2" rx="1" fill="currentColor" /></svg>
       </button>
       <div v-if="open === 'language'" id="patient-mobile-language" class="mobile-language-panel" role="group" :aria-label="tx('选择语言')">
-        <button v-for="language in patientLanguages" :key="language.code" type="button" :aria-pressed="locale === language.code" @click="switchLang(language.code)">
+        <a v-for="language in patientLanguages" :key="language.code" :hreflang="language.code"
+          :href="router.resolve({ path:route.path, query:{...route.query,lang:language.code}, hash:route.hash }).href"
+          :aria-current="locale === language.code ? 'true' : undefined" @click.exact.prevent="switchLang(language.code)">
           <span aria-hidden="true">{{ language.flag }}</span> {{ language.label }}
-        </button>
+        </a>
       </div>
     </div>
     <Transition name="mobile-menu">
@@ -206,9 +208,9 @@ onUnmounted(() => {
 .mobile-source-menu { right:max(0px,calc((100% - 460px) / 2)); width:min(375px,100%); }
 .mobile-language-panel { left:calc(16 * var(--mobile-header-unit)); display:grid; min-width:148px; max-width:calc(100% - 32px); padding:4px; }
 .patient-header--landing .mobile-language-panel { background:#04162e; color:#fff; border:1px solid rgb(201 162 39 / .3); }
-.mobile-language-panel button { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 12px; border-radius:5px; font-size:14px; line-height:20px; text-align:left; cursor:pointer; }
-.mobile-language-panel button[aria-pressed=true] { background:#eff6ff; color:#1d4ed8; }
-.patient-header--landing .mobile-language-panel button[aria-pressed=true] { background:rgb(255 255 255 / .10); color:#ffdc73; }
+.mobile-language-panel a { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 12px; border-radius:5px; font-size:14px; line-height:20px; text-align:left; cursor:pointer; }
+.mobile-language-panel a[aria-current=true] { background:#eff6ff; color:#1d4ed8; }
+.patient-header--landing .mobile-language-panel a[aria-current=true] { background:rgb(255 255 255 / .10); color:#ffdc73; }
 .patient-header--mobile :is(button,a):focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
 .patient-mobile-header .mobile-navigation-trigger:focus-visible { outline:none; }
 .mobile-navigation-trigger:focus-visible svg { outline:2px solid currentColor; outline-offset:2px; border-radius:8px; }

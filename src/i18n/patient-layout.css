@@ -44,9 +44,11 @@
 .about-page:not(:lang(zh)) :is(.about-primary-button,.complex-detail-path span) { max-width:100%; height:auto; white-space:normal; overflow-wrap:anywhere; }
 .complex-detail-modal:not(:lang(zh)) .complex-detail-path span { max-width:100%; white-space:normal; }
 
-.insurance-page:not(:lang(zh)) :is(.insurance-scenarios,.insurance-steps,.insurance-paths,.insurance-compare,.insurance-partners,.insurance-faq,.insurance-cta) { height:auto; }
+.insurance-page:not(:lang(zh)) :is(.insurance-scenarios,.insurance-steps,.insurance-paths,.insurance-compare,.insurance-faq,.insurance-cta) { height:auto; }
 .insurance-page:not(:lang(zh)) .insurance-hero { height:auto; min-height:757px; }
 .insurance-page:not(:lang(zh)) :is(.insurance-scenario-grid article,.insurance-path-grid article) { height:auto; min-height:302px; }
+.insurance-page:not(:lang(zh)) :is(.insurance-scenario-grid,.insurance-path-grid) { align-items:stretch; }
+.insurance-page:not(:lang(zh)) :is(.insurance-scenario-grid,.insurance-path-grid) article > button { margin-top:auto; }
 .insurance-page:not(:lang(zh)) .insurance-path-grid header { flex-direction:column-reverse; align-items:flex-start; }
 .insurance-page:not(:lang(zh)) .insurance-path-grid header>span { position:static; max-width:100%; height:auto; white-space:normal; overflow-wrap:anywhere; }
 .insurance-page:not(:lang(zh)) .insurance-path-grid header>div { min-width:0; width:100%; }
@@ -62,4 +64,14 @@
   .why-page:not(:lang(zh)) .wait-grid { grid-template-columns:minmax(0,1fr); }
   .why-page:not(:lang(zh)) .wait-grid article { min-height:190px; }
   .why-page:not(:lang(zh)) .story-grid article { min-height:0; }
+}
+
+/* The home assistant and WhatsApp are teleported to body. Keep the header
+   and inline actions accessible while a form or the footer is in view. */
+body.patient-contact-obstructed :is(.whatsapp-contact,.consult-float,.home-revision-assistant,#floatBtn),
+body:has(.patient-shell select:focus, .patient-shell dialog[open], .consult-overlay) :is(.whatsapp-contact,.consult-float,.home-revision-assistant,#floatBtn) {
+  display:none!important;
+}
+@media (max-width:700px) {
+  .patient-shell .consult-float, .home-revision-assistant { display:none!important; }
 }

@@ -18,8 +18,8 @@
 - Current official export: `docs/figma-source/huanyu-current-2026-10-29.fig`, exported `2026-10-29T02:13:36.800Z`, SHA-256 `faadce81916f46b9649409adf07a61c18ce718cab17c2035bd8a04acc1458546`. The implementation extraction used `(11).fig`; `artifacts/figma-source-gate/trust-steps-current-latest.json` checks all four implemented roots against the current export, with zero source changes, missing asset bytes and dependency changes.
 - Live connection: verified `2026-10-29T02:46:38.367Z`, current-session IAB browser `15`, tab `1`, Design/Layers/Properties readable. The verified source tab remains marked for handoff.
 - Complete current mapping: `docs/figma-source/trust/revision-2026-10-29/node-to-code-2026-10-29.json` and its `travel/` / `aftercare/` equivalents. Every source node maps to `HomeSourceNode.vue` or its precise asset/visibility owner. `layers-crosscheck-2026-10-29.json` confirms 527/527, 200/200 and 177/177 IDs, hierarchy and sibling order. The tables below describe source sections; legacy class names belong to the historical implementation.
-- Runtime: `TrustView.vue` → `TrustDesktopPage.vue` → `trustFigmaSource.ts`; the copied current tree includes the current CTA node `1582:2002` and `$200起` appointment entry. Source frame `143:2528` is 1440 × 4165.04; adding the authored 1275px travel and 754px aftercare states gives the product a 6194.04px natural page. This composition is documented rather than presented as a separate Figma frame.
-- Sticky composition: one source title `204:5638`, three right-column stages. The repeated title from travel/aftercare source states is intentionally suppressed; one title stays at 165px while within the section, then releases with the source 96px bottom padding. Three widths (1024/1440/1920) pass without duplicate title, horizontal overflow or broken images.
+- Runtime: `TrustView.vue` → `TrustDesktopPage.vue` → `trustFigmaSource.ts`; the copied current tree includes the current CTA node `1582:2002` and the shared `$300起` in-person visit label. Source frame `143:2528` is 1440 × 4165.04; adding the authored 1275px travel and 754px aftercare states gives the product a 6194.04px natural page. This composition is documented rather than presented as a separate Figma frame.
+- Sticky composition: one source title `204:5638`, three right-column stages. The repeated title from travel/aftercare source states is intentionally suppressed; the left title and subtitle stay vertically centered in the viewport between their initial position and the source 96px bottom padding. Three widths (1024/1440/1920) pass without duplicate title, horizontal overflow or broken images.
 - Independent full-card assurance and FAQ expansion use height transitions with stable inner text. Eight article cards open their corresponding full-text dialogs, with Escape/backdrop/close, focus trap and focus/scroll restoration. Toolkit links use the real article routes; unavailable destinations remain inactive.
 - Figma reference screenshot: `artifacts/figma-trust-2026-10-29/figma-reference-current.png`; source states: `artifacts/figma-steps-2026-10-29/travel-current.png`, `aftercare-current.png`.
 - Local desktop screenshot: `artifacts/figma-trust-2026-10-29/desktop-full-current.png`; live widths and interaction/motion evidence: `desktop-1024-live.png`, `desktop-1440-live.png`, `desktop-1920-live.png`, `desktop-behavior-qa.json`.
@@ -184,3 +184,13 @@ The complete one-to-one filename, order, size, and Node ID mapping for all 29 ex
 - 当前会话 Figma 连接已验证：2026-11-17T03:50:11Z，IAB 3 / tab 2。最新官方导出 `(23).fig`；`artifacts/figma-source-gate/mobile-trust-current-20261117.json` 对比同次检查源 `(22).fig`，主节点 `143:2528` 及文章 `1595:3491/3519/3547/3477/3505/3533/3561` 未变化。历史原始导出曾比对至 2026-11-01 存档的证据在 `performance-trust-articles-final.json`；原始 .fig 同名文件已被覆盖，不能把本次两份近期导出视作原始基线复核。
 - 检查发现桌面已接入的七篇长文及两个工具条目在手机模板被条件隐藏。移动端将沿用每篇已归档的设计正文及原 JCI 流式弹窗，恢复入口；不将未接入内容伪装为已开放。修改后仍须实际核验各篇、五语及屏幕尺寸；本页状态保持进行中。
 - 实际手机复核：8篇文章分别打开、关闭并检查正文及滚动；英语、印尼语、马来语、葡语各8篇正文无中文残留。已在生产预览和公网确认入口。具体结果是移动可用性验证，不替代桌面 Figma 全节点验收。
+
+## 2026-12-30 中文版对照与多语排版
+
+143:2528，1582:2019 面诊入口和移动端按钮均使用 300 美元起的站点面诊文案。桌面宽度超过 900px 时，在 204:5636 内按 204:5638 实测高度和画布缩放换算视口中心，起点保留源位置，终点保留 96px 底距。三个阶段共用同一份左侧标题与说明。保留 143:2937 的占位测量，隐藏其背景和点击层，由公共页脚显示导航和联系信息。
+
+设计源连接、比对范围及本地截图见 [五语回归记录](site-i18n.md#2026-12-30-中文版对照与多语排版)。
+
+### 2026-12-30 多语言布局复核
+
+204:5638 在工具包范围内保持视口居中。204:5827 卡片按行等高。 核对范围与本地证据见[五语布局记录](site-i18n.md#2026-12-30-逐页五语布局核对)。

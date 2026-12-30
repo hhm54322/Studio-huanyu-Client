@@ -37,7 +37,21 @@ const slides = [
 }))
 const tags = Object.fromEntries(slides.map((slide, index) => [slide.title, index === 0 ? 'h1' : 'h2'] as const))
 const enabledImages = ref(new Set([0]))
-const warmImages = new Map<number, HTMLImageElement>()
+const visibleSlide = ref(0)
+const warmImages = new Map<number, Promise<void>>()
+function loadImage(index: number) {
+  const pending = warmImages.get(index)
+  if (pending) return pending
+  const url = slides[index]!.image.css.match(/url\(["']?([^"')]+)["']?\)/)?.[1]
+  if (!url) return Promise.resolve()
+  const image = new Image()
+  image.fetchPriority = 'low'
+  image.src = url
+  const ready = image.decode().then(() => { enabledImages.value.add(index) })
+  warmImages.set(index, ready)
+  ready.catch(() => warmImages.delete(index))
+  return ready
+}
 let warmup: number | undefined
 
 function warmNextImage() {
@@ -46,13 +60,7 @@ function warmNextImage() {
   const next = (activeIndex.value + 1) % slides.length
   if (enabledImages.value.has(next) || warmImages.has(next)) return
   warmup = window.setTimeout(() => {
-    const url = slides[next]!.image.css.match(/url\(([^)]+)\)/)?.[1]
-    if (!url || enabledImages.value.has(next)) return
-    const image = new Image()
-    image.fetchPriority = 'low'
-    image.decoding = 'async'
-    warmImages.set(next, image)
-    image.src = url
+    void loadImage(next)
   }, 750)
 }
 function blur(event: FocusEvent) {
@@ -90,17 +98,19 @@ const slideStyles = computed(() => slides.map((slide, index) => {
 onMounted(warmNextImage)
 onBeforeUnmount(() => window.clearTimeout(warmup))
 watch(activeIndex, index => {
-  enabledImages.value.add(index)
+  const reveal = () => { if (index === activeIndex.value) visibleSlide.value = index }
+  if (enabledImages.value.has(index)) reveal()
+  else void loadImage(index).then(reveal, () => {})
   warmNextImage()
 })
 </script>
 
 <template>
-  <section ref="root" class="home-revision-hero" :data-hero-state="activeIndex + 1"
+  <section ref="root" class="home-revision-hero" :data-hero-state="visibleSlide + 1"
     :aria-roledescription="tx('轮播')" :aria-label="tx('首页轮播')"
     @focusin="focused = true" @focusout="blur" @keydown="onKeydown">
     <div v-for="(slide, index) in slides" :key="slide.source.id" class="hero-slide"
-      :class="{ 'is-current': index === activeIndex }" :inert="index !== activeIndex" :aria-hidden="index !== activeIndex || undefined">
+      :class="{ 'is-current': index === visibleSlide }" :inert="index !== visibleSlide" :aria-hidden="index !== visibleSlide || undefined">
       <HomeRevisionSection :source="slide.source" :height="754" hero :actions="actions" :tags="tags"
         :styles="slideStyles[index]" :texts="texts" :hidden="slide.controls"
         @activate="(action, event) => emit('activate', action, event)" />
@@ -113,7 +123,7 @@ watch(activeIndex, index => {
     </button>
     <div class="hero-dots">
       <button v-for="(slide, index) in slides" :key="slide.source.id" type="button"
-        :aria-label="tf('第 {index} 张', { index: index + 1 })" :aria-current="index === activeIndex ? 'true' : undefined"
+        :aria-label="tf('第 {index} 张', { index: index + 1 })" :aria-current="index === visibleSlide ? 'true' : undefined"
         @click="select(index)" />
     </div>
   </section>

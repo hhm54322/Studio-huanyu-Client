@@ -52,8 +52,8 @@ function onFocusOut(event: FocusEvent) {
           class="home-stories__slide" :class="{ 'home-stories__slide--active': index === active, 'home-stories__slide--leaving': index === leaving }"
           :aria-hidden="index !== active" :inert="index !== active" :data-figma-node="sourceNodes[index]?.card">
           <div class="home-stories__photo" :data-figma-node="revised && index === 0 ? '4930:4356' : sourceNodes[index]?.photo">
-            <div v-if="revised && index === 0" class="home-stories__source-photo" role="img" :aria-label="tx('患者照片')" />
-            <img v-else :src="patient.photos[0]" :alt="tx('患者照片')" loading="lazy" />
+            <div v-if="revised && index === 0" class="home-stories__source-photo" role="img" :aria-label="tx(stories[index]?.[0]?.text || patient.specialty.text)" />
+            <img v-else width="389" height="400" :src="patient.photos[0]" :alt="tx(stories[index]?.[0]?.text || patient.specialty.text)" loading="lazy" />
           </div>
           <div class="home-stories__content" :data-home-outline="revised || undefined"
             @click="revised && (selected = patient)" :data-figma-node="revised && index === 0 ? '4930:4357' : sourceNodes[index]?.content">
@@ -84,6 +84,7 @@ function onFocusOut(event: FocusEvent) {
 .home-stories--revised .home-stories__viewport{overflow:clip;overflow-clip-margin:20px}
 .home-stories--revised .home-stories__point:last-child{margin-bottom:0}
 .home-stories__source-photo{position:absolute;inset:0;background:url('/images/figma/home-revision/story-carousel/image-a5d07ae577097df13bd0a278829f2fb60460e98e.webp') 60.7568% center / 154.1096% 100% no-repeat}
+.home-stories--revised:not(:lang(zh)) .home-stories__source-photo{background-size:cover}
 .home-stories--revised>.hy-container{position:relative}
 .home-stories__subhead{text-align:center;margin:16px 0 48px;color:#6b7280;font-size:16px;line-height:24px}
 .home-stories__viewport{position:relative;display:grid;overflow:hidden}

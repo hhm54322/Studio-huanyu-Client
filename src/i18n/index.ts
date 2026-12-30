@@ -6,8 +6,7 @@ import id from './locales/id.json'
 import ru from './locales/ru.json'
 import mn from './locales/mn.json'
 import ms from './locales/ms.json'
-import pt from './locales/pt.json'
-import { initialAppLocale, type Locale } from './languages'
+import { patientPath, initialAppLocale, type Locale } from './languages'
 import { siteCopyKey } from './copyKey'
 import { patientCopyScope } from './patientCopyScopes'
 import localeLoaders from 'virtual:huanyu-patient-copy'
@@ -18,7 +17,7 @@ const i18n = createI18n({
   legacy: false,
   locale: initialAppLocale(typeof location === 'undefined' ? '/' : location.pathname),
   fallbackLocale: 'zh',
-  messages: { zh, en, id, ms, pt, ru, mn },
+  messages: { zh, en, id, ms, ru, mn },
 })
 
 const localeLoads = new Map<string, Promise<void>>()
@@ -46,7 +45,7 @@ function translatedMessages(source:Record<string,unknown>, copy:Record<string,st
 }
 /** Load only shared and current-route public copy; biographies/details stay out
  * of the first request while remaining available when their route is opened. */
-export async function ensurePatientLocale(locale: Locale, scope = patientCopyScope(location.pathname)) {
+export async function ensurePatientLocale(locale: Locale, scope = patientCopyScope(patientPath(location.pathname))) {
   if (locale === 'zh') return
   const scopes = [...new Set(['common', scope])]
   await Promise.all(scopes.map(async currentScope => {

@@ -1,5 +1,5 @@
 import { isPrivatePatientUrl, publicSeoPath, seoOrigin, seoPublicPaths } from '@/seo/metadata'
-import { resolveLocale, savedLocale, type Locale } from '@/i18n/languages'
+import { directoryLocale, resolveSiteLocale, resolveLocale, savedLocale, type Locale } from '@/i18n/languages'
 import { attributionFields, readAttribution, type ContactAttribution } from '@/utils/contactAttribution'
 
 const storageKey = 'huanyu.lead-acquisition.v1'
@@ -19,7 +19,7 @@ export type LeadAcquisition = {
   campaign?: ContactAttribution
 }
 
-const siteHosts = new Set([new URL(seoOrigin).hostname, new URL(seoOrigin).hostname.replace(/^www\./, '')])
+const siteHosts = new Set(['huanyumedical.com', 'www.huanyumedical.com', new URL(seoOrigin).hostname, new URL(seoOrigin).hostname.replace(/^www\./, '')])
 const hostPattern = /^(?=.{1,160}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
 const googleHost = /^(?:www\.)?google\.(?:com|[a-z]{2}|(?:co|com)\.[a-z]{2})$/
 const searchHost = /^(?:(?:(?:www|cn)\.)?bing\.com|(?:www\.)?(?:duckduckgo\.com|baidu\.com|so\.com|sogou\.com|ecosia\.org)|(?:[a-z]{2}\.)?search\.yahoo\.com|search\.naver\.com|(?:www\.)?yandex\.(?:com|ru))$/
@@ -106,7 +106,7 @@ export function captureLeadAcquisition(href: string, referrer: string, storage?:
   const acquisition = readLeadAcquisition({
     channel,
     landing: publicAcquisitionPath(url),
-    landingLanguage: resolveLocale(url.searchParams.get('lang')) || defaultLanguage,
+    landingLanguage: directoryLocale(url.pathname) || resolveSiteLocale(url.searchParams.get('lang')) || defaultLanguage,
     referrer: external?.hostname,
     referrerPath: decodedPath(external),
     searchQuery: channel === 'organic-search' && external ? searchQueryFor(external) : undefined,

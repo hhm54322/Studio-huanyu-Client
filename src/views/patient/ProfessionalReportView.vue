@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PatientConsent from '@/components/common/PatientConsent.vue'
 import { computed, nextTick, reactive, ref, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ReportOrderGate from '@/components/common/ReportOrderGate.vue'
@@ -56,6 +57,7 @@ import { takeAboutAssessmentDraft } from '@/utils/aboutAssessmentDraft'
 import { useAppVersion } from '@/composables/useAppVersion'
 
 const { locale } = useI18n()
+const hasConsent = ref(false)
 const route = useRoute()
 const router = useRouter()
 const {tx}=useSiteCopy()
@@ -460,6 +462,7 @@ const buildPayload = (): ProfessionalReportPayload => ({
 })
 
 const generateReport = async () => {
+  if (!hasConsent.value) return
   errorMessage.value = ''
   errorTone.value = 'error'
   if (!canSubmit.value) {
@@ -624,7 +627,8 @@ const scrollToSection = (key: string) => {
           </details>
           <p v-if="errorMessage" role="alert">{{errorMessage}}</p>
           <p v-else-if="!canSubmit&&!generating" role="status">{{tx(validationErrors[0] || '')}}</p>
-          <button class="generate" type="submit" :disabled="!canSubmit">{{generating?tx('正在生成专业报告，请稍候'):tx('生成专业报告')}}</button>
+          <PatientConsent v-model="hasConsent" />
+          <button class="generate" type="submit" :disabled="!hasConsent || !canSubmit">{{generating?tx('正在生成专业报告，请稍候'):tx('生成专业报告')}}</button>
         </form>
       </template>
       <template v-else>

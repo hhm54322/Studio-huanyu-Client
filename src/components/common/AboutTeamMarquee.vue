@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useSiteCopy } from '@/i18n/siteCopy'
 import sourceTeam from '@/data/about-source/hero-team.json'
-const { tx } = useSiteCopy()
+import { infoText } from '@/i18n/patientInfo'
+const { tx, locale } = useSiteCopy()
 const team = sourceTeam.map((card) => {
   const copy = card.children[1]!
   return {
@@ -12,7 +13,6 @@ const team = sourceTeam.map((card) => {
       .join(';'),
     badge: copy.children[0]!.children[0]!.text,
     name: copy.children[1]!.text,
-    languages: copy.children[2]!.children[0]!.text,
     statement: copy.children[2]!.children[1]!.children[0]!.text,
   }
 })
@@ -43,8 +43,8 @@ const columns = [team.slice(0, 2), team.slice(2)]
             />
             <div class="about-team__copy">
               <span class="about-team__badge">{{ tx(person.badge) }}</span>
-              <h3>{{ tx(person.name) }}</h3>
-              <p>{{ tx(person.languages) }}</p>
+              <h3>{{ person.name === '真实姓名' ? infoText(locale,'coordinator') : tx(person.name) }}</h3>
+              <p>{{ infoText(locale,'languageSupport') }}</p>
               <p>{{ tx(person.statement) }}</p>
             </div>
           </article>
@@ -175,7 +175,7 @@ const columns = [team.slice(0, 2), team.slice(2)]
     line-height: 1.4;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 900px) {
   .about-team {
     height: auto;
     overflow: visible;

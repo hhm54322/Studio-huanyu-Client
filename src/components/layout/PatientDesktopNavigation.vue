@@ -89,7 +89,7 @@ async function fitNavigation() {
   if (!node || !localized.value) return
   const box = node.getBoundingClientRect(), scale = box.height / 28
   const header = node.closest('[data-figma-name="Header"],header') || node.parentElement
-  const logo = header?.querySelector('a[href="/"]:not(.patient-desktop-navigation__link)')?.getBoundingClientRect()
+  const logo = header?.querySelector(':is(a[href="/"],a[href="/zh/"],a[href="/en/"],a[href="/ms/"],a[href="/id/"]):not(.patient-desktop-navigation__link)')?.getBoundingClientRect()
   const available = logo ? Math.max(300, (box.right - logo.right) / scale - 24) : props.source?.width || 853
   availableWidth.value = available
   const naturalWidth = items.value?.scrollWidth || available
@@ -176,8 +176,9 @@ onBeforeUnmount(() => {
               :aria-current="route.path === item.path ? 'page' : undefined" @click="close">{{ label(item.label) }}</RouterLink>
           </template>
         </template>
-        <template v-else><button v-for="language in languages" :key="language.code" type="button" class="patient-navigation-menu__item"
-          :class="{ 'is-active': locale === language.code }" @click="changeLanguage(language.code)">{{ language.label }}</button></template>
+        <template v-else><a v-for="language in languages" :key="language.code"
+          :href="router.resolve({ path:route.path, query:{...route.query,lang:language.code}, hash:route.hash }).href" :hreflang="language.code" class="patient-navigation-menu__item"
+          :class="{ 'is-active': locale === language.code }" @click.exact.prevent="changeLanguage(language.code)">{{ language.label }}</a></template>
       </div>
     </Teleport>
   </nav>

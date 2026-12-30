@@ -96,7 +96,7 @@ const sheets = [
 .home-trust__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: 24px;
   max-width: 1216px;
   margin: 0 auto;
@@ -129,7 +129,9 @@ const sheets = [
   font-weight: 500;
   line-height: 16px;
 }
+.home-trust__card:not(.home-trust__card--resource) p:nth-child(2) { margin-bottom: auto; }
 .home-trust__card--resource .home-trust__link { margin-top: auto; }
+.home-trust__card:has([aria-expanded="true"]) + .home-trust__card { align-self: start; }
 .home-trust__certificate { justify-content: space-between; text-align: left; cursor: pointer; }
 .home-trust__certificate img { flex: none; }
 .home-trust__certificate[aria-expanded='false'] img { rotate: 180deg; }

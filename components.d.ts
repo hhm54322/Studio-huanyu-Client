@@ -57,6 +57,7 @@ declare module 'vue' {
     MedicalServicesMenu: typeof import('./src/components/layout/MedicalServicesMenu.vue')['default']
     MobileHome: typeof import('./src/components/common/MobileHome.vue')['default']
     PatientCaseDialog: typeof import('./src/components/common/PatientCaseDialog.vue')['default']
+    PatientConsent: typeof import('./src/components/common/PatientConsent.vue')['default']
     PatientDesktopNavigation: typeof import('./src/components/layout/PatientDesktopNavigation.vue')['default']
     PatientFooter: typeof import('./src/components/layout/PatientFooter.vue')['default']
     PatientHeader: typeof import('./src/components/layout/PatientHeader.vue')['default']

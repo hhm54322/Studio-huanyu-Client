@@ -1,3 +1,4 @@
+import { patientPath } from '@/i18n/languages'
 import { seoPublicPaths } from '@/seo/metadata'
 
 const pixelId = '1893648941832194'
@@ -15,10 +16,10 @@ let pixel: Pixel | undefined
 
 // Meta can include the URL and referrer even when track() has no event data.
 function eligible(url: URL) {
-  if (!publicPages.has(url.pathname.replace(/\/$/, '') || '/')) return false
+  if (!publicPages.has(patientPath(url.pathname))) return false
   if (url.hash && !/^#[a-z][a-z0-9-]{0,60}$/i.test(url.hash)) return false
   for (const [key, value] of url.searchParams) {
-    if (key === 'lang' && /^(en|zh|id|ms|pt)$/i.test(value)) continue
+    if (key === 'lang' && /^(en|zh|id|ms)$/i.test(value)) continue
     if (!campaignKey.test(key) || !/^[\w. -]{1,512}$/.test(value)) return false
   }
   return true
@@ -63,7 +64,7 @@ function install() {
 // Called once per successful navigation, including the first. Ignore locale/hash changes.
 export function trackMarketingPage() {
   try {
-    const path = safeLocation() ? location.pathname.replace(/\/$/, '') || '/' : ''
+    const path = safeLocation() ? patientPath(location.pathname) : ''
     if (active === path) return
     active = path
     if (!path) {

@@ -99,7 +99,7 @@ const cards = [
 .home-care__header { margin-bottom: 48px; text-align: center; }
 .home-care h2 { font-size: 36px; font-weight: 600; line-height: 1; }
 .home-care__header p { margin-top: 16px; color: #6b7280; font-size: 16px; line-height: 24px; }
-.home-care__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 24px; }
+.home-care__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 24px; }
 .home-care__card {
   position: relative;
   min-width: 0;
@@ -165,4 +165,7 @@ const cards = [
 @media (prefers-reduced-motion: reduce) {
   .home-care__toggle svg { transition: none; }
 }
+.home-care__card, .home-care__summary, .home-care__copy { display: flex; flex-direction: column; }
+.home-care__image { flex: none; }
+.home-care__summary, .home-care__copy, .home-care__copy p { flex: 1 0 auto; }
 </style>

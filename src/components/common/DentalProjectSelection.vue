@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import DentalSourceCanvas from './DentalSourceCanvas.vue'
 import DentalIntroVideo from './DentalIntroVideo.vue'
 import AccordionPanel from './AccordionPanel.vue'
-import HomeSourceNode, { type HomeSourceAction, type HomeSourceNodeData } from './HomeSourceNode.vue'
+import { type HomeSourceAction, type HomeSourceNodeData } from './HomeSourceNode.vue'
 import snapshot from '../../../docs/figma-source/november-revision-2026-11-23/project/source-tree-2026-11-23.json'
 import { useSiteCopy } from '@/i18n/siteCopy'
 import { publicContacts, sourceContactEmail } from '@/data/publicContacts'
 import { figmaFullBleedStyles } from '@/utils/figmaFullBleed'
-import { sourceAtOrigin } from '@/utils/sourceAtOrigin'
 import { useDentalStepConnectors } from '@/composables/useDentalStepConnectors'
 
 const props = defineProps<{
@@ -80,7 +79,6 @@ const headings = {
   [node(5682).id]: 'h2',
   ...Object.fromEntries([5709, 5733, 5750, 5767, 5783, 5801, 5819, 5836].map(id => [node(id).id, 'h3' as const])),
 } as const
-const floatingAction = sourceAtOrigin(action)
 const footer = node(5851)
 const afterButton = node(5528).height - (node(5676).y + node(5676).height)
 const rowGap = node(5759).y - node(5702).height
@@ -136,50 +134,19 @@ const actions = computed<Record<string, HomeSourceAction>>(() => {
 const dentalRoot = ref<HTMLElement>()
 useDentalStepConnectors(dentalRoot, localized, () => props.width)
 
-// Scrolling changes the floating action's position, but not the design tree.
-// Keep these values separate: otherwise each scroll frame invalidates `styles`
-// and forces hundreds of source nodes to rerender and recalculate layout.
-const floatingVisible = ref(false)
-const floatingTop = ref(0)
-const floatingReleased = ref(false)
-let scrollFrame = 0
-let flowObserver: ResizeObserver | undefined
-const scale = computed(() => Math.min(1, props.width / source.width))
-function updateFloating() {
-  scrollFrame = 0
-  const root = dentalRoot.value
-  const footerElement = root?.querySelector(`[data-figma-node="${footer.id}"]`)
-  const rail = root?.querySelector(`[data-figma-node="${node(5677).id}"]`)
-  if (!footerElement || !rail) return
-  const footerTop = footerElement.getBoundingClientRect().top
-  const top = Math.min(innerHeight, footerTop) - (afterButton + action.height) * scale.value
-  const visible = rail.getBoundingClientRect().top < top
-  const released = footerTop <= innerHeight
-  if (floatingVisible.value !== visible) floatingVisible.value = visible
-  if (floatingTop.value !== top) floatingTop.value = top
-  if (floatingReleased.value !== released) floatingReleased.value = released
-}
-function scheduleFloating() { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateFloating) }
 function measureDetail(element: unknown, projectId: string) {
   if (!(element instanceof HTMLElement)) return
   const height = element.scrollHeight
   if (height > 0 && height !== detailHeights.value[projectId]) detailHeights.value = { ...detailHeights.value, [projectId]: height }
 }
-onMounted(() => {
-  flowObserver = new ResizeObserver(scheduleFloating)
-  if (dentalRoot.value) flowObserver.observe(dentalRoot.value)
-  window.addEventListener('scroll', scheduleFloating, { passive: true })
-  window.addEventListener('resize', scheduleFloating, { passive: true })
-  scheduleFloating()
-})
-onBeforeUnmount(() => {
-  localizedGridObserver?.disconnect()
-  flowObserver?.disconnect()
-  window.removeEventListener('scroll', scheduleFloating)
-  window.removeEventListener('resize', scheduleFloating)
-  if (scrollFrame) cancelAnimationFrame(scrollFrame)
-})
-watch([projectLayout, () => props.width], scheduleFloating, { flush: 'post' })
+onBeforeUnmount(() => localizedGridObserver?.disconnect())
+
+function openProject(event: MouseEvent) {
+  if (!(event.target instanceof Element) || event.target.closest('a,button,input,select,textarea,[role="button"]')) return
+  if (event.target.closest('[data-figma-node="4542:5702"],[data-localized-project="implant"]')) {
+    void router.push('/dental/implants')
+  }
+}
 
 const styles = computed<Record<string, string>>(() => {
   const layout = projectLayout.value
@@ -196,7 +163,6 @@ const styles = computed<Record<string, string>>(() => {
   set(5695, `height:${layout.gridHeight + node(5845).height}px;`)
   set(5701, `height:${layout.gridHeight}px;`)
   set(5845, `top:${layout.gridHeight}px;`)
-  set(5846, `visibility:${floatingVisible.value ? 'hidden' : 'visible'};`)
   set(5851, `top:${layout.footerTop}px;`)
   cards.forEach(({ card, content, arrow }, index) => {
     const project = props.projects[index]!
@@ -224,7 +190,17 @@ const attributes = computed(() => {
   })
   return out
 })
-const hidden = computed(() => localized.value ? [...cards.map(card => node(card.card).id), ...compactMetrics.map(([frame]) => node(frame!).id)] : [])
+const hidden = computed(() => [
+  ...(localized.value ? cards.map(card => node(card.card).id) : []),
+  ...compactMetrics.map(([frame]) => node(frame!).id),
+])
+const metrics = computed(() => compactMetrics.map(([frame, icon, text]) => {
+  const title = node(text!)
+  const copy = tx(title.text).trim()
+  // Keep the full value including local units such as "10 rb+" or "10 mil+".
+  const value = copy.match(/^.+?\+/)?.[0] ?? ''
+  return { frame: node(frame!).id, icon: node(icon!).svg, color: title.css.match(/color:\s*([^;]+);/)?.[1], value, label: copy.slice(value.length).trim() }
+}))
 function activate(action: string) {
   if (props.busy) return
   if (action.startsWith('step:')) emit('step', Number(action.slice(5)) as 1 | 2 | 3)
@@ -242,15 +218,15 @@ function activate(action: string) {
       </li>
     </ul>
   </div>
-  <div v-else ref="dentalRoot" class="dental-project-source" data-dental-step="1" :aria-busy="busy">
+  <div v-else ref="dentalRoot" class="dental-project-source" @click="openProject" data-dental-step="1" :aria-busy="busy">
     <DentalSourceCanvas :node="source" :width="width" :height="projectLayout.height" animate-height :actions="actions"
       :styles="styles" :attributes="attributes" :tags="headings" :hidden="hidden" @activate="activate">
       <template #after="{ node: layer }">
         <DentalIntroVideo v-if="layer.id === videoNode.id" />
-        <div v-if="localized && layer.id === node(5529).id" class="dental-project-metrics">
-          <div v-for="([frame, icon, text]) in compactMetrics" :key="frame" class="dental-project-metric" :style="{ color: node(text!).css.match(/color:\s*([^;]+);/)?.[1] }">
-            <img :src="node(icon!).svg" alt="" aria-hidden="true" />
-            <span><b>{{ tx(node(text!).text).match(/^\S+(?:\s+mil\+)?/)?.[0] }}</b><small>{{ tx(node(text!).text).replace(/^\S+(?:\s+mil\+)?\s*/, '') }}</small></span>
+        <div v-if="layer.id === node(5529).id" class="dental-project-metrics">
+          <div v-for="metric in metrics" :key="metric.frame" :data-figma-node="metric.frame" class="dental-project-metric" :style="{ color: metric.color }">
+            <img :src="metric.icon" alt="" aria-hidden="true" />
+            <span><b>{{ metric.value }}</b> <small>{{ metric.label }}</small></span>
           </div>
         </div>
         <div v-if="localized && layer.id === node(5701).id" ref="localizedGrid" class="dental-project-localized-grid">
@@ -294,19 +270,15 @@ function activate(action: string) {
         </template>
       </template>
     </DentalSourceCanvas>
-    <Teleport to="body">
-      <div v-if="floatingVisible" class="dental-project-floating" :data-dental-action-state="floatingReleased ? 'released' : 'fixed'"
-        :style="{ top: `${floatingTop}px`, width: `${action.width}px`, height: `${action.height}px`, transform: `translateX(-50%) scale(${scale})` }">
-        <HomeSourceNode :node="floatingAction" :actions="actions" root replica @activate="activate" />
-      </div>
-    </Teleport>
   </div>
 </template>
 
 <style scoped>
 .dental-project-source { width: 100%; }
-.dental-project-metrics { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:32px; white-space:nowrap; }
-.dental-project-metric { display:flex; align-items:center; gap:8px; font-family:'PingFang SC',sans-serif; }
+.dental-project-source :deep([data-figma-node="4542:5702"]), [data-localized-project="implant"] {cursor:pointer}
+.dental-project-source :deep([data-figma-node="4542:5710"]), .dental-project-localized-card__more { visibility:visible!important; opacity:1!important; }
+.dental-project-metrics { position:absolute; inset:0 auto 0 50%; width:max-content; transform:translateX(-50%); display:flex; align-items:center; justify-content:center; gap:32px; white-space:nowrap; }
+.dental-project-metric { display:flex; flex:none; align-items:center; gap:8px; font-family:'PingFang SC',sans-serif; }
 .dental-project-metric img { display:block; width:32px; height:32px; object-fit:contain; }
 .dental-project-metric span { display:flex; align-items:baseline; gap:8px; }
 .dental-project-metric b { font-size:40px; line-height:40px; font-weight:600; }
@@ -343,8 +315,6 @@ function activate(action: string) {
 .dental-project-localized-card__details { display:grid; gap:8px; margin-top:16px; color:#4b5563; font-size:16px; line-height:24px; overflow-wrap:break-word; }
 .dental-project-localized-card__details p { margin:0; }
 .dental-project-localized-card__details b { color:#1e3a5f; font-weight:600; }
-.dental-project-floating { position: fixed; left: 50%; z-index: 45; transform-origin: top center; }
-.dental-project-floating :deep(button:focus-visible) { outline: 2px solid #2563eb; outline-offset: 3px; }
 .dental-project-compact { width: min(100% - 32px, 560px); margin: 36px auto; }
 .dental-project-source :deep(:is([data-figma-node="4542:5702"],[data-figma-node="4542:5725"],[data-figma-node="4542:5742"],[data-figma-node="4542:5759"],[data-figma-node="4542:5776"],[data-figma-node="4542:5792"],[data-figma-node="4542:5810"],[data-figma-node="4542:5828"],[data-figma-node="4542:5701"],[data-figma-node="4542:5695"],[data-figma-node="4542:5676"],[data-figma-node="4542:5528"],[data-figma-node="4542:5520"],[data-figma-node="4542:5519"],[data-figma-node="4542:5518"],[data-figma-node="4542:5720"],[data-figma-node="4542:5845"],[data-figma-node="4542:5851"])) { transition:height .38s cubic-bezier(.22,1,.36,1),top .38s cubic-bezier(.22,1,.36,1),opacity .24s ease; }
 .dental-project-source :deep(:is([data-figma-node="4542:5679"],[data-figma-node="4542:5685"],[data-figma-node="4542:5691"])) { width:40px!important; height:40px!important; min-width:40px!important; min-height:40px!important; max-width:40px!important; max-height:40px!important; flex:none!important; border-radius:50%!important; }

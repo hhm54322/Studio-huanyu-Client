@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useSiteCopy } from '@/i18n/siteCopy'
+import { useCompactLabel } from '@/i18n/compactLabels'
+const shortLabel = useCompactLabel()
 import { useRoute, useRouter } from 'vue-router'
 import { patientLanguages } from '@/i18n/languages'
 const { tx, localized } = useSiteCopy()
@@ -35,6 +37,16 @@ function mobileImage(name:string,fallback:string){
 }
 const source=computed(()=>filtered.value?.root||hospitalSources[phone.value?'list-mobile':'desktop']!.root)
 const cardNodes=computed(()=>filtered.value?.root?descendants(filtered.value.root).filter(node=>node.id.includes('::hospital-')&&node.name===hospitalCards.desktop[0]!.node.name&&node.height===398):hospitalCards[phone.value?'mobile':'desktop'].map(card=>card.node))
+// The original list used the selected tab's city for every photo badge.
+const cityLabels=computed(()=>{
+  const labels:Record<string,string>={}
+  for (const {node,name} of hospitalCards.desktop) {
+    const city=hospitalRecord(name)?.city
+    const badge=node.children[0] && descendants(node.children[0]).find(n=>n.type==='TEXT'&&hospitalCities.includes(n.text))
+    if(city&&badge&&city!==badge.text) labels[badge.id]=city
+  }
+  return labels
+})
 const deferredImageRoots=computed(()=>phone.value?[]:cardNodes.value.map(node=>node.id))
 const headerId=computed(()=>phone.value?'1620:583':'484:1549')
 const actions=computed<Record<string,HomeSourceAction>>(()=>({...hospitalActions,...filtered.value?.actions}))
@@ -72,7 +84,14 @@ const attributes=computed(()=>{
   for(const card of cardNodes.value){
     values[card.id]={'data-hospital-card':true}
     const title=card.children[1]?.children[0]?.children.find(node=>node.type==='TEXT')
-    if(title)values[title.id]={title:title.text}
+    if(title)values[title.id]={title:tx(title.text)}
+    const [heading,tags,facts,actions]=card.children[1]?.children ?? []
+    if(heading&&tags&&facts&&actions) {
+      values[heading.id]={'data-hospital-heading':true}
+      values[tags.id]={'data-hospital-tags':true}
+      values[facts.id]={'data-hospital-facts':true}
+      values[actions.id]={'data-hospital-actions':true}
+    }
   }
   return values
 })
@@ -150,11 +169,11 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',resize);document.remove
         <div class="hospital-phone-cities" role="group" :aria-label="tx('按城市筛选')"><button v-for="city in hospitalCities" :key="city" type="button" :aria-pressed="hasFiltered&&selectedCity===city" @click="selectedCity=city;hasFiltered=true">{{tx(city)}}</button></div>
         <div class="hospital-phone-cards"><article v-for="hospital in mobileHospitals" :key="hospital.id" class="hospital-phone-card">
           <div class="hospital-phone-photo" :style="{backgroundImage:mobileImage(hospital.name,hospital.image)?`url('${mobileImage(hospital.name,hospital.image)}')`:undefined}"><span v-if="hospital.jci">JCI</span><span>{{tx(hospital.type)}}</span><span class="hospital-phone-city">{{tx(hospital.city)}}</span></div>
-          <div class="hospital-phone-content"><h2>{{tx(hospital.name)}}</h2><div class="hospital-phone-tags"><span v-for="tag in hospital.specialties.slice(0,3)" :key="tag">{{tx(tag)}}</span></div><p>{{hospital.established}} · {{hospital.beds}} {{tx('床')}} · {{hospital.departments}} {{tx('科室')}}</p><div class="hospital-phone-actions"><button type="button" @click="selectedName=hospital.name">{{tx('查看详情')}}</button><button type="button" @click="openConsultation">{{tx('预约咨询')}}</button></div></div>
+          <div class="hospital-phone-content"><h2>{{tx(hospital.name)}}</h2><div class="hospital-phone-tags"><span v-for="tag in hospital.specialties.slice(0,3)" :key="tag" :title="tx(tag)">{{shortLabel(tag)}}</span></div><p>{{hospital.established}} · {{tx(`${hospital.beds}床`)}} · {{tx(`${hospital.departments}科室`)}}</p><div class="hospital-phone-actions"><button type="button" @click="selectedName=hospital.name">{{tx('查看详情')}}</button><button type="button" @click="openConsultation">{{tx('预约咨询')}}</button></div></div>
         </article></div>
       </section>
     </template>
-    <HospitalFigmaCanvas v-else :node="source" :width="viewport" :phone="phone" :fluid="fluid" :actions="actions" :styles="nodeStyles" :attributes="attributes" :full-bleed="['144:4710','144:5154']" :hidden="[headerId,'1741:5732']" :defer-image-roots="deferredImageRoots" image-preload-margin="200px 0px" :label="tx('中国医院列表')" @activate="activate" />
+    <HospitalFigmaCanvas v-else :node="source" :width="viewport" :phone="phone" :fluid="fluid" :actions="actions" :styles="nodeStyles" :texts="cityLabels" :attributes="attributes" :full-bleed="['144:4710','144:5154']" :hidden="[headerId,'1741:5732']" :defer-image-roots="deferredImageRoots" image-preload-margin="200px 0px" :label="tx('中国医院列表')" @activate="activate" />
 
     <component :is="hospitalSourceDialog(selectedName)" v-if="selectedName" :hospital-name="selectedName" @close="selectedName=null" @consultation="openConsultation" />
   </div>
@@ -178,6 +197,51 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',resize);document.remove
 .hospital-dropdown-enter-from,.hospital-dropdown-leave-to { opacity:0; }
 @media (prefers-reduced-motion:reduce) { .hospital-dropdown-enter-active,.hospital-dropdown-leave-active { transition:none; } }
 .is-phone .hospital-source-header { height:52px; background:#fff; }
+/* Each row keeps the translated canvas height. Flow the individual fields
+   inside that space so a longer title never pushes the actions out of line. */
+.hospital-page:not(:lang(zh)) :deep([data-hospital-card] > :nth-child(2)) {
+  display:flex!important;flex-direction:column;inset:192px 0 0!important;height:auto!important;
+  width:auto!important;padding:20px 24px 24px!important;gap:12px!important;
+}
+.hospital-page:not(:lang(zh)) :deep(:is([data-hospital-heading],[data-hospital-tags],[data-hospital-facts],[data-hospital-actions])) {
+  position:relative!important;inset:auto!important;display:flex!important;gap:8px!important;
+  padding:0!important;flex:none!important;width:100%!important;height:auto!important;overflow:visible!important;
+}
+.hospital-page:not(:lang(zh)) :deep(:is([data-hospital-heading],[data-hospital-tags],[data-hospital-facts],[data-hospital-actions]) :is(.home-source-node--text,[data-figma-name="Text"],[data-figma-name="Button"])) {
+  position:relative!important;inset:auto!important;width:auto!important;height:auto!important;
+  word-break:normal!important;overflow-wrap:normal!important;white-space:normal!important;
+}
+.hospital-page:not(:lang(zh)) :deep([data-hospital-heading]) { min-height:52px!important; }
+.hospital-page:not(:lang(zh)) :deep([data-hospital-heading] > .home-source-node--text) {
+  font-size:20px!important;line-height:26px!important;overflow:visible!important;
+}
+.hospital-page:not(:lang(zh)) :deep([data-hospital-tags]) { align-items:flex-start!important; }
+.hospital-page:not(:lang(zh)) :deep([data-hospital-tags] > *) {
+  min-width:min-content!important;flex:0 1 auto!important;padding:4px 6px!important;
+}
+.hospital-page:not(:lang(zh)) :deep([data-hospital-facts]) {
+  margin-top:auto!important;flex-wrap:wrap!important;align-items:center!important;
+}
+.hospital-page:not(:lang(zh)) :deep([data-hospital-facts]:has(> :nth-child(4))) {
+  gap:4px 6px!important;
+}
+.hospital-page:not(:lang(zh)) :deep([data-hospital-facts]:has(> :nth-child(4)) .home-source-node--text) {
+  font-size:13px!important;
+}
+.hospital-page:not(:lang(zh)) :deep([data-hospital-facts] > *) {
+  flex:none!important;display:flex!important;align-items:center!important;gap:4px!important;
+}
+.hospital-page:not(:lang(zh)) :deep([data-hospital-facts] > * > :first-child) {
+  position:relative!important;inset:auto!important;flex:none!important;
+}
+.hospital-page:not(:lang(zh)) :deep([data-hospital-actions] > button) {
+  display:flex!important;justify-content:center!important;align-items:center!important;flex:1!important;min-height:38px!important;text-align:center;
+}
 .hospital-phone-doctors{display:inline-block;margin-bottom:16px;color:#2563eb;font-size:15px;font-weight:600;text-decoration:none}
 .hospital-phone-hero{box-sizing:border-box;min-height:400px;padding:32px 20px 220px;text-align:center;color:#1e3a5f;background:linear-gradient(180deg,#eff4f9 0%,rgba(239,244,249,.8) 38%,transparent 57%),url('/images/figma/hospital-revision/image-ded16e6e38437219c4b5a6aa20f61c740a19ba87.webp') right 88px / 266.133% 77.847% no-repeat,#dceefe}.hospital-phone-hero h1{margin:0 0 12px;font-size:24px;line-height:1.35}.hospital-phone-hero p{margin:4px 0;font-size:13px;line-height:1.5}.hospital-phone-directory{padding:32px 16px 48px}.hospital-phone-cities{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px}.hospital-phone-cities button{flex:none;border:1px solid #dbdee6;border-radius:24px;padding:8px 16px;background:#fff;color:#1e3a5f;white-space:nowrap}.hospital-phone-cities button[aria-pressed=true]{background:#dd6b20;color:#fff;border-color:#dd6b20}.hospital-phone-cards{display:grid;gap:16px;margin-top:12px}.hospital-phone-card{overflow:hidden;border-radius:20px;background:#f5f6f8}.hospital-phone-photo{position:relative;min-height:170px;background-position:center;background-size:cover;padding:12px;display:flex;align-items:flex-start;gap:8px}.hospital-phone-photo span{padding:4px 8px;border-radius:6px;color:#1e3a5f;background:#ffffffe6;font-size:12px}.hospital-phone-photo .hospital-phone-city{position:absolute;bottom:12px;left:12px;color:white;background:#4678dd}.hospital-phone-content{padding:16px}.hospital-phone-content h2{margin:0 0 12px;font-size:18px;line-height:1.4;color:#1e3a5f}.hospital-phone-tags{display:flex;flex-wrap:wrap;gap:7px}.hospital-phone-tags span{padding:4px 8px;border-radius:6px;background:#e8eefb;color:#5671ae;font-size:12px}.hospital-phone-content p{color:#64748b;font-size:13px}.hospital-phone-actions{display:flex;gap:8px}.hospital-phone-actions button{flex:1;min-width:0;min-height:42px;border:1px solid #1e3a5f;border-radius:8px;background:transparent;color:#1e3a5f;padding:7px;overflow-wrap:anywhere}.hospital-phone-actions button+button{background:#dd762d;color:#fff;border-color:#dd762d}
+.hospital-page:not(:lang(zh)) .hospital-phone-tags { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px; }
+.hospital-page:not(:lang(zh)) .hospital-phone-tags span {
+  display: grid; place-items: center; text-align: center;
+  min-width: 0; padding-inline: 2px; hyphens: auto; overflow-wrap: anywhere;
+}
 </style>

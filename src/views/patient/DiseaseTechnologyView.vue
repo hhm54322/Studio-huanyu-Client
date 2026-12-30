@@ -152,4 +152,10 @@ onBeforeUnmount(() => cardObserver?.disconnect())
   .disease-page .disease-cta__actions { padding-top:32px; flex-direction:column; }
   .disease-page .disease-cta__actions>a,.disease-page .disease-cta__actions>button { width:100%; justify-content:center; }
 }
+.disease-page:not(:lang(zh)) .disease-cta__actions { align-items: stretch; }
+.disease-page:not(:lang(zh)) .disease-cta__actions > :is(a,button) {
+  width: auto; min-width: 140px; min-height:52px; height: auto;
+  padding-block: 14px;
+  justify-content: center;
+}
 </style>

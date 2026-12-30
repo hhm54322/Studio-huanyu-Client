@@ -8,8 +8,9 @@ import { useAutoplayCarousel } from '@/composables/useAutoplayCarousel'
 import { sourceAtOrigin } from '@/utils/sourceAtOrigin'
 import care from '@/data/homeCareDetails.json'
 import full from '@/data/mobileHomeDetails.json'
-// The Chinese mobile frame includes intentionally abbreviated labels. Other locales
-// use the existing localized layout with full translations and flowing text.
+import { useSiteCopy } from '@/i18n/siteCopy'
+import { infoText } from '@/i18n/patientInfo'
+import { mobileHomeLabels } from '@/i18n/mobileHomeLabels'
 import source from '../../../docs/figma-source/home/mobile-1225/sections.json?raw'
 
 import PatientCaseDialog from './PatientCaseDialog.vue'
@@ -50,7 +51,35 @@ if (matching.textRuns?.[1] && pricing.textRuns?.[1]) {
   pricing.textRuns[1].text = tail
   for (const item of [matching, pricing]) item.text = item.textRuns!.map((run) => run.text).join('')
 }
-const text = (key: number) => nodes.get(id(key))?.text ?? ''
+const { tx, locale } = useSiteCopy()
+const labels = mobileHomeLabels(locale.value)
+labels[id(9569)] = infoText(locale.value, 'languageSupport')
+// The raw phone export contains shortened excerpts, distinct from the
+// full paragraphs in the catalog. Keep the excerpts and their line lengths.
+if (locale.value === 'zh') {
+  for (const node of nodes.values()) {
+    if (node.type === 'TEXT' && node.text.includes('univadoc ')) {
+      labels[node.id] = node.text.replace(/\bunivadoc /g, 'Univadoc ')
+    }
+  }
+}
+// Keep the original slots and align each short label with its own icon.
+// Intrinsic CJK run widths do not describe the space available in a card.
+const localizedStyles: Record<string,string> = {}
+if (locale.value !== 'zh') {
+  for (const n of nodes.values()) {
+    if (n.type === 'TEXT' && n.css.includes('white-space:nowrap') && !n.css.includes('text-align:center')) {
+      localizedStyles[n.id] = 'width:max-content;'
+    }
+  }
+  for (const n of nodes.values()) {
+    if (n.name !== 'Link' || n.children.length !== 2 || !n.children.some(child => child.type === 'TEXT')) continue
+    localizedStyles[n.id] = 'display:flex;gap:4px;align-items:center;justify-content:center;'
+    for (const child of n.children) localizedStyles[child.id] =
+      'position:relative;inset:auto;flex:none;' + (child.type === 'TEXT' ? 'width:max-content;' : '')
+  }
+}
+const text = (key: number) => labels[id(key)] || tx(nodes.get(id(key))?.text ?? '')
 const attributes: Record<string, Record<string, string | number>> = { [id(10097)]: { tabindex: 0, role: 'region', 'aria-label': text(10072) } }
 const actions: Record<string, HomeSourceAction> = {}
 function link(keys: number[], href: string) {
@@ -105,7 +134,7 @@ more(10552, 10557, 10561)
 more(10567, 10572, 10576)
 ;[10467, 10483, 10499].forEach((key, i) => {
   button([key], 'detail:' + key)
-  details[key] = { title: text(key + 9), lines: care[i]!.paragraphs.map((p) => p.label + p.text) }
+  details[key] = { title: text(key + 9), lines: care[i]!.paragraphs.map((p) => tx(p.label) + (locale.value === 'zh' ? '' : ' ') + tx(p.text)) }
 })
 const dialog = ref<HTMLDialogElement>()
 const detail = shallowRef<(typeof details)[string]>()
@@ -144,7 +173,7 @@ const storyCopy = computed(() => {
   return Object.fromEntries(
     [9436, 9437, 9443, 9450]
       .map((key, i) => [id(key), copy[i]!.text])
-      .concat([[id(9453), [2, 5].includes(slide.value) ? '查看她的故事' : '查看他的故事']]),
+      .concat([[id(9453), locale.value !== 'zh' ? text(10656) : [2, 5].includes(slide.value) ? '查看她的故事' : '查看他的故事']]),
   )
 })
 const storyStyle = computed<Record<string, string>>(() => {
@@ -244,10 +273,10 @@ const omitted = [9427, 10520, 10626, 10786].map(id)
         :attributes="attributes"
         :actions="actions"
         :hidden="omitted"
-        root
+        root preserve-geometry
         :defer-images="frame.id !== id(9388) && frame.id !== id(9421)"
-        :texts="frame.id === id(9421) ? storyCopy : frame.id === id(10755) ? panelCopy : undefined"
-        :styles="frame.id === id(9421) ? storyStyle : undefined"
+        :texts="frame.id === id(9421) ? { ...labels, ...storyCopy } : frame.id === id(10755) ? { ...labels, ...panelCopy } : labels"
+        :styles="frame.id === id(9421) ? { ...localizedStyles, ...storyStyle } : localizedStyles"
         @activate="activate"
       >
         <template #after="{ node }">
@@ -261,7 +290,9 @@ const omitted = [9427, 10520, 10626, 10786].map(id)
               v-for="card in replicas.get(node.id)?.cards"
               :key="card.id"
               :node="card"
-              replica
+              replica preserve-geometry
+              :texts="labels"
+              :styles="localizedStyles"
               :actions="actions"
               :attributes="replicaAttributes"
               @activate="activate"
@@ -308,13 +339,21 @@ const omitted = [9427, 10520, 10626, 10786].map(id)
     @click.self="dialog?.close()"
   >
     <article v-if="detail">
-      <button type="button" aria-label="关闭" autofocus @click="dialog?.close()">×</button>
+      <button type="button" :aria-label="tx('关闭')" autofocus @click="dialog?.close()">×</button>
       <h2 id="home-more-title">{{ detail.title }}</h2>
-      <p v-for="line in detail.lines" :key="line">{{ line }}</p>
+      <p v-for="line in detail.lines" :key="line">{{ tx(line) }}</p>
     </article>
   </dialog>
 </template>
 <style scoped>
+/* Keep the 240×46 appointment button and centre the priced label with its arrow. */
+:deep([data-figma-node="5599:10813"]) {
+  display:flex;align-items:center;justify-content:center;gap:4px;padding:0;
+}
+:deep([data-figma-node="5599:10813"] > [data-figma-node]) {
+  position:relative!important;inset:auto!important;flex:none;
+}
+:deep([data-figma-node="5599:10814"]) { width:auto!important; }
 .mobile-home {
   width: 375px;
   margin-inline: auto;
@@ -542,5 +581,22 @@ article p {
   .loop-copy {
     display: none;
   }
+}
+/* A short heading occupies the same baseline as its original left-aligned
+   Chinese label. Do not centre a Latin word inside a narrower CJK run. */
+.mobile-home:not(:lang(zh)) :deep(:is([data-figma-node="5599:10102"],[data-figma-node="5599:10214"]) > .home-source-node--text) {
+  width: 343px !important;
+  text-align: left !important;
+}
+.mobile-home:not(:lang(zh)) :deep([data-figma-node="5599:10309"]) { width: 308px !important; }
+.mobile-home:not(:lang(zh)) :deep([data-figma-node="5599:10697"]) { font-size: 12px !important; }
+.mobile-home:not(:lang(zh)) :deep(:is(
+  [data-figma-node="5599:10368"],[data-figma-node="5599:10369"],
+  [data-figma-node="5599:10517"],[data-figma-node="5599:10518"],
+  [data-figma-node="5599:10758"],[data-figma-node="5599:10793"],
+  [data-figma-node="5599:10585"],[data-figma-node="5599:10624"],[data-figma-node="5599:10173"]
+)) { width: 343px !important; text-align: left !important; }
+.mobile-home:not(:lang(zh)) :deep([data-figma-node="5599:10783"] p) {
+  white-space: normal !important; line-height: 1.25 !important;
 }
 </style>

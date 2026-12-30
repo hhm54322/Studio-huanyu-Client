@@ -30,7 +30,7 @@
 - 数据库只执行 `consultation_submissions` 增量迁移；保留发布前的网站、服务端及咨询表备份，并校验部署文件哈希。
 - 公网实测通过：真实页面提交合成咨询、WhatsApp 预填摘要、管理员登录与搜索、保存“处理中”、匿名访问返回 401；浏览器运行错误为 0。验收记录按咨询 ID、requestId、专用标记三重匹配清除，确认无残留；未发送外部 WhatsApp 消息。
 - CDN 已提交 34 个入口刷新及 182 个新版资源预热。主站 `version.json`、专家入口和咨询接口采用不缓存策略，旧哈希资源继续保留以兼容已打开的页面。
-- 用户入口：<https://www.huanyumedical.com/>；管理员入口：<https://www.huanyumedical.com/expert-review/?screen=consultations>。
+- 用户入口：<https://www.univadoc.com/>；管理员入口：<https://www.huanyumedical.com/expert-review/?screen=consultations>。
 - 本地详细证据保存在忽略目录 `artifacts/m06-m08/release-20261105/` 与 `artifacts/deployment/20261105062500/`。
 
 ## 运行边界

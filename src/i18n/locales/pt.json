@@ -23,7 +23,7 @@
     },
     "whatsapp": {
       "label": "Fale pelo WhatsApp",
-      "aria": "Fale com o atendimento da Huanyu Medical pelo WhatsApp",
+      "aria": "Fale com o atendimento da Univadoc pelo WhatsApp",
       "generalMessage": "Olá, gostaria de saber mais sobre serviços de atendimento médico internacional. Poderiam informar a viabilidade e uma estimativa de custos?",
       "topicMessage": "Olá, gostaria de saber mais sobre atendimento médico internacional para {disease}. Poderiam informar a viabilidade e uma estimativa de custos?",
       "countryLine": "País/região: {country}",

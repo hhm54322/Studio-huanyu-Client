@@ -191,3 +191,9 @@ The current source did not change this page's registered frame, so no Vue/CSS ba
 - Wide viewport correction: fixed duplicate centering above 1440px. scripts/why-china-centering-qa.cjs checks all 12 section containers and the clinical grid at nine widths from 390 to 2560. At 1643px the grid margins changed from 315/112px to 213.5/213.5px. See artifacts/why1224/center.log and wide-before.png / wide-after.png.
 - Technology dialogs: apply insets to the painted child of Frame 672. Desktop body width 614, inner copy width 580, insets 18 left and 16 top/right/bottom. The surgery dialog retains its source below this block. Heading receives initial focus. Tab selects the close control. Desktop Chinese heights 390/278/230/278/288, measured across all five cards. See artifacts/why1224/modal3.log and modal1643-*.png / modal390-*.png for the five-language tests and Chinese examples.
 - Hover: 49 card surfaces, 2px rise for informational cards and 4px for the five interactive cards, 180ms. Child hover suppresses simultaneous parent lift. Touch avoids hover, reduced motion removes movement. See artifacts/why1224/hover2.log. Same page source comparison wide-dialogs.json.
+
+## 2026-12-30 中文版对照与多语排版
+
+WhyChinaView.vue 沿用修改页 5587:6367 及 1224/mapping.json。研究区 6715–6741 双栏各 596，间距 24，6737 原图 596 × 364。临床试验区 6747、6751、6752、6762、6757 由原生 grid 渲染，子行 6753–6766 以文字居中处理，不将原始居中偏移计作左右内边距。
+
+设计源连接、比对范围及本地截图见 [五语回归记录](site-i18n.md#2026-12-30-中文版对照与多语排版)。

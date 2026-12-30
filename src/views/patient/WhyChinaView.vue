@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, h, nextTick, onMounted, ref, watch, type VNode } from 'vue'
+import { patientDirectory } from '@/i18n/languages'
 import { useRoute } from 'vue-router'
 import { useSiteCopy } from '@/i18n/siteCopy'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
@@ -118,8 +119,9 @@ watch(() => route.hash, scrollToCosts, { flush: 'post' })
 // Retain the native rich text and line breaks at the original Chinese width.
 // Other widths and languages reflow the same paragraphs.
 function words(n: Layer) {
-  const text = n.text || ''
-  if (localized.value) return [tx(text)]
+  const original = n.text || ''
+  const text = tx(original)
+  if (localized.value || text.length !== original.length) return [text]
   const runs = n.textRuns || [{ text, css: '' }]
   let start = 0
   return runs.map((run) => {
@@ -161,7 +163,7 @@ function draw(n: Layer, parent?: Layer, index = 0): VNode {
         ? '#' + compare
         : id === 7177
           ? whatsappHref.value
-          : '/report?lang=' + locale.value
+          : patientDirectory('/report', locale.value)
     if (id === 7177)
       Object.assign(attr, {
         'data-contact-entry': 'why-china-consult',
@@ -596,6 +598,27 @@ html:has(.china-guide dialog[open]) {
 .china-guide.flow .inside .n6955 svg {
   top: 1px !important;
 }
+/* The centered text offsets in the source are not extra card padding. */
+.china-guide.translated .inside .n6751 > .layer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-inline: 8px !important;
+}
+.china-guide.translated .inside .n6751 > .layer > .layer {
+  padding-inline: 0 !important;
+  text-align: center;
+}
+.china-guide.translated .inside .n6751 .copy {
+  text-align: center !important;
+  overflow-wrap: normal;
+}
+.china-guide.translated .inside :is(.n6736, .n6748) {
+  display: grid;
+}
+.china-guide.translated .inside :is(.n6736, .n6748) > .photo {
+  min-height: 100%;
+}
 .china-guide.flow .inside .n6749,
 .china-guide.flow .inside .n6737 {
   align-self: center;
@@ -661,6 +684,15 @@ html:has(.china-guide dialog[open]) {
   }
   .china-guide.flow .inside .n7149 {
     flex-direction: column;
+  }
+}
+@media (min-width:741px) {
+  .china-guide.flow .inside :is(.n6378, .n7171) { flex-wrap: nowrap; align-items: stretch; }
+  .china-guide.flow .inside :is(.n6378, .n7171) .action {
+    min-width: 0;
+    justify-content: center;
+    padding-inline: clamp(12px, 2vw, 24px) !important;
+    text-align: center;
   }
 }
 </style>

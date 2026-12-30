@@ -38,15 +38,15 @@ self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET' || request.mode !== 'navigate' || request.headers.has('authorization')) return
   const url = new URL(request.url)
-  if (url.origin !== self.location.origin || !publicRoutes.has(url.pathname.replace(/\/$/, '') || '/')) return
-  if (url.searchParams.has('__huanyu_update')) return
-  if (url.pathname === '/steps/toolkit-detail' && url.searchParams.has('article')) return
-  if (url.pathname === '/dental' && url.searchParams.get('detail') === '1') return
-  if ([...url.searchParams.keys()].some(key => privateQuery.test(key))) return
-  const path = url.pathname.replace(/\/$/, '') || '/'
-  const requestedLanguage = (url.searchParams.get('lang') || '').trim().toLowerCase().split(/[-_]/)[0]
-  const language = supportedLocales.includes(requestedLanguage) ? requestedLanguage : defaultLocale
-  const localizedShell = localizedShells[path + '?lang=' + language]
+  // All legacy URLs must reach the server for 301, even on repeat visits.
+  const language = url.pathname.split('/')[1]
+  const path = url.pathname.slice(3)
+  if (url.origin !== self.location.origin || !supportedLocales.includes(language) || !publicRoutes.has(path)) return
+  if (url.searchParams.has('__huanyu_update') || url.hostname === 'univadoc.com') return
+  if (path === '/steps/toolkit-detail' && url.searchParams.has('article')) return
+  if (path === '/dental' && url.searchParams.get('detail') === '1') return
+  if ([...url.searchParams.keys()].some(key => /^lang$/i.test(key) || privateQuery.test(key))) return
+  const localizedShell = localizedShells[url.pathname]
   if (!localizedShell) return
   event.respondWith((async () => {
     try {

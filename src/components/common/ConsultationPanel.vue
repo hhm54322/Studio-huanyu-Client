@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PatientConsent from '@/components/common/PatientConsent.vue'
+const hasConsent = ref(false)
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, ArrowRight, CheckCircle2, MessageCircle, Phone, X } from 'lucide-vue-next'
@@ -58,6 +60,7 @@ function resetFlow() {
   flow.value = { country: countryOptions.includes(metadata.country || '') ? metadata.country! : '', topic: metadata.topic !== 'general' ? metadata.topic : '', reportStatus: '', budget: '', timeWindow: '', name: '', contact: '' }
   mode.value = 'quick'; guidedStep.value = 1; usedGuide.value = false; directIntent.value = 'general'
   submissionReference.value = ''; validationError.value = ''; submitError.value = ''; lastPayload = ''; requestId = ''
+  hasConsent.value = false
   submitted.value = false; draftStarted = true
 }
 function openPanel(event?: Event) {
@@ -112,6 +115,7 @@ function nextStep() {
 }
 function previousStep() { if (guidedStep.value > 1) guidedStep.value--; validationError.value = '' }
 async function submit() {
+  if (!hasConsent.value) return
   validationError.value = validateQuick()
   if (validationError.value || submitting.value) return
   const values = { schemaVersion: 2 as const, name: flow.value.name.trim(), contact: normalizeConsultationPhone(flow.value.contact)!,
@@ -219,11 +223,12 @@ onUnmounted(() => { disposed = true; window.removeEventListener('open-consultati
                   </fieldset>
                   <button class="consult-more-link" type="button" @click="switchMode('quick')">{{ t('conversion.flow.skipToContact') }}</button>
                 </template>
+                <PatientConsent v-if="mode === 'quick'" v-model="hasConsent" />
                 <p v-if="validationError || submitError" class="consult-error" role="alert">{{ validationError || submitError }}</p>
                 <p v-if="mode === 'quick'" class="consult-help">{{ t('conversion.flow.contactNotice') }}</p>
                 <div class="consult-actions">
                   <button v-if="mode === 'guided' && guidedStep > 1" class="consult-back" type="button" @click="previousStep"><ArrowLeft class="h-4 w-4" />{{ t('conversion.flow.back') }}</button><span v-else />
-                  <button class="hy-button-primary consult-next" type="submit" :disabled="submitting">{{ t(mode === 'guided' ? (guidedStep === totalGuidedSteps ? 'conversion.flow.reviewContact' : 'conversion.flow.next') : (submitting ? 'conversion.flow.submitting' : 'conversion.flow.submit')) }} <ArrowRight class="h-4 w-4" /></button>
+                  <button class="hy-button-primary consult-next" type="submit" :disabled="submitting || (mode === 'quick' && !hasConsent)">{{ t(mode === 'guided' ? (guidedStep === totalGuidedSteps ? 'conversion.flow.reviewContact' : 'conversion.flow.next') : (submitting ? 'conversion.flow.submitting' : 'conversion.flow.submit')) }} <ArrowRight class="h-4 w-4" /></button>
                 </div>
               </fieldset>
             </form>

@@ -37,7 +37,7 @@ export function patientCachePlugin(): Plugin {
         const entries = bundle['seo-entry-map.json']
         if (!entries || entries.type !== 'asset') throw new Error('Missing localized public shell map')
         const localized = JSON.parse(String(entries.source)).pages as Record<string, string>
-        const publicShells = Object.fromEntries(Object.entries(localized).filter(([key]) => publicPatientRoutes.includes(key.split('?')[0]!)))
+        const publicShells = Object.fromEntries(Object.entries(localized).filter(([key]) => publicPatientRoutes.includes(key.slice(3))))
         const worker = readFileSync(fileURLToPath(new URL('../src/bootstrap/patientCacheWorker.js', import.meta.url)), 'utf8')
           .replace('__PUBLIC_ROUTES__', JSON.stringify(publicPatientRoutes))
           .replace('__SHELL_URL__', JSON.stringify(shell))

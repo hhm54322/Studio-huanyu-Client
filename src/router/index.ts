@@ -1,18 +1,43 @@
 import { trackMarketingPage } from '@/utils/marketingPixel'
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
 import { watch } from 'vue'
 import { translateSiteCopy } from '@/i18n/siteCopy'
 import i18n from '@/i18n'
 import { patientCopyScope } from '@/i18n/patientCopyScopes'
-import { defaultPatientLocale, patientPageLocale, resolveLocale, savedLocale } from '@/i18n/languages'
+import { directoryLocale, patientPath, patientDirectory, defaultPatientLocale, patientPageLocale, resolveSiteLocale, savedLocale } from '@/i18n/languages'
 import { useAppStore } from '@/stores/app'
 import { pendingPatientDesignRoutes } from '@/data/patientEntryAvailability'
 import { guideKeys } from '@/data/guideRoutes'
 import { onlyLanguageChanged } from './languageScroll'
 import { applyPageSeo } from '@/seo/apply'
 
+// Translate only at the history boundary. Existing route names, active links,
+// scroll restoration and forms continue to use their logical route paths.
+const web = createWebHistory(import.meta.env.BASE_URL)
+function translateLocation(value: string, outward: boolean) {
+  if (!value.startsWith('/') || value.startsWith('//') || /^\/(?:hospital|go|admin|api|assets|images|expert-review)(?:[/?#]|$)/.test(value)) return value
+  const url = new URL(value, location.origin)
+  const explicit = url.searchParams.get('lang')
+  const lang = directoryLocale(url.pathname) ?? (explicit === null
+    ? resolveSiteLocale(i18n.global.locale.value) || savedLocale()
+    : resolveSiteLocale(explicit) || defaultPatientLocale)
+  const path = outward ? patientDirectory(url.pathname, lang) : patientPath(url.pathname)
+  // Preserve repeated filters, encoded tracking values and the original hash.
+  const args = url.search.slice(1).split('&').filter(item => item && !/^lang(?:=|$)/i.test(item))
+  if (!outward) args.push('lang=' + lang)
+  return path + (args.length ? '?' + args.join('&') : '') + url.hash
+}
+const history: RouterHistory = {
+  ...web,
+  get location() { return translateLocation(web.location, false) },
+  get state() { return web.state },
+  createHref: path => web.createHref(translateLocation(path, true)),
+  push: (path, state) => web.push(translateLocation(path, true), state),
+  replace: (path, state) => web.replace(translateLocation(path, true), state),
+  listen: callback => web.listen((to, from, info) => callback(translateLocation(to, false), translateLocation(from, false), info)),
+}
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history,
   scrollBehavior(to, from, savedPosition) {
     if (to.name === 'patient-dental-doctor' && from.name === to.name && to.params.slug === from.params.slug) return false
     if (savedPosition) return savedPosition
@@ -26,6 +51,12 @@ const router = createRouter({
       path: '/',
       component: () => import('@/components/layout/PatientLayout.vue'),
       children: [
+        { path: 'trust-faq', redirect: '/trust' },
+        { path: 'about-us', redirect: '/about' },
+        { path: 'contact', name: 'patient-contact', component: () => import('@/views/patient/PatientInfoView.vue') },
+        { path: 'privacy', name: 'privacy', component: () => import('@/views/patient/PatientInfoView.vue') },
+        { path: 'terms', name: 'terms', component: () => import('@/views/patient/PatientInfoView.vue') },
+        { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('@/views/patient/PatientInfoView.vue') },
         {
           path: '',
           name: 'patient-home',
@@ -245,7 +276,7 @@ router.onError((error, to) => {
   if (to.meta.side === 'hospital' || to.path.startsWith('/hospital')) return
   // The inlined coordinator owns the sole retry budget and checks whether the
   // first page is still untouched. SPA failures retain the current page.
-  window.__huanyuPatientLoad?.failed(to.fullPath)
+  window.__huanyuPatientLoad?.failed(history.createHref(to.fullPath))
 })
 
 router.afterEach((_to, _from, failure) => {
@@ -260,16 +291,16 @@ router.beforeEach(async (to, from) => {
   // Unreleased destinations must fail gracefully when a stale bookmark or
   // external link opens them directly; aborting the first navigation leaves
   // the shell in its loading-error state.
+  if (to.path === '/visa') return { path: '/guides/visa', query: to.query, hash: to.hash, replace: true }
   if (pendingPatientDesignRoutes.has(to.path)) {
-    if (to.path === '/visa') return { path: '/guides/visa', replace: true }
     return { path: '/diseases-technologies', replace: true }
   }
   if (to.meta.side !== 'hospital') {
-    const requested = resolveLocale(to.query.lang)
+    const requested = resolveSiteLocale(to.query.lang)
     const inPatientSite = Boolean(from.name) && from.meta.side !== 'hospital'
-    const preferred = requested || (inPatientSite && resolveLocale(i18n.global.locale.value)) || savedLocale()
+    const preferred = requested || (inPatientSite && resolveSiteLocale(i18n.global.locale.value)) || savedLocale()
     const language = patientPageLocale(to.path, preferred)
-    if (language !== preferred || (!requested && (language !== defaultPatientLocale || to.query.lang !== undefined))) {
+    if (language !== preferred || (!requested && (inPatientSite || language !== defaultPatientLocale || to.query.lang !== undefined))) {
       return { path: to.path, query: { ...to.query, lang: language }, hash: to.hash }
     }
     if (!await useAppStore().setLocale(language, patientCopyScope(to.path))) {

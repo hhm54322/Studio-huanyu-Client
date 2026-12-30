@@ -147,3 +147,7 @@ This page has no chart. SVGs above are source icons, not chart substitutes.
 - Verification run: 2026-09-29, after final UI/asset edits.
 - Remaining differences: none
 - Production qualification: the page-specific source/evidence audit, vue-tsc and direct Vite production build pass. Other page specifications are audited independently and do not change this page's evidence.
+
+### 2026-12-30 多语言布局复核
+
+144:4577 的两个操作使用随标签变化的宽度及相同行高。 核对范围与本地证据见[五语布局记录](site-i18n.md#2026-12-30-逐页五语布局核对)。

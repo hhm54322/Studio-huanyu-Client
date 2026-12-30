@@ -6,7 +6,7 @@ function installPublicPatientCache(routes) {
     history.replaceState(history.state, '', currentUrl)
   }
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return
-  const path = location.pathname.replace(/\/$/, '') || '/'
+  const path = location.pathname.replace(/^\/(?:zh|en|ms|id)(?=\/|$)/, '').replace(/\/$/, '') || '/'
   if (!routes.includes(path)) return
   let registration
   let lastCheck = 0

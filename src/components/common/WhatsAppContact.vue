@@ -33,5 +33,8 @@ html:not([lang="zh"]) .whatsapp-contact:not(.whatsapp-contact--home) { height:au
   html:not([lang="zh"]) .whatsapp-contact:not(.whatsapp-contact--home) { padding-block:0; }
   .whatsapp-contact span { display:none; }
 }
-@media (max-width:700px) { .whatsapp-contact { display:none; } }
+@media (max-width:700px) {
+  .whatsapp-contact { right:14px; bottom:max(14px,env(safe-area-inset-bottom)); min-width:48px; width:48px; height:48px; padding:0; }
+  .whatsapp-contact span { display:none; }
+}
 </style>

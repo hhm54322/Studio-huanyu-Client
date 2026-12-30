@@ -1,5 +1,48 @@
 # 主站发布记录与连接方式
 
+## 独立站发布域名（2026-12-29）
+
+独立站后续发布统一使用 [www.univadoc.com](https://www.univadoc.com/)，根域名 [univadoc.com](https://univadoc.com/) 同步验收，患者接口使用 `https://api.univadoc.com/api`。旧站 `huanyumedical.com` 只保留迁移兼容用途。历史记录中的旧地址仅说明当时的发布环境。独立运营的渠道、客服及专家工作台仍使用各自的入口。
+
+### 独立站检查清单
+
+1. 仅从本次确定发布的版本构建。检查 `.env.production`、`src/seo/metadata.ts`、`public/robots.txt` 和构建生成的站点地图。执行 `node scripts/verify-seo.mjs dist`。站内规范链接、四语 hreflang、x-default、分享图片和结构化数据都指向 HTTPS 的 www 主域名。无语言标识时依次使用明确选择的语言、浏览器语言和英文，报告结果等含隐私参数的入口不进站点地图。
+2. 阿里云 DNS 的 `www` 和 `@` 分别使用各自 CDN 生成的 CNAME，沿用旧站的图片小文件及全球（不含中国内地）范围。回源到原新加坡 ECS，Host 和 HTTPS SNI 必须匹配对应新域名。API 直连源站，保留新旧前端的精确 CORS 白名单。分别检查边缘和源站证书、到期时间和续期。保留 ACME 验证路径，验证时不要缓存。
+3. 源站继续使用 `/var/www/huanyu`。按 `scripts/nginx/huanyu-web.conf` 与线上差异合并。同步发布本次构建的 `seo-nginx-map.conf`，保留旧路由、WebP、公共资源和渠道的共享配置。禁止将完整模板覆盖到原有多个虚拟主机上。先执行 `nginx -t` 再 reload。
+4. 分别检查两个 CDN 域名缓存键隔离 Cookie、Authorization 与查询参数，遵循源站 Cache-Control。仅 www 主域名白名单中的匿名 GET/HEAD 在使用规范四语目录且无查询参数时允许共享 HTML 600 秒。禁止缓存带 Cookie、Authorization、报告、业务参数和归因参数的入口。身份隔离未验证时关闭共享 HTML。哈希静态资源、按内容命名的页面壳缓存一年，保留老文件支持在途客户端。版本、缓存清单、Worker、报告结果、管理接口及跳转均不得强制缓存。
+5. 每次切换后刷新两域名的入口 HTML、版本、Worker、缓存清单、robots 和 sitemap，按实际构建预热首页、牙科页和首屏依赖。先检查源站再查公网版本、4 种语言、规范链接、私密页 noindex、API 健康及 CORS、登录态不命中公共 HTML。验收通过才按下文进行组件轮换。
+6. 旧域名的公开页面按路径永久跳转到新主域名，保留语言、UTM 和路径。旧 API、报告、个人服务、含敏感参数的请求、客户管理与专家入口不跨域转发。保留旧域名解析和有效 HTTPS。搜索平台在新旧站都验证后提交新站点地图和地址更改，后续跟踪索引、抓取错误及旧链接。不要将域名变更视为搜索引擎已经完成迁移。
+
+### 2026-12-30 SEO 批次 A 的发布前置步骤（本地候选）
+
+- 主域名为 `www.univadoc.com`，首页使用 `/en/`、`/id/`、`/ms/`、`/zh/`，内页统一无尾斜线。原 `?lang=`、`/trust-faq`、`/about-us`、葡语和非规范路径在源站返回 301。保留非语言参数。不要让 CDN 将带参数的重定向结果共享给其他访客。含个人凭据的链接只做同域路径规范化，后台、接口、渠道、旧域名上的私人报告继续按原入口处理。
+- 目录映射和新站点配置必须配套使用。只在本地验收时可执行 `python3 scripts/verify-univadoc.py dist --local-port 4330 --full`，要求该端口已在回环地址加载本次 Nginx 模板和产物。该参数限制访问到回环地址，脚本不跟随 301。详见[批次 A 记录](implementation/seo-batch-a-20261230.md)。
+- 切换前同时备好当前患者站产物、站点配置、共享片段及 SEO 映射的可用回滚。先对比线上文件，按本次范围合并。请勿覆盖 API、旧站、证书挑战、渠道映射和医院后台。
+- 把 `ops/nginx/univadoc-public-routing.conf` 与 `ops/nginx/univadoc-security.conf` 按原文件名安装到 `/etc/nginx/snippets/`。同目录的 `patient-spa-routes.conf` 和 `public-static-cache.locations.conf` 沿用线上 `huanyu-` 前缀。生成的 `seo-nginx-map.conf` 须在公共路由 map 前载入。模板内已包含 HTML 缓存 map，禁止在 http 上下文重复定义。对所有引用共享片段的主机执行 `nginx -t`。
+- 同批部署 `not-found-{zh,en,id,ms}.html`、`favicon.ico`、四语页面壳、清单和站点地图。公开旧链接、根域名、尾斜线和无效语种仅在安全的读取请求上永久跳转。测试 404 返回码不变、UTM 完整保留、带凭据页面不重定向至其他域名。不要统一缓存 301 或 404。
+- 阿里云 CDN 先核实包含完整查询参数的缓存键，Cookie 与 Authorization 请求要绕过共享缓存。刷新与预热先看下方预演命令，待源站验证通过再提交。按地区在公网记录冷、热 TTFB 与 HIT，另查移动 LCP、CLS、真机交互和 Search Console。当前地图的 `lastmod` 是这次全站内容修订日期，后续只更新确有内容变更的 URL。
+- 仅在服务和公网均验收通过后，按 ECS_UPDATE.md 执行对应组件的 `huanyu-retain-previous` 计划与核验，保留在线版本及一个可用回滚版本。失败时保留证据和原回滚。不要轮换无关组件、数据库备份、上传、模型或在线资源。
+
+完整验收命令（在独立站仓库根目录，dist 指向待核对的发布包）
+
+```bash
+node scripts/verify-seo.mjs dist
+python3 scripts/verify-univadoc.py dist --edge --full --redirects
+```
+
+用 `python3 scripts/univadoc-cdn.py dist` 预览刷新与预热清单，确认构建版本后在已授权的阿里云 CLI 环境加 `--execute` 提交，并用返回的任务编号核对完成情况。脚本仅对两个独立站域名操作，不预热私有页面或 API。旧域名迁移规则见 `ops/nginx/univadoc-legacy-redirects.map.conf`。
+
+DNS 切换前可通过 `--connect-cname` 直连已分配的 CDN，保留真实 Host 与 TLS 校验。正式切换后的验收去掉该参数。
+
+### 首次上线记录 · 20261229153445
+
+- 独立站和接口已发布到同一新加坡源站。阿里云 CDN 记录分别为 `www.univadoc.com.queniuaa.com` 和 `univadoc.com.queniuaa.com`，DNS TTL 为 600 秒。`api.univadoc.com` 直连原 ECS。后端只扩充生产 CORS 白名单并更新牙科参考链接，不涉及报告计算、数据库或消息路由。
+- 2026-12-29 16:17（北京时间）通过阿里云逐项核验，两个域名合计 16 个刷新对象、68 个预热对象均为 `Complete`，无失败项。已清除本次签发使用的临时私钥。
+- 新旧域名共用一套静态发布目录。旧域名的公开页面保留路径与参数，301 到新主域名。原有报告和个人服务仍可从原域名访问，域名间不共享浏览器本地存储。已有 Google 验证文件继续对外提供。新域名的搜索平台所有权、地址变更提交与收录进度单独核实。
+- 源站与 CDN 使用独立的证书，首次签发均到期于 2027-03-29。源站由 `certbot.timer` 管理，已验证三条主机名的 HTTP-01 路径。边缘证书由 CDN 托管，此次为手动上传。**源站自动续期不会同步更新 CDN 证书。** 建议 2027-02-27 前检查两个域名、更换边缘证书并实测边缘序列号。旧域名仍承担跳转及部分历史业务，需维持其 DNS 和原有证书续期。
+- 验收证据位于 `artifacts/deployment/20261229153445/`。已比对 5,127 个文件、142 个公开规范 URL、145 个含语言回退的路由组合，桌面和手机 40 项渲染通过。新加坡公网验收包含两个新域名及旧域名跳转、敏感参数例外、Cookie 和 Authorization 缓存隔离。不同运营商可能受原 DNS 缓存和网络波动影响。
+- 切换前的前端和接口归档分别是 `website-before-20261229153445.tar.gz` 与 `server-before-20261229153445.tar.gz`。回滚时一起恢复该版本的 SEO 映射、域名配置及旧入口，避免新旧域名互相跳转。web、api 保留检查均为 plan 0，其他组件未轮换。
+
 ## 所有组件的发布保留规则（2026-12-16 起）
 
 每个组件、每个环境分别保留现用版和一个可用的上一版。发布验收成功后必须轮换，只有实际更新的组件进入本轮。首次上线无前版时不清理。失败、回滚、验收未完成或新备份不可用时保留现有材料。不要按日期直接清空 releases、backups 或 expert-*。数据库及其备份、患者文件、服务配置、运行中模型、日志与审计证据不属于应用版本。尤其要保留 /opt/huanyu/expert-matching-release-20261014-v1/models，它是后端现用模型。

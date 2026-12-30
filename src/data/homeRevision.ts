@@ -32,7 +32,7 @@ function attribute(id: number, key: string, value: string | boolean = true) {
   homeRevisionAttributes[source(id)] = { ...homeRevisionAttributes[source(id)], [key]: value }
 }
 action([2951,3635,5171,5179,5205], 'consultation')
-homeRevisionActions[source(5333)] = { action:'consultation', label:'问问寰宇小助手' }
+homeRevisionActions[source(5333)] = { action:'consultation', label:'问阿宁' }
 links([2958], '#home-process')
 links([2989], '#home-why')
 links([3002], '#home-assessment')

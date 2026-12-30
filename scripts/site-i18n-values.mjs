@@ -6,7 +6,17 @@ export function copyNumbers(text) {
     ? (digits.indexOf(s.split('十')[0]) > 0 ? digits.indexOf(s.split('十')[0]) : 1) * 10 + (s.split('十')[1] ? digits.indexOf(s.split('十')[1]) : 0)
     : digits.indexOf(s)
   const roman = ['I','II','III','IV','V','VI','VII','VIII','IX','X']
-  const normalized = text.normalize('NFKC')
+  // Narrow nonbreaking spaces are numeric grouping separators in localized
+  // prices. Handle them before NFKC folds them into ordinary spaces.
+  const normalized = text.replace(/(?<=\d)\u202f(?=\d{3}(?!\d))/gu, '').normalize('NFKC')
+  // Compare magnitude, not digit strings. Only accept explicit scale words:
+  // a bare M or m could be a unit in a medical record.
+  .replace(/(\d+(?:[.,]\d+)?)\s+(millions?|juta|milh[ãõ](?:o|es)|billions?|bilion|bilh[ãõ](?:o|es)|miliar)(?!\p{L})/giu,
+    (_, value, scale) => {
+      const [whole, fraction = ''] = value.split(/[.,]/)
+      const places = /^(?:b|miliar)/i.test(scale) ? 9 : 6
+      return whole + fraction.slice(0, places).padEnd(places, '0') + (fraction.length > places ? '.' + fraction.slice(places) : '')
+    })
   // Section numbers are content too. Translate the Chinese enumeration to
   // its numeric value without accepting newly introduced clinical numbers.
   .replace(/^([一二三四五六七八九十]{1,3})、/gmu, (_, numeral) => `${numeralValue(numeral)}.`)

@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#C05621" />
@@ -14,9 +15,15 @@
           var code = (value || '').trim().toLowerCase().split(/[-_]/)[0]
           return settings.codes.includes(code) ? code : ''
         }
-        var language = resolve(new URLSearchParams(location.search).get('lang'))
+        var prefix = /^\/(en|zh|ms|id|pt)(?:\/|$)/i.exec(location.pathname)
+        var param = new URLSearchParams(location.search).get('lang')
+        var language = prefix ? resolve(prefix[1]) || settings.defaultLocale :
+          param === null ? '' : resolve(param) || settings.defaultLocale
         if (!language) { try { language = resolve(localStorage.getItem(settings.preferenceKey)) } catch (_) {} }
-        if (/^\/dental-implant\/?$/i.test(location.pathname) && language !== 'zh') language = 'en'
+        if (!language && typeof navigator !== 'undefined') {
+          var candidates = navigator.languages || [navigator.language]
+          for (var i=0; !language && i<candidates.length; i++) language = resolve(candidates[i])
+        }
         window.__huanyuInitialLocale = language || settings.defaultLocale
       })()
     </script>
@@ -36,7 +43,6 @@
           en:['Loading…','Page resources could not be loaded. Please try again.','Reload'],
           id:['Memuat halaman…','Sumber daya halaman gagal dimuat. Silakan coba lagi.','Muat ulang'],
           ms:['Memuatkan halaman…','Sumber halaman gagal dimuatkan. Sila cuba lagi.','Muat semula'],
-          pt:['A carregar a página…','Não foi possível carregar os recursos da página. Tente novamente.','Recarregar']
         }[locale] || ['Loading…','Page resources could not be loaded. Please try again.','Reload']
         window.__huanyuShowRecovery = function (message) {
           var node = boot(); if (!node) return
@@ -49,7 +55,6 @@
           if (/^\/hospital(?:\/|$)/.test(location.pathname)) { window.__huanyuRemoveBoot(); return }
           var node = boot()
           if (node) {
-            node.querySelector('#huanyu-boot__brand').textContent = locale === 'zh' ? '寰宇云医' : 'Univadoc'
             if (node.dataset.state !== 'error') node.querySelector('#huanyu-boot__message').textContent = copy[0]
           }
         }
@@ -59,7 +64,7 @@
       // The desktop homepage paints its first hero as a CSS background after
       // Vue mounts. Start the exact source asset while the app bundle parses,
       // without preloading homepage artwork on secondary routes.
-      if (location.pathname === '/' && matchMedia('(min-width: 701px)').matches) {
+      if (/^\/(?:(?:en|id|ms|zh)\/)?$/.test(location.pathname) && matchMedia('(min-width: 701px)').matches) {
         const preload = (href) => {
           const link = document.createElement('link')
           link.rel = 'preload'

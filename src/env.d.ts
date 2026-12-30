@@ -9,6 +9,7 @@ interface Window {
 }
 
 declare module 'virtual:huanyu-patient-copy' {
+  export const brandAliases: Record<string, string>
   const loaders: Record<string, () => Promise<Record<string, string>>>
   export default loaders
 }

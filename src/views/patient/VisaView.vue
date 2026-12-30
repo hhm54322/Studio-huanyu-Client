@@ -84,7 +84,7 @@ const mVisaDiffs = [
         </div>
         <h1 class="visa-hero__title">签证办理流程</h1>
         <p class="visa-hero__desc">
-          寰宇云医协助您快速获得中国医疗签证，从邀请函到签证获批，全程无忧
+          Univadoc协助您快速获得中国医疗签证，从邀请函到签证获批，全程无忧
         </p>
       </div>
     </section>
@@ -200,7 +200,7 @@ const mVisaDiffs = [
           </div>
           <div>
             <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">所需材料清单</h2>
-            <p class="text-sm text-gray-500 mt-1">准备以下材料，寰宇云医将协助您完成申请</p>
+            <p class="text-sm text-gray-500 mt-1">准备以下材料，Univadoc将协助您完成申请</p>
           </div>
         </div>
 
@@ -229,7 +229,7 @@ const mVisaDiffs = [
           <Star style="color: #123F67" class="w-5 h-5 shrink-0" />
           <p class="text-sm" style="color: #123F67">
             <span class="font-semibold">提示：</span>
-            寰宇云医提供材料预审服务，确保您的申请一次通过。如有缺失材料，我们将协助补充。
+            Univadoc提供材料预审服务，确保您的申请一次通过。如有缺失材料，我们将协助补充。
           </p>
         </div>
       </section>
@@ -362,7 +362,7 @@ const mVisaDiffs = [
             <Star style="color: #123F67" class="w-5 h-5" />
           </div>
           <div>
-            <h4 class="font-semibold text-gray-900">寰宇云医VIP通道</h4>
+            <h4 class="font-semibold text-gray-900">UnivadocVIP通道</h4>
             <p class="text-sm text-gray-600 mt-1">
               与多家使领馆建立合作关系，享有优先处理权。无论选择哪种办理方式，VIP客户均可享受优先审核、专人跟进、实时进度推送等增值服务。
             </p>
@@ -429,7 +429,7 @@ const mVisaDiffs = [
             准备好开始您的医疗之旅了吗？
           </h2>
           <p class="text-white/80 mb-8 max-w-2xl mx-auto">
-            寰宇云医专业签证团队随时为您服务，48小时内出具医疗邀请函，全程协助签证办理
+            Univadoc专业签证团队随时为您服务，48小时内出具医疗邀请函，全程协助签证办理
           </p>
           <router-link
             to="/report"

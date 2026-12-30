@@ -109,7 +109,7 @@ export function sourceLocaleLayout(root:HomeSourceNodeData, translate:(text:stri
     let width=b.width
     if(node.type==='TEXT'&&node.text) {
       const m=metrics(node)
-      if(m.changed&&b.height<=m.line*1.5)width=Math.max(width,m.natural+1)
+      if(m.changed&&b.height<=m.line*1.5)width=Math.max(width,Math.ceil(m.natural)+2)
     } else if(kids.length&&mode==='row') {
       const ordered=[...kids].sort((a,b)=>box(a).x-box(b).x)
       width+=ordered.reduce((sum,child)=>sum+Math.max(0,desired(child)-box(child).width),0)
@@ -202,9 +202,13 @@ export function sourceLocaleLayout(root:HomeSourceNodeData, translate:(text:stri
     const right=mode==='free'?Math.max(insets.right,b.width-Math.max(...kids.map(k=>box(k).x+box(k).width)),0):insets.right
     const usable=Math.max(1,width-left-right)
     const sizes=new Map<string,number>()
+    const grid = /display:\s*(?:inline-)?grid/.test(node.layoutCss || '')
     if(mode==='row') {
       const columns=ordered.length>1&&ordered.every(k=>k.type!=='TEXT'&&box(k).height>=80&&box(k).width>=120)
-      const gaps=ordered.slice(1).reduce((sum,k,i)=>sum+Math.max(0,box(k).x-box(ordered[i]!).x-box(ordered[i]!).width),0)
+      // Distributed space is available to translated labels. Only the
+      // authored gap is reserved; recompute the remaining space after sizing.
+      const distributed=ordered.length>1&&/justify-content:\s*space-between/.test(node.layoutCss||'')
+      const gaps=distributed ? number(node.layoutCss||'','gap',0)*(ordered.length-1) : ordered.slice(1).reduce((sum,k,i)=>sum+Math.max(0,box(k).x-box(ordered[i]!).x-box(ordered[i]!).width),0)
       const desiredTotal=ordered.reduce((sum,k)=>sum+desired(k),0), available=Math.max(1,usable-gaps)
       const flexible=ordered.filter(hasText)
       const fixed=ordered.filter(k=>!flexible.includes(k)).reduce((sum,k)=>sum+box(k).width,0)
@@ -212,12 +216,15 @@ export function sourceLocaleLayout(root:HomeSourceNodeData, translate:(text:stri
       const minimumTotal=flexible.reduce((sum,k)=>sum+Math.min(desired(k),minimum(k)),0)
       const remaining=Math.max(0,available-fixed-minimumTotal)
       for(const k of ordered) sizes.set(k.id,columns ? box(k).width : desiredTotal<=available
-        ? flexible.length===1&&flexible[0]===k&&k.type!=='TEXT' ? Math.max(desired(k),available-fixed) : desired(k)
+        ? flexible.length===1&&flexible[0]===k&&k.type!=='TEXT'&&
+          !(ordered.length===1&&/justify-content:\s*center/.test(node.layoutCss||'')) ? Math.max(desired(k),available-fixed) : desired(k)
         : flexible.includes(k)?Math.max(1,Math.min(desired(k),minimum(k))+(desired(k)-Math.min(desired(k),minimum(k)))*remaining/Math.max(1,flexDesired-minimumTotal)):box(k).width)
     } else for(const k of ordered) {
       const c=box(k)
       const positioned=declarations(k.layoutCss||'','position')==='absolute'
-      const cardColumn=mode==='free'&&c.width>=120&&c.height>=80&&ordered.some(s=>s!==k&&Math.abs(box(s).y-c.y)<1&&Math.abs(box(s).width-c.width)<1&&Math.abs(box(s).height-c.height)<1)
+      // The final, unpaired card still occupies one authored grid track.
+      const cardColumn=mode==='free'&&c.width>=120&&c.height>=80&&(grid || ordered.some(s=>
+        s!==k&&Math.abs(box(s).y-c.y)<=1&&Math.abs(box(s).width-c.width)<=1&&Math.abs(box(s).height-c.height)<=1))
       // Small absolute labels hug their copy over an image; side columns and
       // cards retain their authored widths. Otherwise a city becomes a
       // vertical string while the last card expands into unused grid space.
@@ -259,25 +266,44 @@ export function sourceLocaleLayout(root:HomeSourceNodeData, translate:(text:stri
         row.forEach(other => { other.next.height = height })
       }
     }
-    // Keep authored equal-size card rows aligned when one translation needs
-    // an extra line. Later rows then move by the tallest card in that row.
-    for(const first of laid) {
-      if(first.old.height<80)continue
-      const row=laid.filter(item=>Math.abs(item.old.y-first.old.y)<1&&Math.abs(item.old.width-first.old.width)<1&&Math.abs(item.old.height-first.old.height)<1)
-      if(row.length<2)continue
-      const height=Math.max(...row.map(item=>item.next.height))
-      row.forEach(item=>{item.next.height=height})
+    // Native grid tracks may differ by a pixel after fractional rounding.
+    // Group by the original row, before a longer translation shifts later rows.
+    // Leave asymmetric editorial columns and layered artwork alone.
+    const synced = new Set<string>()
+    for (const first of laid) {
+      const isButton = (item: typeof first) => /^(Button|Link)$/.test(item.node.name)
+      if (synced.has(first.node.id) || first.node.type === 'TEXT' ||
+          (first.old.height < 80 && !isButton(first))) continue
+      const row = laid.filter(item => item.node.type !== 'TEXT' &&
+        Math.abs(item.old.y - first.old.y) <= 1 &&
+        Math.abs(item.old.height - first.old.height) <= 1 &&
+        (Math.abs(item.old.width - first.old.width) <= 1 || isButton(first) && isButton(item)))
+      if (row.length < 2 || row.some((item,i) => i && row[i-1]!.old.x + row[i-1]!.old.width > item.old.x + 1)) continue
+      const height = Math.max(...row.map(item => item.next.height))
+      for (const item of row) {
+        synced.add(item.node.id)
+        const extra = height - item.next.height
+        if (extra > 0 && isButton(item) && item.old.height < 80) {
+          for (const child of children(item.node)) {
+            const style = result[child.id] || ''
+            result[child.id] = style + `top:${number(style, 'top', box(child).y) + extra / 2}px;`
+          }
+        }
+        item.next.height = height
+      }
     }
     let maxBottom=0
     const rowHeight=Math.max(0,...laid.map(k=>k.next.height-k.old.height))
     const rowWidth=laid.reduce((total,item,i)=>total+item.next.width+(i?Math.max(0,item.old.x-laid[i-1]!.old.x-laid[i-1]!.old.width):0),0)
+    const distributedGap=mode==='row'&&laid.length>1&&/justify-content:\s*space-between/.test(node.layoutCss||'')
+      ? Math.max(0,(usable-laid.reduce((sum,item)=>sum+item.next.width,0))/(laid.length-1)) : undefined
     const rowStart=/justify-content:\s*center/.test(node.layoutCss||'')?left+Math.max(0,usable-rowWidth)/2
       : /justify-content:\s*(?:flex-)?end/.test(node.layoutCss||'')?width-right-rowWidth:laid[0]?.old.x||left
     for(let i=0;i<laid.length;i++) {
       const item=laid[i]!, c=item.old
       let x=c.x,y=c.y
       if(mode==='row') {
-        if(i) {const prev=laid[i-1]!;x=prev.next.x+prev.next.width+Math.max(0,c.x-prev.old.x-prev.old.width)} else x=rowStart
+        if(i) {const prev=laid[i-1]!;x=prev.next.x+prev.next.width+(distributedGap??Math.max(0,c.x-prev.old.x-prev.old.width))} else x=rowStart
         if(/align-items:\s*center/.test(node.layoutCss||''))y+=Math.max(0,rowHeight-(item.next.height-c.height))/2
       } else {
         const positioned=declarations(item.node.layoutCss||'','position')==='absolute'

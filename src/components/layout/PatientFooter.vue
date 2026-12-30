@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { infoText } from "@/i18n/patientInfo"
 import { useRoute } from 'vue-router'
 import { useSiteCopy } from '@/i18n/siteCopy'
 const { tx, localized, locale } = useSiteCopy()
 
-import { publicContacts } from '@/data/publicContacts'
+import { publicContacts, siteCopyright } from '@/data/publicContacts'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
 const route = useRoute()
 const { whatsappHref } = useWhatsAppContact('footer-shared')
@@ -16,7 +17,7 @@ const linkColumns = [
     { label:'疾病中心', path:'/diseases-technologies' },
     { label:'费用对比', path:'/cost' },
     { label:'报告体验', path:'/report' },
-    { label:'签证办理', path:'/visa' },
+    { label:'签证办理', path:'/guides/visa' },
     { label:'就医步骤', path:'/steps' },
   ] },
   { id:5266, title:'资源', first:5270, links:[
@@ -29,24 +30,24 @@ const linkColumns = [
 const socialIcons = [
   { name:'Instagram', slug:'instagram', id:'4930:5319', href:publicContacts.instagramHref },
   { name:'Facebook', slug:'facebook', id:'4930:5320', href:publicContacts.facebookHref },
-  { name:'YouTube', slug:'youtube', id:'4930:5321', href:publicContacts.youtubeHref },
+  ...(publicContacts.youtubeHref ? [{ name:'YouTube', slug:'youtube', id:'4930:5321', href:publicContacts.youtubeHref }] : []),
 ]
 const implantLabels = { zh:'种植牙', en:'Dental Implants', id:'Implan Gigi', ms:'Implan Gigi', pt:'Implantes Dentários' }
 </script>
 <template>
   <footer :id="embedded ? undefined : 'site-footer'" class="patient-footer" :class="{'is-localized':localized, 'is-embedded':embedded, 'home-footer':!embedded && !localized && route.name === 'patient-home'}" data-figma-node="4930:5242">
     <div class="footer-top hy-container" data-figma-node="4930:5244">
-      <div class="footer-intro" data-figma-node="4930:5245"><RouterLink to="/" class="footer-logo" aria-label="Univadoc+" data-figma-node="4930:5247" /><p data-figma-node="4930:5249">{{ tx("全球患者来华就医首选平台") }}</p><small data-figma-node="4930:5251">{{ tx("连接中国医疗资源，协助海外患者安排来华就医") }}</small></div>
+      <div class="footer-intro" data-figma-node="4930:5245"><RouterLink to="/" class="footer-logo" aria-label="Univadoc" data-figma-node="4930:5247" /><p data-figma-node="4930:5249">{{ tx("全球患者来华就医首选平台") }}</p><small data-figma-node="4930:5251">{{ tx("连接中国医疗资源，协助海外患者安排来华就医") }}</small></div>
       <div v-for="column in linkColumns" :key="column.id" class="footer-column" :data-figma-node="`4930:${column.id}`">
         <h3 :data-figma-node="`4930:${column.id + 2}`">{{ tx(column.title) }}</h3>
         <RouterLink v-for="(item,index) in column.links" :key="item.label" :to="item.path" :data-figma-node="`4930:${column.first + 2 * index}`">{{ tx(item.label) }}</RouterLink>
         <RouterLink v-if="column.id === 5266" to="/dental-implant" data-figma-node="5394:1604">{{ implantLabels[locale as keyof typeof implantLabels] || implantLabels.zh }}</RouterLink>
       </div>
       <div class="footer-column footer-contact" data-figma-node="4930:5278">
-        <h3 data-figma-node="4930:5280">{{ tx("联系") }}</h3>
+        <h3 data-figma-node="4930:5280"><RouterLink to="/contact">{{ infoText(locale,"contact") }}</RouterLink></h3>
         <div class="footer-contact-links" data-figma-node="4930:5281">
           <a :href="publicContacts.emailHref" data-figma-node="4930:5282"><img :src="contactIcons[0]" alt="" data-figma-node="4930:5283" />{{ publicContacts.email }}</a>
-          <a :href="publicContacts.phoneHref" data-figma-node="4930:5288"><img :src="contactIcons[1]" alt="" data-figma-node="4930:5289" />{{ publicContacts.phone }}</a>
+          <a :href="publicContacts.phoneHref" data-figma-node="4930:5288"><img :src="contactIcons[1]" alt="" data-figma-node="4930:5289" />+86 {{ publicContacts.phone }}</a>
           <a :href="whatsappHref" data-figma-node="4930:5300" data-contact-entry="footer-shared" target="_blank" rel="noopener noreferrer"><img :src="contactIcons[2]" alt="" data-figma-node="4930:5301" />WhatsApp</a>
         </div>
         <div class="footer-social" data-figma-node="4930:5318">
@@ -58,7 +59,7 @@ const implantLabels = { zh:'种植牙', en:'Dental Implants', id:'Implan Gigi', 
         </div>
       </div>
     </div>
-    <div class="footer-bottom hy-container" data-figma-node="4930:5322"><div class="footer-bottom-row" data-figma-node="4930:5323"><span data-figma-node="4930:5325">{{ tx("Copyright 2026 寰宇云医. All rights reserved.") }}</span><div data-figma-node="4930:5326"><button type="button" data-figma-node="4930:5327">{{ tx("隐私政策") }}</button><span class="footer-separator" data-figma-node="4930:5330">|</span><button type="button" data-figma-node="4930:5331">{{ tx("服务条款") }}</button></div></div></div>
+    <div class="footer-bottom hy-container" data-figma-node="4930:5322"><div class="footer-bottom-row" data-figma-node="4930:5323"><span data-figma-node="4930:5325">{{ siteCopyright }}</span><div data-figma-node="4930:5326"><RouterLink to="/privacy" data-figma-node="4930:5327">{{ infoText(locale,"privacy") }}</RouterLink><span class="footer-separator" data-figma-node="4930:5330">|</span><RouterLink to="/terms" data-figma-node="4930:5331">{{ infoText(locale,"terms") }}</RouterLink></div></div></div>
   </footer>
 </template>
 <style scoped>

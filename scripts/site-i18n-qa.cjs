@@ -101,7 +101,72 @@ async function scan(page,{canvas=true}={}){return page.evaluate(async({canvas})=
  return {width:innerWidth,documentWidth:document.documentElement.scrollWidth,outside:outside.slice(0,30),clipped:clipped.slice(0,30),untranslated:han.slice(0,50)}
 },{canvas})}
 async function settle(page){await page.evaluate(()=>document.fonts.ready);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))}
-module.exports={inject,scan,settle}
+// Test the actual hit target. The copied footer background could cover a
+// perfectly sized link while every DOM geometry check still passed.
+async function checkEntries(page, route) {
+ // A phone doctor URL opens an intentionally modal detail sheet. Check
+ // the footer only after the sheet has been captured and dismissed.
+ const current = new URL(page.url())
+ if (current.pathname === '/dental' && current.searchParams.get('detail') === '1' && page.viewportSize().width <= 700) {
+  await page.keyboard.press('Escape')
+  await settle(page)
+ }
+ if (route === '/' || route === '/trust') {
+  const visit = page.locator('main button').filter({ hasText: /\$300\b/ })
+  await visit.first().scrollIntoViewIfNeeded()
+  assert.equal(await visit.count(), 1, 'expected one specialist visit CTA')
+  const label = await visit.getAttribute('aria-label')
+  if (label) assert.match(label, /\$300\b/)
+  assert.equal(await visit.evaluate(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1), false, 'appointment label clipped')
+ }
+ await page.locator('#site-footer').scrollIntoViewIfNeeded()
+ await settle(page)
+ const blocked = await page.locator('#site-footer').evaluate(footer => {
+  const controls = [...footer.querySelectorAll('a[href],button')]
+  if (!controls.length) return ['empty footer']
+  return controls.filter(el => {
+   el.scrollIntoView({block:'center',behavior:'instant'})
+   const box=el.getBoundingClientRect()
+   return !box.width || !box.height || !el.contains(document.elementFromPoint(box.x + Math.min(32, box.width/2), box.y + box.height/2))
+  }).map(el => el.getAttribute('href') || el.textContent)
+ })
+ assert.deepEqual(blocked, [], 'footer entries are covered or hidden')
+}
+// Compare painted edges rather than CSS heights. Filter to peers which are
+// supposed to share a track (article text and sticky sidebars are independent).
+async function checkRows(page,route) {
+ if (route === '/' && page.viewportSize().width <= 700) {
+  await page.locator('.mobile-home').waitFor()
+  assert.equal(await page.locator('.mobile-home > section').count(),20,'expected the shared phone homepage')
+ }
+ const issues=await page.evaluate(()=>{
+  const pairs=[
+   ['.home-care__cards','.home-care__card','.home-care__toggle'],
+   ['[data-figma-node="4930:3048"],[data-figma-node="5112:188"]','[data-figma-name="Article"]','[data-home-card-cta]'],
+   ['[data-figma-node="4542:6466"],[data-figma-node="204:5827"]','*'],
+   ['.dental-project-grid','.dental-project-card'],
+   ['.dental-step-actions,.disease-cta__actions,.case-filters',':is(button.case-filter-submit,button.case-filter-reset,.dental-ghost-button,.dental-next-button,[data-figma-node="144:4578"],[data-figma-node="144:4582"])'],
+   ['.insurance-scenario-grid,.insurance-path-grid,.toolkit-stage__cards,.news-articles','article'],
+   ['.hospital-phone-actions,.n6378,.n7171,[data-figma-node="4542:6523"],[data-figma-node="4542:3541"],[data-figma-node="4542:4816"]',':is(a,button,.action)'],
+  ]
+  const errors=[]
+  for(const [group,item,cta] of pairs)for(const row of document.querySelectorAll(group)){
+   const rects=[...row.querySelectorAll(':scope > '+item)].map(el=>({
+    box:el.getBoundingClientRect(),
+    action:cta?el.querySelector(cta)?.getBoundingClientRect():undefined,
+   })).filter(r=>r.box.width>40&&r.box.height>18)
+   for(const [i,a] of rects.entries())for(const b of rects.slice(i+1)){
+    if(a.box.right>b.box.left+1||Math.abs(a.box.top-b.box.top)>Math.min(a.box.height,b.box.height)*.4)continue
+    const mismatch=Math.max(Math.abs(a.box.top-b.box.top),Math.abs(a.box.bottom-b.box.bottom))
+    if(mismatch>2)errors.push([group,'edges',Math.round(mismatch)])
+    if(a.action&&b.action&&Math.abs(a.action.bottom-b.action.bottom)>2)errors.push([group,'actions',Math.round(a.action.bottom-b.action.bottom)])
+   }
+  }
+  return errors
+ })
+ assert.deepEqual(issues,[],route+' has uneven rows')
+}
+module.exports={inject,scan,settle,checkEntries,checkRows}
 if(require.main===module)(async()=>{
  const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'})
  const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'})
@@ -127,6 +192,7 @@ if(require.main===module)(async()=>{
     await page.evaluate(f=>window.scrollTo({top:(document.documentElement.scrollHeight-innerHeight)*f,behavior:'instant'}),fraction)
     await page.waitForTimeout(90);await page.screenshot({path:path.join(out,slug+'-'+label+'.png')})
    }
+   if(!stress){await checkRows(page,route);await checkEntries(page,route)}
    const dedupe=key=>[...new Map([initial,...samples].flatMap(x=>x[key]).map(x=>[JSON.stringify(x),x])).values()]
    const result={route,language,width,url:page.url(),documentOverflow:initial.documentWidth>width+1,outside:dedupe('outside'),clipped:dedupe('clipped'),untranslated:dedupe('untranslated')}
    report.results.push(result);fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));

@@ -3,7 +3,7 @@ const path = require('node:path')
 const { chromium } = require('/tmp/huanyu-visual-qa-tools/node_modules/playwright')
 const sharp = require('/tmp/huanyu-visual-qa-tools/node_modules/sharp')
 
-const base = process.env.HUANYU_QA_URL || 'https://www.huanyumedical.com'
+const base = process.env.HUANYU_QA_URL || 'https://www.univadoc.com'
 const output = path.resolve(process.env.HUANYU_QA_OUT || 'docs/figma-verification/production-regression')
 const widths = (process.env.HUANYU_QA_WIDTHS || '1440,2048,1024,768,390,320').split(',').map(Number)
 const routes = (process.env.HUANYU_QA_ROUTES || '/,/about,/why-china,/hospitals,/cases,/diseases-technologies,/dental,/steps,/cost,/insurance,/report,/trust').split(',')

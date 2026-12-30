@@ -1,5 +1,7 @@
 import { computed } from 'vue'
+import { brandAliases } from 'virtual:huanyu-patient-copy'
 import i18n from './index'
+import { editorialLabel } from './siteEditorial'
 import { siteCopyKey } from './copyKey'
 import { resolveLocale } from './languages'
 import templates from './site-copy/templates.json'
@@ -14,12 +16,24 @@ const patterns=Object.entries(templates).filter(([,source])=>/[\u3400-\u9fff]|[A
   return {key,fields,match:new RegExp(`^${escaped}$`)}
 })
 
+// The aliases are generated from exact public source labels, including the
+// immutable design exports. Never rewrite arbitrary text entered by a user.
+export function publicSourceCopy(value: string): string {
+  const text = value.trim().replace(/\r\n/g, '\n')
+  const updated = brandAliases[siteCopyKey(text)]
+  return updated ? value.replace(value.trim(), () => updated) : value
+}
+
 /** Static public copy only. There is no translation request at runtime. */
 export function translateSiteCopy(value: string, language?: string): string
 export function translateSiteCopy<T>(value: T, language?: string): T
-export function translateSiteCopy(value: unknown, language: string = i18n.global.locale.value): unknown {
+export function translateSiteCopy(input: unknown, language: string = i18n.global.locale.value): unknown {
   const targetLocale = resolveLocale(language)
-  if (typeof value !== 'string' || !targetLocale || targetLocale === 'zh') return value
+  if (typeof input !== 'string' || !targetLocale) return input
+  const value = publicSourceCopy(input)
+  const editorial = editorialLabel(value.trim(), targetLocale)
+  if (editorial) return value.replace(value.trim(), () => editorial)
+  if (targetLocale === 'zh') return value
   const text = value.replace(/\r\n/g, '\n').trim()
   const catalog = (i18n.global.getLocaleMessage(targetLocale) as Record<string, unknown>).siteCopy as Record<string, string> | undefined
   const translated = catalog?.[siteCopyKey(text)]

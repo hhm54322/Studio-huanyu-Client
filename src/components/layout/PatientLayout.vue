@@ -40,6 +40,31 @@ function updateSemantics() {
 }
 watch(seo, () => void nextTick(updateSemantics))
 const sourceFooterOverlap = ref(0)
+// Track actual overlap, including async pages, without reading layout on scroll.
+let contactObserver: IntersectionObserver | undefined
+const obstacles = new Set<Element>()
+const visibleObstacles = new Set<Element>()
+function syncContactVisibility() {
+  document.body.classList.toggle('patient-contact-obstructed', visibleObstacles.size > 0)
+}
+function observeContactObstacles() {
+  if (!contactObserver || !shell.value) return
+  const targets = new Set(shell.value.querySelectorAll(
+    '#site-footer, .physician-department-filter, .physician-mobile-filter, .insurance-hero__filters, .patient-consent, .dental-project-localized-grid, .dental-projects, .case-filters, .implant-muse footer'
+  ))
+  for (const element of obstacles) {
+    if (targets.has(element)) continue
+    contactObserver.unobserve(element)
+    visibleObstacles.delete(element)
+    obstacles.delete(element)
+  }
+  for (const element of targets) {
+    if (obstacles.has(element)) continue
+    obstacles.add(element)
+    contactObserver.observe(element)
+  }
+  syncContactVisibility()
+}
 let footerObserver: ResizeObserver | undefined
 let treeObserver: MutationObserver | undefined
 let footerFrame = 0
@@ -58,6 +83,7 @@ function scheduleFooterMeasure() { if (!footerFrame) footerFrame = requestAnimat
 function watchFooterAnchor() {
   if (!mainContent.value) return
   updateSemantics()
+  observeContactObstacles()
   const anchor = mainContent.value.querySelector<HTMLElement>('[data-source-footer-placeholder]')?.parentElement || null
   if (anchor !== observedFooterAnchor) {
     footerObserver?.disconnect()
@@ -71,6 +97,13 @@ usePatientMotion(shell)
 watch(() => route.fullPath, () => { sourceFooterOverlap.value = 0; void nextTick(watchFooterAnchor) })
 onMounted(() => {
   window.addEventListener('resize', updateHomeViewport, { passive: true })
+  contactObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting && obstacles.has(entry.target)) visibleObstacles.add(entry.target)
+      else visibleObstacles.delete(entry.target)
+    }
+    syncContactVisibility()
+  }, { rootMargin: '0px 0px 140px 0px' })
   footerObserver = new ResizeObserver(scheduleFooterMeasure)
   treeObserver = new MutationObserver(watchFooterAnchor)
   if (mainContent.value) { footerObserver.observe(mainContent.value); treeObserver.observe(mainContent.value, { childList:true, subtree:true }) }
@@ -79,6 +112,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', updateHomeViewport)
   document.getElementById('patient-faq-schema')?.remove()
+  contactObserver?.disconnect()
+  document.body.classList.remove("patient-contact-obstructed")
   footerObserver?.disconnect(); treeObserver?.disconnect()
   if (footerFrame) cancelAnimationFrame(footerFrame)
 })
@@ -99,7 +134,6 @@ onBeforeUnmount(() => {
       'patient-shell--hospitals': sourceDirectory,
       'patient-shell--cases': route.path === '/cases',
       'patient-shell--dental': dentalPage,
-      'patient-shell--dental-footer': dentalPage || implantLanding || route.name === 'patient-dental-implant',
       'patient-shell--insurance': route.path === '/insurance',
       'patient-shell--cost': route.path === '/cost' || route.path === '/cost-generated',
       'patient-shell--revision-source': revisionSource,
@@ -142,17 +176,21 @@ onBeforeUnmount(() => {
   .patient-shell--revision-source :deep(.implant-page),
   .patient-shell--revision-source :deep(.news-page) { margin-top:-64px; }
 }
-.patient-shell--dental :deep(#site-footer) { position:relative; z-index:1; }
+.patient-shell :deep(#site-footer) { position:relative; z-index:1; }
 /* Reserve the part of the footer row covered by fixed consultation controls. */
 @media (min-width:561px) {
-  .patient-shell--dental-footer :deep(.footer-bottom-row) {
+  .patient-shell :deep(.footer-bottom-row) {
     padding-inline-end:clamp(0px, (1216px - 100vw) / 2 + 248px, 224px);
     flex-wrap:wrap;
     row-gap:12px;
   }
 }
+@media (min-width:561px) and (max-width:700px) {
+  .patient-shell :deep(.footer-bottom-row) { padding-inline-end:64px; }
+  .patient-shell--home :deep(.footer-bottom-row) { padding-inline-end:0; }
+}
 /* Keep the old anchor measurable for sticky actions without painting over PatientFooter. */
-.patient-shell--dental :deep([data-figma-name="Footer"]:has(> [data-source-footer-placeholder])) {
+.patient-shell :deep([data-figma-node]:has(> [data-source-footer-placeholder])) {
   visibility:hidden!important;
   pointer-events:none!important;
 }

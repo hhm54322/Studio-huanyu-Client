@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PatientConsent from '@/components/common/PatientConsent.vue'
+const hasConsent = ref(false)
 import DentalCaseGrid from '@/components/common/DentalCaseGrid.vue'
 import { useSiteCopy } from '@/i18n/siteCopy'
 const { tx, tf } = useSiteCopy()
@@ -150,6 +152,7 @@ let assessmentRequestId = !quoteChanged&&savedFlow?.requestId||crypto.randomUUID
 // or its submitted input starts a new request rather than reusing its ID.
 watch(() => [quoteDoctorId.value,selectedProjectId.value,...Object.values(form.value)], () => {
   assessmentRequestId=crypto.randomUUID()
+  hasConsent.value = false
   submitted.value=false
   submitError.value=''
   uploadStatus.value=uploadFiles.value.length?'ready':'idle'
@@ -208,6 +211,11 @@ function returnToDentalStart() { expandedProjectIds.value = new Set(); void setS
 onMounted(() => window.addEventListener('dental-navigation-home', returnToDentalStart))
 onBeforeUnmount(() => window.removeEventListener('dental-navigation-home', returnToDentalStart))
 
+function openImplantGuide(event: MouseEvent, id: string) {
+  if (implantDetailsAvailable && id === 'implant' && event.target instanceof Element && !event.target.closest('a,button')) {
+    void router.push('/dental/implants')
+  }
+}
 function chooseProject(project: DentalProject) {
   selectedProjectId.value = project.id
   const next = new Set(expandedProjectIds.value)
@@ -278,6 +286,7 @@ function openPhotoExample() {
 }
 
 async function submitForm() {
+  if (!hasConsent.value) return
   if (!uploadFiles.value.length) {
     uploadStatus.value = 'error'
     submitError.value = '请至少上传一份牙片或口腔照片。'
@@ -338,7 +347,7 @@ onBeforeUnmount(() => {
   <div v-if="failedStep" class="dental-step-error" role="alert">{{ tx("下一步暂时未能加载，请重试。") }}<button type="button" @click="desktopDoctors ? setStep(failedStep) : updateDoctorViewport()">{{ tx("重新加载") }}</button></div>
   <DentalProjectSelection v-if="desktopDoctors && activeStep === 1" :width="desktopWidth" :selected-project="selectedProjectId" :expanded-projects="expandedProjectIds" :projects="projects" :busy="Boolean(loadingStep)"
     @step="setStep" @project="id=>chooseProject(projects.find(project=>project.id===id)!)" />
-  <DentalDesktopFlow v-else-if="desktopDoctors && activeStep !== 1" :aria-busy="Boolean(loadingStep)" :step="activeStep" :width="desktopWidth" :selected-project="selectedProjectId" :expanded-projects="expandedProjectIds" :projects="projects" :filters="filters" :filtered-doctor-ids="filteredDoctors.map(doctor=>doctor.id)" :sort="sortMode" :filtered="Object.values(appliedFilters).some(Boolean)||sortMode!=='recommended'" :form="form" :files="uploadFiles" :status="uploadStatus" :error="submitError" :submitted="submitted" @step="setStep" @project="id=>chooseProject(projects.find(project=>project.id===id)!)" @doctor="id=>openDoctor(dentalCurrentDoctors.find(doctor=>doctor.id===id)!)" @doctor-cases="id=>openDoctor(dentalCurrentDoctors.find(doctor=>doctor.id===id)!,'cases')" @institution="id=>{institutionDoctorId=id;institutionOpen=true}" @quote="id=>{quoteDoctorId=id;setStep(3)}" @filter="applyFilters" @reset="resetFilters" @sort="value=>sortMode=value" @update-filter="(key,value)=>filters[key]=value" @update-form="(key,value)=>form[key]=value" @files="handleFiles" @submit="submitForm" @retry="retryUpload" @consultation="contactSupport" />
+  <DentalDesktopFlow v-model:consent="hasConsent" v-else-if="desktopDoctors && activeStep !== 1" :aria-busy="Boolean(loadingStep)" :step="activeStep" :width="desktopWidth" :selected-project="selectedProjectId" :expanded-projects="expandedProjectIds" :projects="projects" :filters="filters" :filtered-doctor-ids="filteredDoctors.map(doctor=>doctor.id)" :sort="sortMode" :filtered="Object.values(appliedFilters).some(Boolean)||sortMode!=='recommended'" :form="form" :files="uploadFiles" :status="uploadStatus" :error="submitError" :submitted="submitted" @step="setStep" @project="id=>chooseProject(projects.find(project=>project.id===id)!)" @doctor="id=>openDoctor(dentalCurrentDoctors.find(doctor=>doctor.id===id)!)" @doctor-cases="id=>openDoctor(dentalCurrentDoctors.find(doctor=>doctor.id===id)!,'cases')" @institution="id=>{institutionDoctorId=id;institutionOpen=true}" @quote="id=>{quoteDoctorId=id;setStep(3)}" @filter="applyFilters" @reset="resetFilters" @sort="value=>sortMode=value" @update-filter="(key,value)=>filters[key]=value" @update-form="(key,value)=>form[key]=value" @files="handleFiles" @submit="submitForm" @retry="retryUpload" @consultation="contactSupport" />
   <div v-else class="dental-page" :class="`dental-page--step-${activeStep}`">
     <section class="dental-hero" :class="`dental-hero--step-${activeStep}`">
       <div class="dental-hero__backdrop" />
@@ -370,7 +379,7 @@ onBeforeUnmount(() => {
           <span class="dental-section__counter">{{ tx(projects.length) }}{{ tx(" 个项目") }}</span>
         </div>
         <div class="dental-project-grid">
-          <article v-for="project in projects" :key="project.id" class="dental-project-card" :class="{ selected: selectedProjectId === project.id, expanded: isProjectExpanded(project.id) }">
+          <article v-for="project in projects" :key="project.id" class="dental-project-card" @click="openImplantGuide($event, project.id)" :class="{ selected: selectedProjectId === project.id, expanded: isProjectExpanded(project.id) }">
             <img class="dental-project-card__icon" :src="project.icon" alt="" aria-hidden="true" />
             <div class="dental-project-card__content">
               <div class="dental-project-card__title">
@@ -451,7 +460,8 @@ onBeforeUnmount(() => {
               <template v-else-if="uploadStatus === 'error'">{{ tx(submitError) }} <button v-if="uploadFiles.length" type="button" @click="retryUpload">{{ tx("重试") }}</button></template>
             </p>
           </div>
-          <div class="dental-upload-form"><div class="dental-form-grid"><label><span>{{ tx("预算范围") }}</span><select v-model="form.budget"><option value="">{{ tx("请输入您的预算") }}</option><option>¥5,000 - ¥20,000</option><option>¥20,000 - ¥50,000</option><option value="¥50,000以上">{{ tx("¥50,000以上") }}</option></select></label><label><span>{{ tx("计划到访时间") }}</span><select v-model="form.visitTime"><option value="">{{ tx("请选择") }}</option><option value="1个月内">{{ tx("1个月内") }}</option><option value="1-3个月">{{ tx("1-3个月") }}</option><option value="时间待定">{{ tx("时间待定") }}</option></select></label></div><label><span>{{ tx("其他说明") }}</span><textarea v-model="form.notes" rows="5" :placeholder="tx('其他说明...')" /></label><div class="dental-upload-trust"><ShieldCheck class="h-5 w-5" /><span>{{ tx("资料仅用于医疗评估，我们会保护你的隐私。") }}</span></div><button class="dental-submit" type="submit" :disabled="uploadStatus === 'submitting' || submitted"><MessageCircle class="h-4 w-4" />{{ tx(uploadStatus === 'submitting' ? '正在提交…' : '提交评估 · 24h 内获取书面报价') }} <ArrowRight class="h-4 w-4" /></button><p v-if="submitted" class="dental-success"><CheckCircle2 class="h-5 w-5" />{{ tx("资料已记录，顾问会尽快与你联系。") }}</p></div>
+          <div class="dental-upload-form"><div class="dental-form-grid"><label><span>{{ tx("预算范围") }}</span><select v-model="form.budget"><option value="">{{ tx("请输入您的预算") }}</option><option>¥5,000 - ¥20,000</option><option>¥20,000 - ¥50,000</option><option value="¥50,000以上">{{ tx("¥50,000以上") }}</option></select></label><label><span>{{ tx("计划到访时间") }}</span><select v-model="form.visitTime"><option value="">{{ tx("请选择") }}</option><option value="1个月内">{{ tx("1个月内") }}</option><option value="1-3个月">{{ tx("1-3个月") }}</option><option value="时间待定">{{ tx("时间待定") }}</option></select></label></div><label><span>{{ tx("其他说明") }}</span><textarea v-model="form.notes" rows="5" :placeholder="tx('其他说明...')" /></label><div class="dental-upload-trust"><ShieldCheck class="h-5 w-5" /><span>{{ tx("资料仅用于医疗评估，我们会保护你的隐私。") }}</span></div><PatientConsent v-model="hasConsent" />
+          <button class="dental-submit" type="submit" :disabled="!hasConsent || uploadStatus === 'submitting' || submitted"><MessageCircle class="h-4 w-4" />{{ tx(uploadStatus === 'submitting' ? '正在提交…' : '提交评估 · 24h 内获取书面报价') }} <ArrowRight class="h-4 w-4" /></button><p v-if="submitted" class="dental-success"><CheckCircle2 class="h-5 w-5" />{{ tx("资料已记录，顾问会尽快与你联系。") }}</p></div>
         </form>
         <div class="dental-upload-footer"><button type="button" class="dental-ghost-button" @click="setStep(2)">{{ tx("返回匹配城市与医生") }}</button><span>{{ tx("不确定如何准备？") }}<button type="button" @click="contactSupport">{{ tx("联系 24 小时客服") }}</button></span></div>
       </section>
@@ -596,7 +606,7 @@ onBeforeUnmount(() => {
 .dental-project-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
-  align-items: start;
+  align-items: stretch;
 }
 .dental-project-card {
   height: auto;
@@ -652,7 +662,8 @@ onBeforeUnmount(() => {
 .dental-project-card__title { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
 .dental-project-card .dental-project-summary { display:flex; justify-content:space-between; align-items:center; min-height:44px; margin-top:2px; border:0; padding:0; background:none; color:#617286; font:inherit; text-align:left; }
 .dental-project-summary[aria-expanded=true] svg { rotate:180deg; }
-.dental-project-more { border:1px solid #2563eb; border-radius:8px; padding:4px 8px; color:#2563eb; font-size:14px; line-height:20px; text-decoration:none; }
+.dental-project-card:has(.dental-project-more) { cursor:pointer; }
+.dental-project-more { visibility:visible!important; opacity:1!important; border:1px solid #2563eb; border-radius:8px; padding:4px 8px; color:#2563eb; font-size:14px; line-height:20px; text-decoration:none; }
 .dental-project-price > span:first-child { color: #1e3a5f; font-weight: 500; }
 .dental-page:not(:lang(zh)) .dental-project-price > span:first-child::after { content: ' '; white-space:pre; }
 .dental-project-price strong { font-weight: 600; }
@@ -1023,6 +1034,11 @@ onBeforeUnmount(() => {
 .dental-page--step-3 .dental-upload-form textarea {
   min-height: 98px;
   padding: 15px 18px;
+}
+.dental-page--step-3 .dental-upload-form > .patient-consent {
+  order: 3;
+  margin: 0;
+  padding: 0;
 }
 .dental-page--step-3 .dental-submit {
   order: 4;
@@ -1417,4 +1433,6 @@ onBeforeUnmount(() => {
   .dental-steps strong { font-size:15px; }
   .dental-project-grid,.dental-doctor-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
 }
+.dental-step-actions { align-items: stretch; }
+.dental-step-actions > button { min-height: 48px; height: auto; }
 </style>

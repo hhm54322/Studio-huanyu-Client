@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import PatientConsent from '@/components/common/PatientConsent.vue'
+import { infoText } from '@/i18n/patientInfo'
+const hasConsent = ref(false)
 import { useSiteCopy } from '@/i18n/siteCopy'
 import { isValidReportPhone } from '@/utils/reportContact'
 import FreeReportResult from '@/components/common/FreeReportResult.vue'
 const { tx, tf } = useSiteCopy()
 
-import { publicContacts } from '@/data/publicContacts'
+import { publicContacts, siteCopyright } from '@/data/publicContacts'
 import { useWhatsAppContact, useWhatsAppTopic } from '@/composables/useWhatsAppContact'
 const { whatsappHref } = useWhatsAppContact('footer-report')
 import { ref, reactive, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
@@ -468,7 +471,7 @@ const proSampleReport = {
     ],
   },
   followup: {
-    reason: '乳腺癌术后2-3年是复发高峰期。许多国际患者回国后因与国内医生信息断层，导致复查不规范、复发信号被忽视。寰宇云医的随访体系确保您无论身在何处，都能获得持续的专业监护。',
+    reason: '乳腺癌术后2-3年是复发高峰期。许多国际患者回国后因与国内医生信息断层，导致复查不规范、复发信号被忽视。Univadoc的随访体系确保您无论身在何处，都能获得持续的专业监护。',
     timeline: [
       { time: '术后1周', title: '首次视频复诊', desc: '主治医生评估伤口愈合、引流管拔除' },
       { time: '术后1月', title: '复查套餐A', desc: '血常规+肝肾功能+乳腺超声，评估化疗耐受性' },
@@ -516,10 +519,6 @@ const languageOptions = computed(() => {
   return languageCodes.map((code) => ({ value: code, label: labels[code] || code }))
 })
 // 表单验证
-const validatePassport = (value: string) => /^[A-Z0-9]{6,18}$/i.test(value.replace(/\s/g, ''))
-const validateChineseId = (value: string) =>
-  /^[1-9]\d{5}(18|19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}[\dXx]$/.test(value.trim())
-const validateOtherId = (value: string) => /^[A-Za-z0-9][A-Za-z0-9 .\-\/]{3,39}$/.test(value.trim())
 const validateEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
 const validateDateOfBirth = (value: string) => {
   if (!value) return true
@@ -530,26 +529,14 @@ const validateDateOfBirth = (value: string) => {
 }
 
 const validationErrors = computed<Record<FormField, string>>(() => {
-  const idNumber = form.idNumber.trim()
   const email = form.email.trim()
-  let idNumberError = ''
-  if (!idNumber) {
-    idNumberError = ''
-  } else if (form.idType === 'passport' && !validatePassport(idNumber)) {
-    idNumberError = lt(localText.validation.passport)
-  } else if (form.idType === 'id_card' && !validateChineseId(idNumber)) {
-    idNumberError = lt(localText.validation.idCard)
-  } else if ((form.idType === 'other' || form.idType === 'driving_license' || !form.idType) && !validateOtherId(idNumber)) {
-    idNumberError = lt(localText.validation.otherId)
-  }
-
   return {
     fullName: form.fullName.trim().length >= 2 ? '' : lt(localText.validation.fullName),
     gender: form.gender ? '' : lt(localText.validation.gender),
     dateOfBirth: validateDateOfBirth(form.dateOfBirth) ? '' : lt(localText.validation.dateOfBirth),
     nationality: '',
     idType: '',
-    idNumber: idNumberError,
+    idNumber: '',
     phone: isValidReportPhone(form.phone) ? '' : lt(localText.validation.phone),
     email: email && validateEmail(email) ? '' : lt(localText.validation.email),
     city: '',
@@ -602,8 +589,8 @@ const reportSubmissionPayload = computed(() => ({
     dateOfBirth: form.dateOfBirth,
     nationality: form.nationality,
     insurance: selectedInsuranceOption.value?.name || '',
-    idType: form.idType,
-    idNumber: form.idNumber.trim(),
+    idType: '',
+    idNumber: '',
     phone: form.phone.trim(),
     email: form.email.trim(),
     city: form.city.trim(),
@@ -639,6 +626,7 @@ const getApiErrorTone = (error: unknown): 'error' | 'warning' => {
 }
 
 const generateFreeReport = async () => {
+  if (!hasConsent.value) return
   submitAttempted.value = true
   markAllTouched()
   if (!isStep0Valid.value || generating.value) return
@@ -730,6 +718,7 @@ const resetWizard = () => {
   selectedRegions.value = [...defaultSelectedRegions]
   selectedInsurance.value = null
   submitAttempted.value = false
+  hasConsent.value = false
   ;(Object.keys(touched) as FormField[]).forEach((field) => {
     touched[field] = false
   })
@@ -827,40 +816,11 @@ const resetWizard = () => {
           </div>
 
           <div>
-            <label class="mb-1.5 block text-sm font-medium text-slate-700">{{ tx("证件类型") }}</label>
-            <select
-              v-model="form.idType"
-              class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#1685C3]"
-              @change="markTouched('idType'); markTouched('idNumber')"
-              @blur="markTouched('idType')"
-            >
-              <option value="">{{ optionText("Select / 请选择") }}</option>
-              <option value="passport">{{ optionText("Passport / 护照") }}</option>
-              <option value="id_card">{{ optionText("National ID / 身份证") }}</option>
-              <option value="driving_license">{{ optionText("Driving License / 驾照") }}</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="mb-1.5 block text-sm font-medium text-slate-700">{{ tx("证件号码") }}</label>
-            <input
-              v-model="form.idNumber"
-              type="text"
-              :placeholder="tx('您的证件号码')"
-              autocomplete="off"
-              class="w-full rounded-lg border bg-white px-4 py-3 text-slate-900 placeholder-slate-400 outline-none transition focus:ring-1"
-              :class="shouldShowError('idNumber') ? 'border-red-400 focus:border-red-400 focus:ring-red-400/30' : 'border-slate-200 focus:border-[#1685C3] focus:ring-sky-200'"
-              @blur="markTouched('idNumber')"
-            />
-            <p v-if="shouldShowError('idNumber')" class="mt-1 text-xs text-red-400">{{ tx(validationErrors.idNumber) }}</p>
-          </div>
-
-          <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-700">{{ tx("电话") }}</label>
             <input
               v-model="form.phone"
               type="tel"
-              placeholder="+1 (555) 000-0000"
+              :placeholder="infoText(resolveLocale(locale) || 'en', 'phone')"
               inputmode="tel"
               class="w-full rounded-lg border bg-white px-4 py-3 text-slate-900 placeholder-slate-400 outline-none transition focus:ring-1"
               :class="shouldShowError('phone') ? 'border-red-400 focus:border-red-400 focus:ring-red-400/30' : 'border-slate-200 focus:border-[#1685C3] focus:ring-sky-200'"
@@ -1026,9 +986,10 @@ const resetWizard = () => {
           <button v-if="accountIssue" type="button" :disabled="generating" class="block py-2 font-semibold underline" @click="signOutKeepingForm">{{ reportMessages.logout }}</button>
         </p>
 
+        <PatientConsent v-model="hasConsent" />
         <div class="report-form-actions mt-8 flex flex-col justify-center gap-4 sm:flex-row">
           <button
-            :disabled="generating"
+            :disabled="generating || !hasConsent"
             class="inline-flex items-center justify-center gap-2 rounded-[14px] bg-[#C05621] px-8 py-4 font-semibold text-white transition-all hover:bg-[#9A3412] disabled:cursor-not-allowed disabled:opacity-50"
             @click="generateFreeReport"
           >
@@ -1410,7 +1371,7 @@ const resetWizard = () => {
     <footer class="pro-report-footer">
       <div class="pro-report-footer__inner">
         <div>
-          <router-link to="/" class="pro-report-footer__logo" aria-label="Univadoc+" />
+          <router-link to="/" class="pro-report-footer__logo" aria-label="Univadoc" />
           <p>{{ tx("全球患者来华就医首选平台") }}</p>
           <span>{{ tx("蚂蚁集团技术保障 × 好大夫94万医生") }}</span>
         </div>
@@ -1439,7 +1400,7 @@ const resetWizard = () => {
           <a :href="whatsappHref" class="pro-report-footer__whatsapp" data-contact-entry="footer-report" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </div>
       </div>
-      <p class="pro-report-footer__copyright">{{ tx("Copyright 2026 寰宇云医. All rights reserved.") }}</p>
+      <p class="pro-report-footer__copyright">{{ siteCopyright }}</p>
     </footer>
   </div>
 </template>
@@ -2047,8 +2008,10 @@ const resetWizard = () => {
 }
 
 .collection-page button:focus-visible,
-.collection-page a:focus-visible,
-
+.collection-page a:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
 
 @media (max-width: 900px) {
   .collection-page input,

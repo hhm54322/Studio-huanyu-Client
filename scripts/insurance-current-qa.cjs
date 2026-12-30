@@ -70,17 +70,11 @@ async function main() {
 
     const faq = page.locator('.insurance-faq-list article'); await faq.nth(0).locator('button').click(); await faq.nth(0).locator('.insurance-faq-answer').waitFor({ state: 'hidden' }); assert.equal(await faq.nth(0).locator('.insurance-faq-answer').count(), 0); await faq.nth(1).locator('button').focus(); await faq.nth(1).locator('button').press('Enter'); assert.equal(await faq.nth(1).locator('.insurance-faq-answer').count(), 1)
     report.behavior.faq = { accordion: true, keyboard: true }
-    await page.emulateMedia({ reducedMotion: 'no-preference' }); const partners = page.locator('.insurance-partners-track'); const before = await partners.evaluate(e => getComputedStyle(e).animationName); await page.locator('.insurance-partners-marquee').hover(); const paused = await partners.evaluate(e => getComputedStyle(e).animationPlayState); assert.ok(before.startsWith('insurance-partners-loop')); assert.equal(paused, 'paused')
-    const edgeFade = await page.locator('.insurance-partners-marquee').evaluate(el => ['::before', '::after'].map(pseudo => { const s = getComputedStyle(el, pseudo); return { position: s.position, background: s.backgroundImage, parent: el.className } }))
-    for (const edge of edgeFade) { assert.equal(edge.position, 'absolute'); assert.ok(edge.background.startsWith('linear-gradient(')); assert.equal(edge.parent, 'insurance-partners-marquee') }
-    await page.locator('.insurance-partners h2').hover()
-    assert.equal(await partners.evaluate(e => getComputedStyle(e).animationPlayState), 'running')
-    const from = await partners.evaluate(e => getComputedStyle(e).transform)
-    await page.waitForTimeout(100)
-    assert.notEqual(await partners.evaluate(e => getComputedStyle(e).transform), from)
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    assert.equal(await partners.evaluate(e => getComputedStyle(e).animationName), 'none')
-    report.behavior.partners = { continuousTrack: true, fixedEdgeFade: true, hoverPause: true, reducedMotion: true, edgeFade }
+    // Do not reinstate partnership badges or rates without a verified source.
+    assert.equal(await page.locator('.insurance-partners-track').count(), 0)
+    assert.doesNotMatch(await page.locator('.insurance-page').innerText(), /理赔成功率|95%\+|70-85%|90%\+|直赔合作保险公司/)
+    assert.equal(await page.locator('.insurance-compare tbody tr').count(), 3)
+    report.behavior.claims = { unverifiedPartners: false, unverifiedRates: false }
     report.desktop = []
     for (const width of [1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 })

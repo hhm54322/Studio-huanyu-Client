@@ -78,7 +78,9 @@ async function main() {
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
         positions.push({ offset, actualOffset: (await page.evaluate(() => scrollY)-top)/scale, box: await title.boundingBox() })
       }
-      assert.ok(Math.abs(positions[1].box.y - 165 * scale) < 1)
+      for (const { box } of positions.slice(1,4)) {
+        assert.ok(Math.abs(box.y + box.height / 2 - page.viewportSize().height / 2) < 1, 'toolkit copy must stay centered')
+      }
       assert.ok(Math.abs(positions[1].box.y - positions[2].box.y) < 1)
       assert.ok(positions[4].box.y + positions[4].box.height <= (2783 - positions[4].actualOffset - 96) * scale + 1)
       for (const href of ['/steps/toolkit-detail', '/steps/toolkit-detail?article=visa', '/steps/toolkit-detail?article=steps-flow']) {

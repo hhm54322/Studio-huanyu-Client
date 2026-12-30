@@ -2,13 +2,16 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import DentalSourceCanvas from '@/components/common/DentalSourceCanvas.vue'
 import HomeSourceNode, { type HomeSourceAction, type HomeSourceNodeData } from '@/components/common/HomeSourceNode.vue'
-import { useSiteCopy } from '@/i18n/siteCopy'
+import { useSiteCopy, publicSourceCopy } from '@/i18n/siteCopy'
+import { useCompactLabel } from '@/i18n/compactLabels'
+const shortLabel = useCompactLabel()
 import { publicContacts, sourceContactEmail } from '@/data/publicContacts'
 import { adaptSourceToMobile } from '@/utils/adaptSourceToMobile'
 import { sourceAtOrigin } from '@/utils/sourceAtOrigin'
 import source from '../../../docs/figma-source/november-revision-2026-11-23/news/source-tree-2026-11-23.json'
 
-const { tx, tf } = useSiteCopy()
+import { infoText } from '@/i18n/patientInfo'
+const { tx, tf, locale } = useSiteCopy()
 const nodes = new Map<number, HomeSourceNodeData>()
 function index(layer: HomeSourceNodeData) {
   nodes.set(Number(layer.id.split(':')[1]), layer)
@@ -52,8 +55,8 @@ const filtered = computed(() => {
   const terms = keyword(query.value).split(/\s+/).filter(Boolean)
   const result = articles.filter(article => {
     if (category.value !== 6112 && category.value !== article[9]) return false
-    const strings = [article[3], article[4], article[9], ...article[5]].flatMap(id => [node(id).text, copy(id)])
-    if (article[0] === 6169 || article[0] === 6201) strings.push(node(6044).text, copy(6044))
+    const strings = [article[3], article[4], article[9], ...article[5]].flatMap(id => [publicSourceCopy(node(id).text), copy(id)])
+    if (article[0] === 6169 || article[0] === 6201) strings.push(publicSourceCopy(node(6044).text), copy(6044))
     return terms.every(term => keyword(strings.join(' ')).includes(term))
   })
   return sort.value === 'oldest' ? [...result].reverse() : result
@@ -78,7 +81,7 @@ const routes: Record<string, string> = {
 const actions: Record<string, HomeSourceAction> = {
   [node(6524).id]: { action: 'consultation' },
   [node(6529).id]: { href: '/report' },
-  [node(6619).id]: { href: '/', label: '寰宇云医首页' },
+  [node(6619).id]: { href: '/', label: 'Univadoc首页' },
 }
 function addFooterLinks(layer: HomeSourceNodeData) {
   const href = routes[layer.text.trim()]
@@ -117,7 +120,7 @@ const mobileStyles = {
         <template v-if="layer.id === '4542:6021'">
           <form class="news-search" role="search" data-figma-node="4542:6022" @submit.prevent="search()">
             <img v-if="node(6024).svg" :src="node(6024).svg" width="20" height="20" alt="" />
-            <input v-model="searchInput" type="search" :placeholder="copy(6027)" :aria-label="copy(6027)"
+            <input v-model="searchInput" type="search" :placeholder="infoText(locale,'search')" :aria-label="copy(6027)"
               data-figma-node="4542:6026" maxlength="150" />
             <button type="submit" data-figma-node="4542:6028">{{ copy(6029) }}</button>
           </form>
@@ -141,7 +144,7 @@ const mobileStyles = {
           <p class="news-meta"><time :datetime="copy(6069)">{{ copy(6069) }}</time> · {{ copy(6076) }}</p>
           <h3 data-figma-node="4542:6083">{{ copy(6083) }}</h3>
           <p data-figma-node="4542:6085">{{ copy(6085) }}</p>
-          <ul class="news-tags"><li v-for="tag in featured[5]" :key="tag">{{ copy(tag) }}</li></ul>
+          <ul class="news-tags"><li v-for="tag in featured[5]" :key="tag" :title="copy(tag)">{{ shortLabel(clean(node(tag).text)) }}</li></ul>
           <div class="news-feature__action" data-figma-node="4542:6094">
             <button class="news-read" type="button" data-figma-node="4542:6095" @click="showArticle(featured)">
               {{ tx('查看摘要') }} <span aria-hidden="true">→</span>
@@ -183,7 +186,7 @@ const mobileStyles = {
                 <button type="button" @click="showArticle(article)">{{ copy(article[3]) }}</button>
               </h3>
               <p :data-figma-node="node(article[4]).id">{{ copy(article[4]) }}</p>
-              <ul class="news-tags"><li v-for="tag in article[5]" :key="tag" :data-figma-node="node(tag).id">{{ copy(tag) }}</li></ul>
+              <ul class="news-tags"><li v-for="tag in article[5]" :key="tag" :data-figma-node="node(tag).id" :title="copy(tag)">{{ shortLabel(clean(node(tag).text)) }}</li></ul>
             </div>
             <div class="news-card__footer news-meta">
               <time :datetime="copy(article[6])">{{ copy(article[6]) }}</time><span> · {{ copy(article[7]) }}</span>
@@ -280,5 +283,59 @@ const mobileStyles = {
   .news-search { gap:7px;padding-left:10px; }
   .news-search button { min-width:60px;padding-inline:10px; }
   .news-card { min-height:0; }
+}
+.news-page:not(:lang(zh)) .news-tags {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.news-page:not(:lang(zh)) .news-tags li {
+  display: flex;
+  align-items: center;
+  min-width: min-content;
+  padding: 5px 4px;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: normal;
+}
+.news-page .news-trending { align-items: stretch; }
+@media (min-width:701px) {
+  .news-page:not(:lang(zh)) .news-trending { flex-wrap: nowrap; }
+}
+.news-page:not(:lang(zh)) .news-trending button { min-width: 0; padding-inline: 7px; }
+.news-page:not(:lang(zh)) .news-trending span { align-self: center; }
+.news-page--mobile:not(:lang(zh)) :deep([data-figma-node="4542:6523"]) {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: stretch !important;
+  width: 100% !important;
+}
+.news-page--mobile:not(:lang(zh)) :deep([data-figma-node="4542:6523"] > *) {
+  min-width: 0; width: 100% !important; height: auto !important; justify-content: center;
+  padding: 12px 8px !important; text-align: center;
+}
+@media (max-width: 700px) {
+  .news-page:not(:lang(zh)) .news-categories button { padding-inline: 8px; }
+}
+.news-articles, .news-feature, .news-card__description { min-width: 0; }
+.news-card__description { grid-template-columns: minmax(0,1fr); }
+.news-card .news-tags { margin-top: auto; }
+.news-feature__description > .news-tags { max-width:100%; }
+.news-page:not(:lang(zh)) .news-tags { gap: 5px; }
+.news-page:not(:lang(zh)) .news-tags li { word-break: normal; }
+.news-page--mobile .news-trending span { align-self: center; }
+@media (max-width:700px) {
+  .news-page--mobile .news-trending {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    grid-auto-rows: auto;
+  }
+  .news-page--mobile .news-trending > span { grid-column: 1/-1; text-align: center; }
+  .news-page--mobile .news-trending > button { padding-inline: 4px; }
+  .news-page--mobile .news-categories {
+    display:grid; grid-template-columns:auto repeat(3,minmax(0,1fr));
+    width:100%; align-items:stretch;
+  }
+  .news-page--mobile .news-categories button { padding: 6px; }
+  .news-page--mobile .news-categories button:last-child { grid-column: span 2; justify-self: start; }
 }
 </style>

@@ -7,7 +7,7 @@ const link = (ids: string[], href: string, label?:string) => ids.forEach(id => {
 const action = (ids:string[], value:string, label?:string) => ids.forEach(id => { homeFigmaActions[id] = { action:value, label } })
 
 // Current desktop first-screen/header, copied from the October 28 source.
-link(['2326:8518'], '/', '寰宇云医首页')
+link(['2326:8518'], '/', 'Univadoc首页')
 link(['1523:59'], '/cases')
 action(['1523:84', '1523:119'], 'consultation')
 action(['1523:110'], 'language', '选择语言')
@@ -34,7 +34,7 @@ link(['1528:326'],'/diseases-technologies')
 link(['1528:338'],'/diseases-technologies')
 
 // Shared header and footer use the same source-linked, real links on the home route.
-link(['1412:6751','1528:118'],'/','寰宇云医首页')
+link(['1412:6751','1528:118'],'/','Univadoc首页')
 action(['1412:6758'],'consultation')
 action(['1412:6782'],'language','选择语言')
 action(['1528:123'],'menu','打开导航')

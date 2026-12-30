@@ -1056,4 +1056,9 @@ onBeforeUnmount(() => {
   .case-card__body { margin-top:24px; }
   .case-filters select { font-size:16px; }
 }
+.case-page:not(:lang(zh)) .case-filters :is(.case-filter-submit,.case-filter-reset) {
+  align-self: stretch;
+  min-height: 42px;
+  height: auto;
+}
 </style>

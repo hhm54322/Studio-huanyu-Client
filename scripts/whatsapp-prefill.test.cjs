@@ -62,7 +62,7 @@ test('Sources distinguish entry and campaign and contain no private medical note
 test('search landing survives first-party navigation and reload, while consult page stays independent', () => {
   const values = new Map()
   const session = { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) }
-  const domain = 'https://www.huanyumedical.com'
+  const domain = 'https://www.univadoc.com'
   const first = captureLeadAcquisition(`${domain}/dental/implants?lang=en`, 'https://www.google.com.sg/search?q=dental+implants', session)
   assert.deepEqual(first, { channel: 'organic-search', landing: '/dental/implants', landingLanguage: 'en', referrer: 'www.google.com.sg', referrerPath: '/search', searchQuery: 'dental implants' })
   const afterNavigation = captureLeadAcquisition(`${domain}/`, `${domain}/dental/implants`, session)
@@ -82,7 +82,7 @@ test('search landing survives first-party navigation and reload, while consult p
 })
 
 test('paid, tagged, private and unavailable sources are not misattributed to organic search', () => {
-  const domain = 'https://www.huanyumedical.com'
+  const domain = 'https://www.univadoc.com'
   const google = 'https://www.google.com'
   const paid = captureLeadAcquisition(`${domain}/?gclid=PRIVATE`, '')
   assert.deepEqual(paid, { channel: 'paid', landing: '/', paidPlatform: 'google' })
@@ -104,13 +104,13 @@ test('paid, tagged, private and unavailable sources are not misattributed to org
   assert.deepEqual(captureLeadAcquisition(`${domain}/report?submissionNo=PRIVATE`, google), { channel: 'organic-search', referrer: 'www.google.com' })
   assert.deepEqual(captureLeadAcquisition(`${domain}/dental/implants?token=PRIVATE`, ''), { channel: 'unknown' })
   assert.deepEqual(captureLeadAcquisition(`${domain}/guides/assessment?note=PRIVATE`, ''), { channel: 'unknown', landing: '/guides/assessment' })
-  assert.deepEqual(captureLeadAcquisition(`${domain}/`, 'https://huanyumedical.com/dental'), { channel: 'unknown', landing: '/' })
+  assert.deepEqual(captureLeadAcquisition(`${domain}/`, 'https://univadoc.com/dental'), { channel: 'unknown', landing: '/' })
   const blockedStorage = { getItem() { throw Error('blocked') }, setItem() { throw Error('blocked') } }
   assert.equal(captureLeadAcquisition(`${domain}/`, google, blockedStorage, true).channel, 'organic-search')
 })
 
 test('first landing campaign fields, language and platform survive changes to current campaign context', () => {
-  const landing = captureLeadAcquisition('https://www.huanyumedical.com/?utm_source=google&utm_medium=cpc&utm_campaign=winter&utm_term=dental&gclid=PRIVATE', 'https://www.google.com/', undefined, false, 'pt')
+  const landing = captureLeadAcquisition('https://www.univadoc.com/?utm_source=google&utm_medium=cpc&utm_campaign=winter&utm_term=dental&gclid=PRIVATE', 'https://www.google.com/', undefined, false, 'pt')
   const source = util.contactSource({ locale: 'zh', topic: 'general', page: 'patient-home', entry: 'm06-consultation', acquisition: landing, attribution: { utm_source: 'later' } })
   const parsed = acquisitionFromSource(source)
   assert.equal(parsed.acquisition.landingLanguage, 'pt')

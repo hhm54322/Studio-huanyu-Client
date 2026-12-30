@@ -1,9 +1,10 @@
+import { legalName, publicContacts } from '../data/publicContacts'
 import catalog from './catalog.json'
-import { defaultPatientLocale, patientLanguages, patientPageLocale, resolveLocale, type Locale } from '../i18n/languages'
+import { directoryLocale, patientDirectory, patientPath, defaultPatientLocale, patientLanguages, patientPageLocale, resolveSiteLocale, type PatientLocale } from '../i18n/languages'
 
-export const seoOrigin = 'https://www.huanyumedical.com'
+export const seoOrigin = 'https://www.univadoc.com'
 export const seoLanguages = patientLanguages.map(({ code }) => code)
-export type SeoLanguage = Locale
+export type SeoLanguage = PatientLocale
 type PageCopy = Record<SeoLanguage, [string, string]>
 const pages: Record<string, PageCopy> = catalog as unknown as Record<string, PageCopy>
 export const privateQueryPattern = '^(?:submissionNo|sourceSubmissionNo|token|auth|code|session|patient|report|order|payment)'
@@ -21,36 +22,34 @@ const dentists = [
   ['jiang-gang', '蒋刚', 'Jiang Gang'],
 ] as const
 const dentistCopy: Record<SeoLanguage, (name: string) => [string, string]> = {
-  zh: name => [`${name}医生：牙科简介与案例 | 寰宇云医`, `查看${name}医生的牙科个人简介、专业背景、诊疗方向和案例，了解就诊机构及咨询入口，为赴华口腔诊疗准备资料。`],
-  en: name => [`Dr ${name}: Dentist in China | Univadoc`, `View Dr ${name}'s dental profile, professional background and patient cases in China. Explore the clinic and discuss your dental care needs with Univadoc.`],
-  id: name => [`Dr ${name}: Dokter Gigi di Tiongkok | Univadoc`, `Lihat profil, latar belakang profesional dan kasus pasien Dr ${name} di Tiongkok. Pelajari klinik serta diskusikan kebutuhan perawatan gigi bersama Univadoc.`],
-  ms: name => [`Dr ${name}: Doktor Gigi di China | Univadoc`, `Lihat profil, latar belakang profesional dan kes pesakit Dr ${name} di China. Ketahui tentang klinik serta bincangkan keperluan pergigian bersama Univadoc.`],
-  pt: name => [`Dr ${name}: Dentista na China | Univadoc`, `Consulte o perfil, percurso profissional e casos de pacientes do Dr ${name} na China. Conheça a clínica e esclareça necessidades dentárias com a Univadoc.`],
+  zh: name => [`${name}医生的口腔种植专长、诊疗经历与患者案例 | Univadoc`, `查看${name}医生的牙科个人简介、专业背景、诊疗方向和案例，了解就诊机构及咨询入口，为赴华口腔诊疗准备资料。`],
+  en: name => [`Dr ${name}: Dentist in China | Univadoc`, `View Dr ${name}'s dental profile, professional background and patient cases in China. Explore the clinic and discuss dental care with Univadoc.`],
+  id: name => [`Dr ${name}: Dokter Gigi di Tiongkok | Univadoc`, `Lihat profil, latar belakang profesional dan kasus pasien Dr ${name} di Tiongkok. Kenali klinik dan diskusikan perawatan gigi Anda dengan Univadoc.`],
+  ms: name => [`Dr ${name}: Doktor Gigi di China | Univadoc`, `Lihat profil, latar belakang profesional dan kes pesakit Dr ${name} di China. Kenali klinik dan bincangkan rawatan gigi anda bersama Univadoc.`],
 }
 for (const [slug, chinese, latin] of dentists) {
   pages[`/dental/doctors/${slug}`] = Object.fromEntries(seoLanguages.map(lang => [lang, dentistCopy[lang](lang === 'zh' ? chinese : latin)])) as PageCopy
 }
 export const seoPublicPaths = Object.keys(pages)
-export const htmlLanguages: Record<SeoLanguage, string> = { zh: 'zh-CN', en: 'en', id: 'id', ms: 'ms', pt: 'pt' }
-const ogLocales: Record<SeoLanguage, string> = { zh: 'zh_CN', en: 'en_GB', id: 'id_ID', ms: 'ms_MY', pt: 'pt_PT' }
+export const htmlLanguages: Record<SeoLanguage, string> = { zh: 'zh-CN', en: 'en', id: 'id', ms: 'ms' }
+const ogLocales: Record<SeoLanguage, string> = { zh: 'zh_CN', en: 'en_GB', id: 'id_ID', ms: 'ms_MY' }
 const privateCopy: PageCopy = {
-  zh: ['就医报告与资料准备 | 寰宇云医 Univadoc', '查看就医报告或准备专业预审资料，与寰宇云医沟通您的就诊需求。'],
+  zh: ['就医报告与资料准备 | Univadoc', '查看就医报告或准备专业预审资料，与Univadoc沟通您的就诊需求。'],
   en: ['Medical Reports & Record Preparation | Univadoc', 'Access your medical report or prepare records for review. Contact Univadoc to discuss your medical care needs.'],
   id: ['Laporan Medis & Persiapan Dokumen | Univadoc', 'Akses laporan medis atau siapkan dokumen untuk peninjauan. Hubungi Univadoc untuk mendiskusikan kebutuhan perawatan Anda.'],
   ms: ['Laporan Perubatan & Persediaan Rekod | Univadoc', 'Akses laporan perubatan atau sediakan rekod untuk semakan. Hubungi Univadoc untuk membincangkan keperluan rawatan anda.'],
-  pt: ['Relatórios Médicos & Preparação de Documentos | Univadoc', 'Consulte o seu relatório médico ou prepare documentos para avaliação. Contacte a Univadoc para esclarecer necessidades de cuidados.'],
 }
 export function seoLanguage(value: string | null | undefined): SeoLanguage {
-  return resolveLocale(value) || defaultPatientLocale
+  return resolveSiteLocale(value) || defaultPatientLocale
 }
 export function isPrivatePatientUrl(url: URL): boolean {
   return [...url.searchParams.keys()].some(key => privateQuery.test(key))
 }
 export function localizedSeoUrl(path: string, language: SeoLanguage): string {
-  return `${seoOrigin}${path}?lang=${language}`
+  return `${seoOrigin}${patientDirectory(path, language)}`
 }
 export function publicSeoPath(url: URL): string {
-  let path = url.pathname.replace(/\/$/, '') || '/'
+  let path = patientPath(url.pathname)
   if (path === '/index.html') path = '/'
   if (path === '/steps/toolkit-detail') {
     const guide = `/guides/${url.searchParams.get('article') || ''}`
@@ -68,7 +67,7 @@ export function pageLanguages(path: string) {
 export function pageSeo(input: string, preferredLanguage?: string) {
   const url = new URL(input, seoOrigin)
   const path = publicSeoPath(url)
-  const language = patientPageLocale(path, seoLanguage(preferredLanguage || url.searchParams.get('lang') || (/^\/hospital(?:\/|$)/.test(path) ? 'zh' : undefined)))
+  const language = patientPageLocale(path, seoLanguage(preferredLanguage || directoryLocale(url.pathname) || url.searchParams.get('lang') || (/^\/hospital(?:\/|$)/.test(path) ? 'zh' : undefined)))
   const indexable = Boolean(pages[path]) && !isPrivatePatientUrl(url)
   const [title, description] = (indexable ? pages[path]! : privateCopy)[language]
   const canonical = indexable ? localizedSeoUrl(path, language) : null
@@ -77,14 +76,14 @@ export function pageSeo(input: string, preferredLanguage?: string) {
     { language: 'x-default', url: localizedSeoUrl(path, defaultPatientLocale) },
   ] : []
   const organization = {
-    '@type': 'Organization', '@id': `${seoOrigin}/#organization`, name: 'Univadoc', alternateName: '寰宇云医',
-    url: seoOrigin, logo: `${seoOrigin}/images/brand/univadoc-2026-11-30-dark.png`,
-    email: 'gh20260826@qq.com', telephone: '+8615855159472',
+    '@type': 'Organization', '@id': `${seoOrigin}/#organization`, name: 'Univadoc',
+    url: localizedSeoUrl('/', defaultPatientLocale), logo: `${seoOrigin}/images/brand/univadoc-2026-11-30-dark.png`,
+    legalName, email: publicContacts.email, telephone: '+86' + publicContacts.phone,
     sameAs: ['https://www.facebook.com/share/19QEe4vFdQ/?mibextid=wwXIfr', 'https://www.instagram.com/lvanqi2468/'],
   }
   const website = {
-    '@type': 'WebSite', '@id': `${seoOrigin}/#website`, name: 'Univadoc', alternateName: '寰宇云医',
-    url: seoOrigin, publisher: { '@id': organization['@id'] }, inLanguage: Object.values(htmlLanguages),
+    '@type': 'WebSite', '@id': `${seoOrigin}/#website`, name: 'Univadoc',
+    url: localizedSeoUrl('/', defaultPatientLocale), publisher: { '@id': organization['@id'] }, inLanguage: seoLanguages.map(lang => htmlLanguages[lang]),
   }
   const breadcrumbPaths = path.startsWith('/guides/') ? ['/', '/steps', path]
     : path.startsWith('/dental/doctors/') || path === '/dental/implants' || path === '/dental-implant' ? ['/', '/dental', path]
@@ -107,8 +106,8 @@ export function pageSeo(input: string, preferredLanguage?: string) {
       mainEntityOfPage: { '@id': `${canonical}#webpage` }, publisher: { '@id': organization['@id'] },
     } } : {}),
     ...(dentist ? { mainEntity: {
-      '@type': 'Person', '@id': `${canonical}#doctor`, name: language === 'zh' ? dentist[1] : dentist[2], url: canonical,
-      jobTitle: { zh: '牙科医生', en: 'Dentist', id: 'Dokter gigi', ms: 'Doktor gigi', pt: 'Dentista' }[language],
+      '@type': 'Person', '@id': `${canonical}#doctor`, name: language === 'zh' ? dentist[1] : dentist[2], alternateName: language === 'zh' ? dentist[2] : dentist[1], url: canonical, description,
+      jobTitle: { zh: '牙科医生', en: 'Dentist', id: 'Dokter gigi', ms: 'Doktor gigi' }[language],
     } } : {}),
   }
   return {

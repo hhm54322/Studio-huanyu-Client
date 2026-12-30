@@ -78,7 +78,7 @@ export const materials = [
   { icon: 'FileText', text: '护照原件（有效期6个月以上）' },
   { icon: 'FileText', text: '签证申请表（在线填写并打印）' },
   { icon: 'CreditCard', text: '近期白底彩色照片（33mm×48mm）' },
-  { icon: 'Stethoscope', text: '医疗邀请函（由合作医院出具，寰宇云医48小时内提供）' },
+  { icon: 'Stethoscope', text: '医疗邀请函（由合作医院出具，Univadoc48小时内提供）' },
   { icon: 'FileText', text: '医院预约确认函' },
   { icon: 'CreditCard', text: '财务证明（银行存款证明或收入证明）' },
   { icon: 'Plane', text: '往返机票预订单' },
@@ -125,7 +125,7 @@ export const urgentServices = [
 export const faqData = [
   {
     question: '医疗签证可以延期吗？',
-    answer: '可以，治疗期间可向医院申请延期，每次延期最长90天。寰宇云医可协助您准备延期所需的医疗证明和申请材料。',
+    answer: '可以，治疗期间可向医院申请延期，每次延期最长90天。Univadoc可协助您准备延期所需的医疗证明和申请材料。',
   },
   {
     question: '家属可以陪同吗？',
@@ -133,14 +133,14 @@ export const faqData = [
   },
   {
     question: '需要体检吗？',
-    answer: '一般不需要，但部分国家公民（如非洲部分国家）需提供健康证明。具体要求请咨询寰宇云医签证顾问。',
+    answer: '一般不需要，但部分国家公民（如非洲部分国家）需提供健康证明。具体要求请咨询Univadoc签证顾问。',
   },
   {
     question: '签证被拒怎么办？',
-    answer: '寰宇云医提供免费申诉指导，协助补充材料重新申请。我们的专业团队会根据拒签原因制定针对性的解决方案。',
+    answer: 'Univadoc提供免费申诉指导，协助补充材料重新申请。我们的专业团队会根据拒签原因制定针对性的解决方案。',
   },
   {
     question: '可以在华期间转换签证类型吗？',
-    answer: '可以，治疗期间如需转签可向出入境管理部门申请。寰宇云医可提供转签咨询和材料准备服务。',
+    answer: '可以，治疗期间如需转签可向出入境管理部门申请。Univadoc可提供转签咨询和材料准备服务。',
   },
 ]

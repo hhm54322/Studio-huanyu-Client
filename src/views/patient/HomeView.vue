@@ -17,7 +17,15 @@ import {
 import assistant from '../../../docs/figma-source/home/revision-2026-11-30/4930-5333.json'
 
 import { useSiteCopy } from '@/i18n/siteCopy'
+import { infoText } from '@/i18n/patientInfo'
 const { locale } = useSiteCopy()
+// Leave payment and extra-cost information in the cost section only.
+const journeyCopy = computed(() => ({
+  '4930:3356': infoText(locale.value, 'reviewRecords'),
+  '4930:3361': infoText(locale.value, 'preferences'),
+  '4930:3492': infoText(locale.value, 'handover'),
+}))
+
 const MobileHome = defineAsyncComponent(() => import('@/components/common/MobileHome.vue'))
 const HomePatientStories = defineAsyncComponent(() => import('@/components/common/HomePatientStories.vue'))
 const HomeStrengthSection = defineAsyncComponent(() => import('@/components/common/HomeRevisionStrength.vue'))
@@ -122,7 +130,7 @@ onBeforeUnmount(stopAnchorRestore)
 
 <template>
   <div ref="page" class="home-revision" data-figma-node="4930:2934" @wheel.passive="stopAnchorRestore" @touchstart.passive="stopAnchorRestore">
-    <MobileHome v-if="!wide && locale === 'zh'" :dialog-open="selectedWhy !== null || selectedExpert !== null" @activate="activate" />
+    <MobileHome v-if="!wide" :key="locale" :dialog-open="selectedWhy !== null || selectedExpert !== null" @activate="activate" />
     <template v-else>
     <HomeRevisionHero @activate="activate" />
     <HomePatientStories id="patient-story" revised />
@@ -132,7 +140,7 @@ onBeforeUnmount(stopAnchorRestore)
       <HomeProcessRail />
       <HomeRevisionSection v-for="(stage, index) in homeJourneyStages" :id="stage.anchor" :key="stage.section"
         :load="sourceForSection(stage.section)" :height="index === 0 ? 1190 : 1073"
-        :hidden="index === 0 ? ['4930:3241'] : undefined"
+        :texts="journeyCopy" :hidden="index === 0 ? ['4930:3241'] : undefined"
         :actions="homeRevisionActions" :attributes="homeRevisionAttributes" :tags="headings" @activate="activate" />
     </div>
     <template v-for="section in sections" :key="section.id">
