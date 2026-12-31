@@ -914,7 +914,7 @@ const resetWizard = () => {
               <h3 class="mb-2 font-semibold text-[#123F67]">{{ tx("费用透明声明") }}</h3>
               <ul class="list-inside list-disc space-y-1.5 text-sm leading-6 text-[#9A4A1E]">
                 <li>{{ tx("报告按所列服务范围估算费用。初诊或评估费用不代表全程治疗费用。") }}</li>
-                <li>{{ tx("不同方案独立估算，请勿相加。按需项目和生活费用另列。") }}</li>
+                <li>{{ tx("医疗费用和在华食宿、交通费用分别列出。") }}</li>
                 <li>{{ tx("实际收费取决于检查结果、治疗方案和住院安排，以医院正式报价为准。") }}</li>
                 <li>{{ tx("如需进一步核对费用，可申请专业版评估报告。") }}</li>
               </ul>

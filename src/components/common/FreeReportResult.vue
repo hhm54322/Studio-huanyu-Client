@@ -6,12 +6,11 @@ import type { GeneratedReport } from '@/services/reportSubmissions'
 import { comparisons } from '@/data/freeReportCopy'
 import { translateSiteCopy } from '@/i18n/siteCopy'
 import type { Locale } from '@/i18n/languages'
-import { amount, listedAmount, medicalShares, mid, planAmount, sum, type Range } from '@/utils/aning'
+import { amount, chargeLines, listedAmount, medicalShares, mid, planAmount, sum, type Range } from '@/utils/aning'
 import { useWhatsAppContact } from '@/composables/useWhatsAppContact'
 import { planning } from '@/services/reportPlanning'
-import { comparisonRows, hospitalDetails, visibleRoutes } from '@/services/reportComparisonRows'
+import { accessRows, comparisonRows, hasDifferences, hospitalDetails, marketPrice, pricedRoutes } from '@/services/reportComparisonRows'
 import ReportCoverage from './ReportCoverage.vue'
-const { entryHref } = useWhatsAppContact('report-result')
 const props = defineProps<{
   reportLocale: Locale
   report: GeneratedReport
@@ -26,6 +25,7 @@ const emit = defineEmits<{
   sample: []
 }>()
 const locale = computed(() => props.reportLocale)
+const { entryHref } = useWhatsAppContact('report-result', locale)
 const tx = <T,>(value: T) => translateSiteCopy(value, locale.value)
 const data = computed(() => props.report.aning!)
 const exchangeLabel = computed(() => {
@@ -52,7 +52,26 @@ const grouping = computed(() => comparisonRows(data.value))
 // An absent price comparison does not invalidate the other decision points.
 const w = computed(() => data.value.world)
 const options = computed(() => b.value.singlePlan ? [b.value.standard] : [b.value.standard, b.value.alternative])
-const offers = computed(() => visibleRoutes(data.value))
+const offers = computed(() => pricedRoutes(data.value))
+const markets = computed(() => new Set(offers.value.map(r => r.country)).size)
+const chinaOnly = computed(() => markets.value === 1 && offers.value[0]?.currency === 'CNY')
+// A treatment question may yield only a priced assessment or an alternative.
+// Keep the report's overall stage, but label this table by what it contains.
+const pricedMain = computed(() => offers.value.includes(w.value.routes[0]))
+const serviceColumns = computed(() => plan.value.review || !pricedMain.value)
+const hasExamples = computed(() => offers.value.some(r => r.visitQuote))
+const priceHeading = computed(() => {
+  if (!offers.value.length) return tx('这次就诊，哪些项目影响费用')
+  if (chinaOnly.value) return tx('在中国，这次就诊要花多少钱')
+  if (hasExamples.value) return tx('去各地看专科，初诊要花多少钱')
+  if (!pricedMain.value) return tx('各地有哪些就诊项目，分别要多少钱')
+  return plan.value.review ? plan.value.labels.world : heading('二、在世界各地治，分别要多少钱')
+})
+const priceIntro = computed(() => {
+  if (chinaOnly.value) return tx('以下是本次在中国的自费医疗预算，机票和食宿另算。')
+  if (hasExamples.value) return tx('以下是各家医院或诊所的自费示例。看看诊费包括什么，再加上可能需要的检查、机票和食宿。')
+  return tx('按就诊项目看各地的自费预算，机票和食宿另算。')
+})
 const reminders = computed(() => (b.value.patientReminders ?? [])
   .filter(s => !/https?:|www\./i.test(s)).slice(0, 3))
 const risk = computed(
@@ -66,24 +85,30 @@ const issueDate = computed(() =>
     ? new Date(props.report.generatedAt).toLocaleDateString(locale.value === 'zh' ? 'en-CA' : locale.value)
     : props.report.date,
 )
+const charges = computed(() => ({
+  medical: chargeLines(b.value.medical),
+  living: chargeLines(b.value.living),
+  extras: chargeLines(b.value.extras ?? []),
+}))
+const listItems = (items: string[]) => items.join(locale.value === 'zh' ? '、' : ', ')
 const medical = computed(() => sum(b.value.medical))
 // A subtotal is never sent to the chart, the total field or the country
 // ranking. Both currencies and the headline use the very same item set.
-const priced = computed(() => sum(b.value.medical.filter(r => r.cny)))
+const priced = computed(() => sum(charges.value.medical.priced))
+const separateLabel = computed(() => priced.value ? tx('小计未含') : tx('单独报价项目'))
 const priceLabel = computed(() => priced.value ? tx('已列医疗费小计') : tx('单独报价项目'))
 const baseAmount = computed(() => amount(priced.value) || tx('费用组成见下方'))
 const perDay = computed(() => !!b.value.schedule?.dailyLiving)
 const living = computed(() => sum(perDay.value ? b.value.living.slice(0, 3) : b.value.living))
 const livingLabel = computed(() => perDay.value ? tx('一晚住宿及一天餐饮交通') : tx('在华生活'))
 const subtotalPrefix = computed(() => !medical.value && priced.value ? priceLabel.value + ' · ' : '')
-const standardPrice = computed(() => subtotalPrefix.value + baseAmount.value)
 const planPrices = computed(() => [
   priced.value ? subtotalPrefix.value + planAmount(priced.value) : baseAmount.value,
   planAmount(b.value.alternativeCny) ||
     (b.value.alternativeBasis === 'variable' ? tx('按实际加做项目另计') : tx('按方案单独报价')),
 ])
 const usd = (r: Range) =>
-  r ? amount([r[0] / data.value.rate, r[1] / data.value.rate], 'USD') : '—'
+  r ? amount([r[0] / data.value.rate, r[1] / data.value.rate], 'USD') : ''
 const summaryPrice = computed(() => {
   const range = priced.value
   if (!range) return baseAmount.value
@@ -145,26 +170,29 @@ const colors = [
 const slices = computed(() => {
   let offset = 0
   const shares = medicalShares(b.value.medical, locale.value)
-  return b.value.medical.map((row, i) => {
+  return charges.value.medical.priced.map((row, i) => {
     const size = mid(medical.value) ? (mid(row.cny) / mid(medical.value)) * 100 : 0
     const start = offset
     offset += size
     return { ...row, start, size, share: shares[i], color: colors[i % colors.length] }
   })
 })
-const primary = computed(() => grouping.value.table)
+const access = computed(() => grouping.value.comparable ? [] : accessRows(data.value))
+const showAccess = computed(() => access.value.length > 1)
+const primary = computed(() => showAccess.value ? access.value : grouping.value.table)
 const radar = computed(() => plan.value.conflict ? [] : primary.value)
-const comparable = computed(() => radar.value.length > 1)
+const comparable = computed(() => radar.value.length > 1 && (showAccess.value || hasDifferences(radar.value)))
 const showChart = computed(() => grouping.value.comparable && comparable.value && radar.value.every(r =>
   r.scores.length === 5 && r.scores.every(v => v != null && Number.isFinite(v) && v >= 0 && v <= 10)))
-const bars = computed(() => radar.value.filter(r => r.usd))
-const peak = computed(() => Math.max(1, ...bars.value.map((x) => mid(x.usd))))
+const bars = computed(() => grouping.value.comparable ? radar.value.filter(r => r.usd && !r.visitQuote?.from) : [])
+const peak = computed(() => Math.max(1, ...bars.value.map(x => x.usd![1])))
 const chartStep = computed(() => {
-  const step = peak.value / 7
+  const step = Math.max(1, peak.value / 7)
   const unit = 10 ** Math.floor(Math.log10(step) - 1)
   return Math.ceil(step / unit) * unit
 })
-const waits = computed(() => radar.value.filter(r => r.days).sort((a, b) => mid(a.days) - mid(b.days)))
+const waits = computed(() => grouping.value.comparable ?
+  radar.value.filter(r => r.days).sort((a, b) => mid(a.days) - mid(b.days)) : [])
 const longest = computed(() => Math.max(1, ...waits.value.map((x) => mid(x.days))))
 const qa = computed(() => b.value.guide?.faq ?? [])
 const open = ref(0)
@@ -172,8 +200,25 @@ const separator = computed(() => (locale.value === 'zh' ? '：' : ': '))
 const narrative = b
 const hospitalType = computed(() => {
   const first = candidates.value[0]?.level
-  return candidates.value.length > 1 && first && candidates.value.every((h) => h.level === first) ? first : ''
+  return candidates.value.length > 1 && populated(first) && candidates.value.every((h) => h.level === first) ? first : ''
 })
+const hospitalHeadings = computed(() => candidates.value.map(h => {
+  const level = hasVolume(h.volume) && !hospitalType.value ? h.level : ''
+  const distinct = (field: 'highlight' | 'tech' | 'fit') =>
+    populated(h[field]) && candidates.value.every(other => other === h || other[field]?.trim() !== h[field]?.trim())
+  const short = (s?: string) => !!s && s.length <= (locale.value === 'zh' ? 16 : 42)
+  const highlight = distinct('highlight') ? h.highlight!.trim() : ''
+  const badge = short(highlight) ? highlight :
+    distinct('tech') && short(h.tech) ? h.tech.trim() : distinct('fit') && short(h.fit) ? h.fit.trim() : ''
+  const tags = [...new Set([level, h.serviceLabel, badge]
+    .filter((s): s is string => populated(s) && s !== h.name && s !== hospitalType.value)
+    .map(s => s.trim()))]
+  const description = !short(highlight) && !tags.includes(highlight) ? highlight : ''
+  const summary = h.choiceSummary?.trim() || ''
+  const choice = summary.startsWith(h.name + ' · ') ? summary.slice(h.name.length + 3).trim() : summary
+  const fit = populated(choice) && ![h.fit, h.reason, highlight, ...tags].includes(choice) ? choice : ''
+  return { tags, description, fit }
+}))
 function goToSection(key: string) {
   const el = document.getElementById(key)
   if (!el) return
@@ -186,7 +231,7 @@ function goToSection(key: string) {
 }
 const contents = computed(() => [
   ['budget', plan.value.review ? '评估预算' : '治疗预算'],
-  ['world', '各国费用'],
+  ['world', markets.value > 1 ? '各国费用' : '就诊费用'],
   ['compare', '方案对比'],
   ['hospitals', '候选医院'],
   ['specialists', '专科团队'],
@@ -288,7 +333,7 @@ async function downloadPdf() {
             <div class="metadata">
               <span v-if="!plan.triage && populated(report.disease)"
                 ><img src="/images/figma/report-1222/2995.svg" alt="" /><span
-                  ><span class="field-label">{{ tx('病例') }}{{ separator }}</span
+                  ><span class="field-label">{{ b.enquiryOnly ? tx('咨询主题') : tx('病例') }}{{ separator }}</span
                   >{{ report.disease }}</span
                 ></span
               >
@@ -401,7 +446,16 @@ async function downloadPdf() {
         </div>
         <div class="panel ringPanel" data-figma-node="5522:3104">
           <div class="ringArea card" data-figma-node="5522:3105" :class="{ partial: !medical }">
-            <div v-if="!medical">{{ standardPrice }}</div>
+            <div v-if="!medical" class="partial-total" data-figma-node="5522:3106">
+              <div class="partial-amount" data-figma-node="5522:3109">
+                <strong>{{ baseAmount }}</strong>
+                <span v-if="priced">{{ priceLabel }}</span>
+              </div>
+              <p v-if="charges.medical.separate.length" class="note" data-report-excluded>
+                <b>{{ separateLabel }}{{ separator }}</b>
+                {{ listItems(charges.medical.separate.flatMap(row => row.names)) }}
+              </p>
+            </div>
             <svg v-else viewBox="0 0 200 200" role="img" :aria-label="tx('医疗费用构成')">
               <circle
                 v-for="(slice, i) in slices"
@@ -446,12 +500,12 @@ async function downloadPdf() {
               <p v-for="(r, i) in slices" :key="i">
                 <span class="swatch" :style="{ background: r.color }" />
                 <span>{{ r.chartLabel || r.item }}</span>
-                <strong>{{ amount(r.cny) || '—' }}</strong>
+                <strong>{{ amount(r.cny) }}</strong>
                 <b v-if="r.share">{{ r.share }}</b>
               </p>
-              <p>
+              <p v-if="living">
                 {{ livingLabel }} ·
-                {{ amount(living) || '—' }}
+                {{ amount(living) }}
                 · {{ tx('另计') }}
               </p>
               <p v-if="b.costAdvice" class="note">
@@ -472,20 +526,20 @@ async function downloadPdf() {
             <div
               v-for="(r, i) in bars"
               :key="i"
-              :style="{ '--bar-height': (mid(r.usd) / (7 * chartStep)) * 280 + 'px' }"
+              :style="{ '--bar-height': (r.usd![1] / (7 * chartStep)) * 280 + 'px' }"
             >
-              <strong>{{ r.country }} · {{ r.method }}</strong
+              <strong>{{ r.country }} · {{ r.visitQuote?.facility || r.method }}</strong
               ><i
                 :style="{
                   height: 'var(--bar-height)',
-                  '--amount': (mid(r.usd) / peak) * 100 + '%',
+                  '--amount': (r.usd![1] / peak) * 100 + '%',
                   background: i === 0 ? '#dd6b20' : colors[(i + 1) % colors.length],
                 }"
               /><b>{{ amount(r.usd, 'USD') }}</b>
             </div>
           </div>
           <p>
-            {{ tx('图中只比较医疗费用，食宿和交通另算。') }}
+            {{ tx('柱高按医疗费用上限绘制，食宿和交通另算。') }}
           </p>
         </div>
         <div class="panel" data-figma-node="5522:3257">
@@ -499,38 +553,40 @@ async function downloadPdf() {
                   </th>
                 </tr>
               </thead>
-              <tbody v-for="(group, i) in [b.medical, b.living]" :key="i">
-                <tr v-for="(l, j) in group" :key="j">
-                  <th v-if="j === 0" scope="rowgroup" :rowspan="group.length">
+              <tbody v-for="(group, i) in [charges.medical, charges.living]" :key="i">
+                <tr v-for="(l, j) in group.priced" :key="j">
+                  <th v-if="j === 0" scope="rowgroup" :rowspan="group.priced.length">
                     {{ i ? tx('在华生活') : plan.review ? plan.labels.items : tx('治疗本身') }}
                   </th>
-                  <td>{{ l.item }}<template v-if="i && perDay && !/(每晚|每天|每日|单次|一次性|per night|per day|once|por dia|por noite|sehari|semalam)/i.test(l.item)"> · {{ j === 0 ? tx('每晚') : j < 3 ? tx('每天') : tx('单次') }}</template></td>
-                  <td>{{ amount(l.cny) || '—' }}</td>
+                  <td>{{ l.item }}<template v-if="i && perDay && !/(每晚|每天|每日|单次|一次性|per night|per day|once|por dia|por noite|sehari|semalam)/i.test(l.item)"> · {{ b.living.indexOf(l) === 0 ? tx('每晚') : b.living.indexOf(l) < 3 ? tx('每天') : tx('单次') }}</template></td>
+                  <td>{{ amount(l.cny) }}</td>
                   <td>{{ usd(l.cny) }}</td>
                   <td>{{ l.note.replace(/https?:\/\/\S+/gi, '') }}</td>
                 </tr>
-                <tr class="sum">
+                <tr v-if="i ? living : priced" class="sum">
                   <th colspan="2">
                     {{ i ? (perDay ? livingLabel : tx('生活费用另计')) : !medical ? priceLabel : plan.review ? plan.labels.total : tx('治疗费用合计') }}
                   </th>
-                  <td>
-                    {{
-                      i
-                        ? amount(living) || '—'
-                        : baseAmount
-                    }}
-                  </td>
+                  <td>{{ i ? amount(living) : baseAmount }}</td>
                   <td colspan="2">{{ usd(i ? living : priced) }}</td>
                 </tr>
-              </tbody>
-              <tbody v-if="b.extras?.length" data-report-extras>
-                <tr>
-                  <th colspan="5">{{ tx('按需另计的医疗项目。以下金额未计入基础费用，只核对实际需要的项目。') }}</th>
+                <tr v-if="group.separate.length" data-report-excluded>
+                  <th scope="row">{{ i ? tx('生活费用另计') : separateLabel }}</th>
+                  <td colspan="4">
+                    <p v-for="(line, index) in group.separate" :key="index">
+                      <b>{{ listItems(line.names) }}</b><template v-if="populated(line.note)">{{ separator }}{{ line.note }}</template>
+                    </p>
+                  </td>
                 </tr>
-                <tr v-for="(extra, index) in b.extras" :key="index">
+              </tbody>
+              <tbody v-if="charges.extras.priced.length" data-report-extras>
+                <tr>
+                  <th colspan="5">{{ tx('以下项目仅在需要时另收费。') }}</th>
+                </tr>
+                <tr v-for="(extra, index) in charges.extras.priced" :key="index">
                   <td>{{ tx('另计') }}</td>
                   <td>{{ extra.item }}</td>
-                  <td>{{ amount(extra.cny) || '—' }}</td>
+                  <td>{{ amount(extra.cny) }}</td>
                   <td>{{ usd(extra.cny) }}</td>
                   <td>{{ extra.note }}</td>
                 </tr>
@@ -539,6 +595,9 @@ async function downloadPdf() {
           </div>
           <div class="info">
             <b>{{ tx('关于价格的提醒') }}</b>
+            <p v-for="(line, index) in charges.extras.separate" :key="'extra' + index" data-report-excluded>
+              {{ tx('另计') }} · {{ listItems(line.names) }}<template v-if="populated(line.note)">{{ separator }}{{ line.note }}</template>
+            </p>
             <p v-for="(line, i) in reminders" :key="i">{{ i + 1 }}. {{ line }}</p>
           </div>
         </div>
@@ -546,20 +605,22 @@ async function downloadPdf() {
 
       <section id="world">
         <h2 data-figma-node="5522:3358">
-          <em>2</em>{{ plan.review ? plan.labels.world : heading('二、在世界各地治，分别要多少钱')
-          }}<small>{{ plan.review ? plan.labels.dimensions : tx('费用 · 技术 · 等待时间 · 疗效') }}</small>
+          <em>2</em>{{ priceHeading }}
+          <small v-if="offers.length">{{ serviceColumns ? plan.labels.dimensions : tx('费用 · 技术 · 等待时间 · 疗效') }}</small>
         </h2>
         <p v-if="plan.conflict" class="panel">{{ plan.labels.conflict }}</p>
+        <div v-else-if="!offers.length" class="panel">
+          <p v-for="row in b.medical" :key="row.item"><b>{{ row.item }}</b> {{ amount(row.cny) }} {{ row.note }}</p>
+          <p class="info">{{ b.costAdvice }}</p>
+        </div>
         <div v-else class="panel" data-figma-node="5522:3363">
-          <p class="info">
-            {{ plan.review ? plan.labels.countries : tx('按国家与治疗方式比较自费医疗预算，不含机票和住宿。各地收治条件和统计范围可能不同。') }}
-          </p>
+          <p class="info">{{ priceIntro }}</p>
           <div class="scroll">
             <table>
               <thead>
                 <tr>
                   <th
-                    v-for="x in plan.review
+                    v-for="x in serviceColumns
                       ? [tx('国家'), plan.labels.service, tx('费用'), plan.labels.contents, plan.labels.access, plan.labels.result]
                       : [tx('国家'), tx('治疗方式'), tx('费用'), tx('技术特点'), plan.labels.access, tx('预期效果与局限')]"
                     :key="x"
@@ -571,20 +632,21 @@ async function downloadPdf() {
               <tbody>
                 <tr v-for="(r, i) in offers" :key="i">
                   <th>{{ r.country }}</th>
-                  <td>{{ val(r.method) }}</td>
                   <td>
-                    <template v-if="i === 1 && b.screeningOffers">
+                    {{ val(r.method) }}
+                    <small v-if="r.visitQuote && !r.method.includes(r.visitQuote.facility)">{{ r.visitQuote.facility }}</small>
+                  </td>
+                  <td class="market-price">
+                    <template v-if="r === w.routes[1] && b.screeningOffers?.length">
                       <div v-for="offer in b.screeningOffers" :key="offer.label">
                         <b>{{ offer.label }} · {{ listedAmount(offer.cny, 'CNY ') }}</b>
                         <small>{{ usd([offer.cny, offer.cny]) }}</small>
                       </div>
                     </template>
-                    <b v-else>{{
-                      amount(r.local, r.currency) ||
-                      amount(r.usd, 'USD') ||
-                      '—'
-                    }}</b
-                    ><small v-if="r.currency !== 'USD' && r.local && r.usd">{{ amount(r.usd, 'USD') }}</small>
+                    <template v-else>
+                      <b>{{ marketPrice(r) }}</b>
+                      <small v-if="r.currency !== 'USD' && r.local && r.usd">≈ {{ marketPrice(r, true) }}</small>
+                    </template>
                   </td>
                   <td>{{ r.tech }}</td>
                   <td>{{ r.wait }}</td>
@@ -619,15 +681,15 @@ async function downloadPdf() {
       </section>
       <section id="compare">
         <h2 data-figma-node="5522:3533">
-          <em>3</em>{{ showChart ? heading('三、一张图看懂各国差别') : plan.labels.table
-          }}<small>{{
-            showChart ? tx('分数越高，对你越有利') : tx('方案对比')
+          <em>3</em>{{ !comparable && !plan.conflict ? tx('来华就诊，行前怎么准备') : showAccess ? tx('去各地看病，预约和准备有何不同') : showChart ? heading('三、一张图看懂各国差别') : plan.labels.table
+          }}<small v-if="comparable">{{
+            showAccess ? tx('国际患者就诊示例') : showChart ? tx('分数越高，对你越有利') : tx('方案对比')
           }}</small>
         </h2>
         <div class="panel" data-figma-node="5522:3538">
           <p v-if="!comparable" class="info">{{ plan.conflict ? plan.labels.conflict : w.interpretation.join(" ") }}</p>
           <div v-else class="coverage">
-            <ReportCoverage :report-locale="locale" :show-chart="showChart" :assessment="plan.review ? plan.labels : undefined" :routes="radar" :samples="data.pricing?.studySamples">
+            <ReportCoverage :report-locale="locale" :show-chart="showChart" :access="showAccess" :assessment="plan.review ? plan.labels : undefined" :routes="radar" :samples="data.pricing?.studySamples">
               <div v-if="w.interpretation.length" class="info">
                 <b>{{ plan.labels.takeaway }}</b>
                 <p v-for="(x, i) in w.interpretation" :key="i">{{ i + 1 }}. {{ x }}</p>
@@ -645,9 +707,10 @@ async function downloadPdf() {
           <div v-for="(h, i) in candidates" :key="i" class="hospital card">
             <h3>
               {{ h.name }}
-              <small>{{ [hasVolume(h.volume) && !hospitalType ? h.level : '', h.serviceLabel].filter(populated).join(' · ') }}</small>
+              <small v-for="tag in hospitalHeadings[i]!.tags" :key="tag" :class="{ focus: tag === h.highlight }">{{ tag }}</small>
             </h3>
-            <b v-if="populated(h.highlight)">{{ h.highlight }}</b>
+            <b v-if="hospitalHeadings[i]!.description">{{ hospitalHeadings[i]!.description }}</b>
+            <p v-if="hospitalHeadings[i]!.fit">{{ hospitalHeadings[i]!.fit }}</p>
             <div class="grid">
               <div
                 v-for="(x, j) in [
@@ -673,7 +736,7 @@ async function downloadPdf() {
                 ><b>{{ val(x) }}</b>
               </div>
             </div>
-            <p v-for="{ index, value } in siteDetails.rows[i]" :key="index" v-show="populated(value)">
+            <p v-for="{ index, value } in siteDetails.rows[i]" :key="index" v-show="populated(value) && !hospitalHeadings[i]!.tags.includes(value.trim())">
               <b>{{ tx(detailLabels[index]!) }}{{ separator }}</b>{{ val(value) }}
             </p>
             <p v-if="populated(h.reason)" class="note">
@@ -692,9 +755,6 @@ async function downloadPdf() {
           <p v-for="{ index, value } in siteDetails.shared" :key="index" v-show="populated(value)">
             <b>{{ tx(detailLabels[index]!) }}{{ separator }}</b>{{ val(value) }}
           </p>
-          <template v-for="h in candidates" :key="h.name"
-            ><p v-if="populated(h.choiceSummary)">{{ h.choiceSummary }}</p></template
-          >
           <p v-if="t.selection" class="info">{{ t.selection }}</p>
         </div>
       </section>

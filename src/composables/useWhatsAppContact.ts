@@ -1,7 +1,7 @@
 import { onMounted, computed, inject, onBeforeUnmount, provide, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { resolveLocale } from '@/i18n/languages'
+import { resolveLocale, type Locale } from '@/i18n/languages'
 import { resolveContactTopic } from '@/data/contactTopics'
 import { publicContacts } from '@/data/publicContacts'
 import { useContactAnalytics } from '@/composables/useContactAnalytics'
@@ -29,6 +29,9 @@ export function providePatientContact() {
   let saved: ContactAttribution = {}
   try { saved = parseStoredAttribution(sessionStorage.getItem(contactAttributionKey)) } catch { /* Storage is optional. */ }
   const attribution = shallowRef(saved)
+  // Scoped to the mounted result, including the floating and footer links.
+  // The report language is independent of the site language.
+  const reportLanguage = shallowRef<{ owner: symbol; locale: Locale }>()
   const pageTopic = shallowRef<{ owner: symbol; topic: string }>()
   const country = shallowRef<string>()
   const landingTopic = shallowRef<string>()
@@ -53,9 +56,10 @@ export function providePatientContact() {
     || resolveContactTopic(route.query.disease) || resolveContactTopic(route.query.topic)
     || (route.path.startsWith('/dental') ? 'dental' : resolveContactTopic(landingTopic.value) || 'general'))
   const metadata = (entry: string): WhatsAppContext => ({
-    locale: resolveLocale(locale.value) || 'zh', topic: topic.value, country: country.value,
+    locale: reportLanguage.value?.locale || resolveLocale(locale.value) || 'zh',
+    topic: reportLanguage.value ? 'general' : topic.value, country: country.value,
     page: String(route.name || 'patient'),
-    contactPath: publicAcquisitionPath(new URL(route.fullPath, location.origin)),
+    contactPath: route.name === 'patient-report' ? '/report' : publicAcquisitionPath(new URL(route.fullPath, location.origin)),
     entry, attribution: attribution.value, acquisition,
   })
   // No request or assignment on render. Never include form answers or arbitrary query strings.
@@ -65,6 +69,7 @@ export function providePatientContact() {
       src: context.page === implantLandingRouteName ? 'landing' : 'site',
       page: context.page, entry, lang: context.locale, channel: acquisition?.channel || 'unknown',
     })
+    if (reportLanguage.value) query.set('intent', 'report')
     if (context.country) query.set('country', context.country)
     if (context.contactPath) query.set('contact_path', context.contactPath)
     if (acquisition?.landing) query.set('landing', acquisition.landing)
@@ -74,15 +79,24 @@ export function providePatientContact() {
     }
     return publicContacts.whatsappHref + '?' + query
   }
-  const context = { href, metadata, pageTopic }
+  const context = { href, metadata, pageTopic, reportLanguage }
   useContactAnalytics(metadata)
   provide(patientContactKey, context)
   return context
 }
 
-export function useWhatsAppContact(entry: string) {
+export function useWhatsAppContact(entry: string, reportLocale?: Readonly<Ref<Locale>>) {
   const context = inject(patientContactKey)
   if (!context) throw new Error('WhatsApp entry must be rendered inside PatientLayout')
+  if (reportLocale) {
+    const owner = Symbol('report-contact')
+    watch(reportLocale, language => {
+      context.reportLanguage.value = { owner, locale: language }
+    }, { immediate: true })
+    onBeforeUnmount(() => {
+      if (context.reportLanguage.value?.owner === owner) context.reportLanguage.value = undefined
+    })
+  }
   return { entryHref: context.href, whatsappHref: computed(() => context.href(entry)), contactMetadata: computed(() => context.metadata(entry)) }
 }
 

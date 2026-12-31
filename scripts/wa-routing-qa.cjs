@@ -1,6 +1,4 @@
-const {
-  chromium,
-} = require('/Users/hhm/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
+const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
 const base = process.env.BASE || 'http://127.0.0.1:5497'
 assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/)
@@ -32,11 +30,16 @@ assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/)
         for (const path of routes) {
           await p.goto(base + path, { waitUntil: 'domcontentloaded' })
           await p.waitForSelector('html[data-huanyu-app-ready=true]', { state: 'attached' })
-          const landing = path.startsWith('/dental-implant')
+          const pathname = new URL(path, base).pathname
+          const landing = /^\/(?:[a-z]{2}\/)?dental-implant\/?$/i.test(pathname)
           const links = p.locator('a[href^="/go/wa"]')
           const n = await links.count()
           assert(n > 0, path)
-          if (landing) assert.equal(n, 6)
+          if (landing) {
+            const entries = await links.evaluateAll(a => a.map(x => new URL(x.href).searchParams.get('entry')))
+            const expected = ['booking', 'hero', 'final', 'phone', 'social', 'sticky'].map(id => 'implant-landing-' + id)
+            assert.deepEqual(entries.sort(), [...expected, 'footer-shared'].sort(), path)
+          }
           await p.evaluate(() => window.dispatchEvent(new CustomEvent('open-consultation')))
           await p.waitForSelector('.consult-direct-link')
           assert.equal(await p.locator('a[href*="wa.me/"],a[href*="whatsapp.com/"]').count(), 0)
@@ -45,11 +48,11 @@ assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/)
           for (const url of urls) {
             const q = new URL(url).searchParams
             assert(q.get('entry') && q.get('page') && !q.has('text'))
-            assert.equal(q.get('src'), landing ? 'landing' : 'site')
+            assert.equal(q.get('src'), landing ? 'landing' : 'site', path)
           }
           assert.equal(new Set(urls.slice(-5)).size, 5)
           if (landing) {
-            assert.equal(new Set(urls).size, 11)
+            assert.equal(new Set(urls).size, urls.length, path)
             await p.evaluate(() => document.addEventListener('click', (e) => e.preventDefault()))
             for (const link of await links.all()) await link.press('Enter')
             const calls = await p.evaluate(() =>
@@ -57,7 +60,7 @@ assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/)
             )
             assert.deepEqual(
               calls,
-              ['PageView', 'ViewContent', ...Array(11).fill('Contact')].map((x) => ['track', x]),
+              ['PageView', 'ViewContent', ...Array(urls.length).fill('Contact')].map((x) => ['track', x]),
             )
           }
           console.log(width, path, n + 5)

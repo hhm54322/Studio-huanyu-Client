@@ -3,24 +3,26 @@ import { computed, ref } from 'vue'
 import { translateSiteCopy } from '@/i18n/siteCopy'
 import type { Locale } from '@/i18n/languages'
 import type { AningReport } from '@/services/aning'
-import { commonClinicalText } from '@/services/reportComparisonRows'
+import { distinctAxis } from '@/services/reportComparisonRows'
 import { matchingSamples, studyMethod, type StudyGroup } from '@/services/reportSamples'
-const props = defineProps<{ reportLocale: Locale; showChart: boolean; assessment?: { contents: string; result: string }; routes: AningReport['world']['routes']; samples?: StudyGroup[] }>()
+const props = defineProps<{ reportLocale: Locale; showChart: boolean; access?: boolean; assessment?: { contents: string; result: string }; routes: AningReport['world']['routes']; samples?: StudyGroup[] }>()
 const tx = <T,>(value: T) => translateSiteCopy(value, props.reportLocale)
 const planning = computed(() => !props.showChart)
-const shared = computed(() => planning.value
-  ? ['', commonClinicalText(props.routes,'tech'), '', commonClinicalText(props.routes,'outcome'), '']
-  : [])
-const studies = computed(() => props.routes.map((r) => matchingSamples(props.samples, r.country, r.method)))
+const studies = computed(() => props.access ? [] : props.routes.map((r) => matchingSamples(props.samples, r.country, r.method)))
 const axes = computed(() =>
-  planning.value
+  props.access ? [tx('怎样预约'), tx('行前准备')] : planning.value
     ? [tx('自费预算'), props.assessment?.contents ?? tx('技术特点'), tx('就诊安排'), props.assessment?.result ?? tx('预期效果与局限'), tx('就医体验')]
     : [tx('费用划算'), tx('技术实力'), tx('看病速度'), tx('疗效数据'), tx('就医体验')],
 )
-const details = computed(() => props.routes.map(r=>[
+const details = computed(() => props.routes.map(r => props.access ?
+  [r.accessExample?.arrangement, r.accessExample?.preparation] : [
   r.usd ? '$' + [...new Set(r.usd)].map(n=>n.toLocaleString('en-US')).join(' – ') : '',
   r.tech, r.wait, r.outcome, r.experience,
 ]))
+function visibleAxis(index: number) {
+  if (!planning.value) return true
+  return distinctAxis(details.value.map(row => row[index]))
+}
 function display(i:number,j:number) {
   const v = planning.value ? details.value[i]?.[j] : props.routes[i]?.scores[j]
   return v == null || v === '' ? '—' : String(v)
@@ -87,22 +89,19 @@ function toggle(i: number) {
   </div>
   <div class="comparison-values" :class="{ unscored: planning }">
     <div class="scroll">
-      <table>
+      <table :class="{ pair: planning && routes.length === 2 }">
         <thead>
           <tr>
             <th>{{ tx('维度') }}</th>
-            <th v-for="(r, i) in routes" :key="i" :title="r.method">
-              {{ r.country }}<small>{{ studyMethod(r.method) || r.method }}</small>
+            <th v-for="(r, i) in routes" :key="i" :title="access ? r.accessExample?.site : r.method">
+              {{ r.country }}<small>{{ access ? r.accessExample?.site : r.visitQuote?.facility || studyMethod(r.method) || r.method }}</small>
             </th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(name, j) in axes" :key="j" v-show="!planning || details.some(row => row[j])">
+          <tr v-for="(name, j) in axes" :key="j" v-show="visibleAxis(j)">
             <th scope="row">{{ name }}</th>
-            <td v-if="shared[j]" :colspan="routes.length">{{ shared[j] }}</td>
-            <template v-else>
-              <td v-for="(_, i) in routes" :key="i">{{ display(i, j) }}</td>
-            </template>
+            <td v-for="(_, i) in routes" :key="i">{{ display(i, j) }}</td>
           </tr>
           <tr v-if="studies.some((group) => group.length)" class="sample-count">
             <th scope="row">{{ tx('研究病例数') }}</th>

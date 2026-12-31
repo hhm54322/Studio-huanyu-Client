@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { amount, assessmentScope, listedAmount, medicalShares, planAmount, sum } from '../src/utils/aning.ts'
+import { amount, assessmentScope, chargeLines, listedAmount, medicalShares, planAmount, sum } from '../src/utils/aning.ts'
 
 const charge = (low, high = low) => ({ cny: [low, high] })
 
@@ -26,6 +26,26 @@ test('both ends of a plan use the same currency and a missing charge stays unpri
   assert.equal(amount([89600, 269800]), 'CNY 89,600 – 269,800')
   assert.deepEqual(medicalShares([charge(1), { cny: null }], 'en'), [])
   assert.deepEqual(medicalShares([], 'en'), [])
+})
+
+test('unpriced items keep their scope without creating a zero charge or a whole-treatment total', () => {
+  const review = { item: 'Review', note: 'Once', cny: [200, 400] }
+  const product = { item: 'Product', note: 'Depends on eligibility', cny: null }
+  const stay = { item: 'Stay', note: 'Ask about admission', cny: null }
+  const testing = { item: 'Testing', note: 'Ask about admission', cny: null }
+  const lines = [stay, review, product, testing]
+  const { priced, separate } = chargeLines(lines)
+  assert.deepEqual(priced, [review])
+  assert.deepEqual(sum(priced), [200, 400])
+  assert.equal(sum(lines), null)
+  assert.deepEqual(medicalShares(lines, 'en'), [])
+  assert.deepEqual(separate, [
+    { names: ['Stay', 'Testing'], note: stay.note },
+    { names: ['Product'], note: product.note },
+  ])
+  assert.deepEqual(chargeLines([review]).separate, [])
+  assert.deepEqual(chargeLines([product]).priced, [])
+  assert.deepEqual(chargeLines([]), { priced: [], separate: [] })
 })
 
 test('ties keep the order of the report and range sizes use midpoints', () => {

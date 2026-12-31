@@ -21,6 +21,7 @@ export type AningReport = {
   alert?: string
   budget: {
     disease: string
+    enquiryOnly?: boolean
     scoreBasis?: {
       version: 2 | 3 | 4
       detail?: Record<string, Record<string, number>>
@@ -105,6 +106,8 @@ export type AningReport = {
       outcome: string
       experience: string
       priceComparable?: boolean
+      accessExample?: { site: string; arrangement: string; preparation: string }
+      visitQuote?: { facility: string; scope: 'consultation' | 'surgicalPlan' | 'initialAssessment'; from?: boolean }
       scores: Array<number | null>
     }>
     waitSummary?: string

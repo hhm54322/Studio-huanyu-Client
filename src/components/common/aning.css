@@ -334,6 +334,25 @@
   padding: 0;
   border: none;
 }
+.aning .partial-total,
+.aning .partial-amount {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.aning .partial-amount {
+  text-align: center;
+  line-height: 1;
+}
+.aning .partial-amount strong {
+  font-size: 24px;
+  font-weight: 600;
+  color: #13202a;
+}
+.aning .partial-amount span {
+  font-size: 14px;
+  color: #9ca3af;
+}
 .aning .ringArea svg {
   width: min(100%, 288px);
   justify-self: center;
@@ -535,6 +554,19 @@
   padding: 3px 10px;
   background: #f1f5f9;
   color: #0f2e4e;
+}
+.aning .hospital h3 small {
+  max-width: 100%;
+  vertical-align: middle;
+  margin-inline-start: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.aning .hospital h3 small.focus {
+  padding-inline: 10px;
 }
 .aning .hospital .metric b {
   display: block;
@@ -973,6 +1005,17 @@
 .aning #world th:first-child {
   min-width: 82px;
 }
+.aning #world th:nth-child(3),
+.aning #world .market-price {
+  min-width: 134px;
+}
+.aning #world .market-price :is(b, small) {
+  white-space: nowrap;
+}
+.aning #world td:nth-child(2) small {
+  margin-top: 4px;
+  line-height: 1.4;
+}
 .aning .coverage th:first-child {
   min-width: 84px;
 }
@@ -1360,6 +1403,7 @@
 .aning #upgrade .card p b {
   font-weight: 500;
 }
+.aning .partial-total .note,
 .aning .parts p.note {
   font-size: 12px;
   line-height: 20px;
@@ -1652,6 +1696,52 @@
   line-height: 1.55;
   font-weight: 400;
   vertical-align: top;
+}
+@media (max-width: 700px) {
+  /* Keep the service and its full price in view before patients scroll
+     horizontally to read the three clinical columns. */
+  .aning #world table {
+    table-layout: fixed;
+    min-width: 0;
+    width: calc(100% + 492px);
+  }
+  .aning #world :is(th, td) {
+    padding: 10px 6px;
+    overflow-wrap: anywhere;
+  }
+  .aning #world th:first-child {
+    min-width: 0;
+    width: 86px;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .aning:lang(zh) #world th:first-child {
+    width: 56px;
+  }
+  .aning #world th:nth-child(3),
+  .aning #world .market-price {
+    min-width: 0;
+    width: 122px;
+  }
+  .aning #world .market-price :is(b, small) {
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+  .aning #world thead th:nth-child(n+4) {
+    width: 164px;
+  }
+  .aning .coverage table.pair {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .aning .coverage table.pair th:first-child {
+    width: 20%;
+  }
+  .aning .coverage .unscored table.pair :is(th, td) {
+    padding: 10px 6px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }
 .aning .coverage .unscored thead small {
   display: block;

@@ -73,7 +73,7 @@ function breaks(root: HTMLElement, limit: number) {
   }
   root
     .querySelectorAll(
-      'svg,img,tr,.card,.panel,.hospital,.question,.wait,.locked-entry,.cover,.packages,.bars,.info,.offer,.metrics,.overview,.upgrade-actions,.upgrade-actions > *,button',
+      'svg,img,tr,.card,.panel,.hospital,.question,.wait,.locked-entry,.cover,.packages,.bars,.info,.offer,.metrics,.partial-total,.overview,.upgrade-actions,.upgrade-actions > *,button',
     )
     .forEach((el) => add(el.getBoundingClientRect()))
   // Smaller units remain indivisible even when the enclosing preview
@@ -83,7 +83,7 @@ function breaks(root: HTMLElement, limit: number) {
     if (b.bottom > a.top && b.bottom - a.top <= limit * 0.4)
       lines.push([Math.floor(a.top - top), Math.ceil(b.bottom - top)])
   }
-  for (const item of root.querySelectorAll('.specialist li, .question, .fit, .info p')) keep(item)
+  for (const item of root.querySelectorAll('.specialist li, .question, .fit, .info p, .timeline')) keep(item)
   const family = root.querySelector('#family')
   const disclosure = root.querySelector('.disclosure')
   if (family && disclosure) keep(family, disclosure)
@@ -132,6 +132,79 @@ function breaks(root: HTMLElement, limit: number) {
   return cuts
 }
 
+// SVG can round a flex/grid or inline-block label's width down by a
+// fraction of a pixel. A second line would then obscure the next row.
+// Record actual one-line runs, including labels next to decorative icons.
+// Only the serialized copy will suppress wrapping. Long text stays fluid.
+function markSingleLines(article: HTMLElement) {
+  const doc = article.ownerDocument
+  const range = doc.createRange()
+  const walker = doc.createTreeWalker(article, NodeFilter.SHOW_TEXT)
+  const labels = new Set<HTMLElement>()
+  while (walker.nextNode()) {
+    const text = walker.currentNode
+    const label = text.parentElement
+    // Table cells share intrinsic column widths. Suppressing wrapping even
+    // in a single cell redistributes the entire table in the SVG renderer.
+    if (text.textContent?.trim() && label && !label.closest('svg,table')) labels.add(label)
+  }
+  for (const label of labels) {
+    range.selectNodeContents(label)
+    const boxes = Array.from(range.getClientRects()).filter(rect => rect.width && rect.height)
+    // A small suffix, icon and larger number can share a baseline. Adjacent
+    // lines can overlap at the edges, so test the middle of the shortest run.
+    if (!boxes.length) continue
+    const smallest = boxes.reduce((a, b) => a.height < b.height ? a : b)
+    const y = smallest.top + smallest.height / 2
+    label.toggleAttribute('data-pdf-single-line', boxes.every(r => r.top < y && r.bottom > y))
+  }
+}
+
+// Table layout in an SVG image may round a word differently and add a
+// line to a row after pagination. Preserve the measured column widths and
+// wrap points in the detached SVG, including cells split across pages.
+function preserveTableLines(article: HTMLElement, svg: SVGElement) {
+  const source = article.querySelectorAll('table')
+  const range = article.ownerDocument.createRange()
+  svg.querySelectorAll('table').forEach((table, index) => {
+    const original = source[index]
+    if (!original) return
+    table.style.tableLayout = 'fixed'
+    const from = original.ownerDocument.createTreeWalker(original, NodeFilter.SHOW_TEXT)
+    const to = table.ownerDocument.createTreeWalker(table, NodeFilter.SHOW_TEXT)
+    while (from.nextNode() && to.nextNode()) {
+      const node = from.currentNode as Text
+      const copy = to.currentNode as Text
+      const cell = copy.parentElement
+      if (!cell || !node.data.trim() || node.data !== copy.data) continue
+      range.selectNodeContents(node)
+      const boxes = Array.from(range.getClientRects()).filter(r => r.height && r.width)
+      if (!boxes.length) continue
+      // CSS normal collapses indentation and line feeds before layout.
+      const collapse = (s: string) => s.replace(/[ \t\r\n\f]+/g, ' ')
+      const parts: string[] = []
+      let start = 0, bottom = boxes[0]!.bottom
+      for (const box of boxes) {
+        // Some scripts produce several text runs on the same baseline.
+        if (box.bottom <= bottom + box.height / 2) continue
+        let low = start + 1, high = node.length
+        while (low < high) {
+          const mid = (low + high) >>> 1
+          range.setEnd(node, mid)
+          if (range.getBoundingClientRect().bottom > bottom + box.height / 2) high = mid
+          else low = mid + 1
+        }
+        parts.push(collapse(node.data.slice(start, low - 1)).trimEnd())
+        start = low - 1
+        bottom = box.bottom
+      }
+      parts.push(collapse(node.data.slice(start)))
+      copy.data = parts.join('\n')
+      cell.style.whiteSpace = 'pre'
+    }
+  })
+}
+
 async function snapshot(article: HTMLElement) {
   const doc = article.ownerDocument
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -139,11 +212,15 @@ async function snapshot(article: HTMLElement) {
     if (!width) throw new Error('Empty report')
     const limit = Math.floor(width * 1.4)
     const cuts = breaks(article, limit)
+    markSingleLines(article)
     const svg = await domToForeignObjectSvg(article, {
       font: false,
       style: { margin: '0' },
       backgroundColor: '#f8fafc',
     })
+    preserveTableLines(article, svg)
+    for (const label of svg.querySelectorAll<HTMLElement>('[data-pdf-single-line]'))
+      label.style.whiteSpace = 'nowrap'
     await doc.fonts.ready
     // A late reflow can change a row boundary without changing the total
     // height. Recompute all cuts, including the bottom of the disclosure.
@@ -173,15 +250,20 @@ export async function reportPdf(root: HTMLElement) {
       const start = cuts[i - 1]!,
         h = cuts[i]! - start
       canvas.height = h * scale
-      svg.setAttribute('viewBox', '0 ' + start + ' ' + width + ' ' + h)
-      svg.setAttribute('width', String(canvas.width))
-      svg.setAttribute('height', String(canvas.height))
+      // In WebKit a scaled or translated SVG viewBox can leave positioned
+      // HTML at document coordinates on every page. Move the entire HTML
+      // viewport together, then scale only the canvas.
+      foreign.setAttribute('y', String(-start))
+      svg.setAttribute('viewBox', '0 0 ' + width + ' ' + h)
+      svg.setAttribute('width', String(width))
+      svg.setAttribute('height', String(h))
       const img = new Image()
       img.src =
         'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg))
       await img.decode()
       ctx.fillStyle = '#f8fafc'
       ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.scale(scale, scale)
       ctx.drawImage(img, 0, 0)
       const png = await new Promise<Blob>((resolve, reject) =>
         canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Failed to render report')))),

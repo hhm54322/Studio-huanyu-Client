@@ -6,6 +6,23 @@ export function assessmentScope(budget: { standard: string; medical: { item: str
   return budget.medical.length === 1 ? budget.medical[0]!.item : budget.standard
 }
 
+// An absent price is neither a free service nor an amount to include in a
+// subtotal. Keep each explanation with the line(s) to which it belongs.
+export function chargeLines<T extends { item: string; cny: Range; note: string }>(items: T[]) {
+  const priced: T[] = []
+  const separate = new Map<string, string[]>()
+  for (const item of items) {
+    if (item.cny) priced.push(item)
+    else {
+      const note = item.note.replace(/https?:\/\/\S+/gi, '').trim()
+      const names = separate.get(note) ?? []
+      names.push(item.item)
+      separate.set(note, names)
+    }
+  }
+  return { priced, separate: Array.from(separate, ([note, names]) => ({ note, names })) }
+}
+
 export function sum(items: { cny: Range }[]): Range {
   if (!items.length || items.some((row) => !row.cny)) return null
   return items.reduce<[number, number]>(
