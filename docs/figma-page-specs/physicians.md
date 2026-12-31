@@ -161,3 +161,8 @@ All 177 doctor details use the new document source, including known doctors; old
 ## 2026-12-01 手机布局复测
 
 - 中国医生列表在 701–900px 使用两列流式卡片，科室筛选及外语长名可正常查看。源节点 `1689:4814` 对比见 `artifacts/mobile-audit-20261201/source-physicians.json`；本地状态复测见 `artifacts/mobile-audit-20261201/verify-states-final/`。
+
+
+### 2026-12-30 医生单位
+
+列表模板 1741:5840 的机构名称沿用原列宽，行高 18px，随实际名称换行。按科室筛选、档案标签及窄屏入口保留。[源文件和回归记录](site-i18n.md#2026-12-30-逐页内容和交互复核)。

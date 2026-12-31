@@ -45,7 +45,7 @@ const cards = [
       <p :data-figma-node="instruction.id">{{ tx(instruction.text) }}</p>
     </header>
     <div class="home-care__cards" data-figma-node="4930:4484">
-      <article v-for="card in cards" :key="card.id" class="home-care__card"
+      <article v-for="card in cards" :key="card.id" class="home-care__card" :class="{ 'is-open': activeCard === card.id }"
         :data-figma-node="card.id" :data-figma-expanded-node="card.detail.id" data-home-outline>
         <div class="home-care__summary">
           <div class="home-care__image" :style="card.imageStyle" :data-figma-node="card.image.id" aria-hidden="true" />
@@ -168,4 +168,22 @@ const cards = [
 .home-care__card, .home-care__summary, .home-care__copy { display: flex; flex-direction: column; }
 .home-care__image { flex: none; }
 .home-care__summary, .home-care__copy, .home-care__copy p { flex: 1 0 auto; }
+/* The summary shares one grid track. Only the active card occupies
+   the details track, so a neighbour never inherits its open height. */
+@supports (grid-template-rows: subgrid) {
+  .home-care__cards { row-gap: 0; }
+  .home-care__card { display: grid; grid-template-rows: subgrid; grid-row: 1; }
+  .home-care__card.is-open { grid-row: 1 / span 2; }
+  .home-care__card:not(.is-open) > .accordion-panel-motion { position: absolute; inset-inline: 0; top: 100%; }
+  @media (max-width: 900px) {
+    .home-care__card:nth-child(3) { grid-row: 3; margin-top: 16px; }
+    .home-care__card:nth-child(3).is-open { grid-row: 3 / span 2; }
+  }
+  @media (max-width: 700px) {
+    .home-care__card:nth-child(n) { grid-row: auto; display: flex; margin-top: 16px; }
+  }
+}
+@supports not (grid-template-rows: subgrid) {
+  .home-care__cards:has(.is-open) { align-items: start; }
+}
 </style>

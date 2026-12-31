@@ -16,8 +16,8 @@ async function inject(page,language){
  if(!stress)return
  const word=language==='pt'?'Atendimento médico':'Medical services'
  const copy=Object.fromEntries(Object.entries(source).filter(([,v])=>/[\u3400-\u9fff]/.test(v)).map(([k,v])=>[k,word.repeat(Math.max(1,Math.ceil(v.length/9))).replaceAll(word,word+' ').trim()+' '+[...v.matchAll(/\{\w+\}/g)].map(m=>m[0]).join(' ')]))
- await page.evaluate(async({copy,language})=>{const {default:i}=await import('/src/i18n/index.ts');const {useAppStore}=await import('/src/stores/app.ts');i.global.mergeLocaleMessage(language,{siteCopy:copy});await useAppStore().setLocale('zh')},{copy,language})
- await page.evaluate(async language=>{const {useAppStore}=await import('/src/stores/app.ts');await useAppStore().setLocale(language)},language)
+ await page.evaluate(async({copy,language})=>{const {default:i}=await import('/src/i18n/index.ts');const {useAppStore}=await import('/src/stores/app.ts');i.global.mergeLocaleMessage(language,{siteCopy:copy});await useAppStore().selectLocale('zh')},{copy,language})
+ await page.evaluate(async language=>{const {useAppStore}=await import('/src/stores/app.ts');await useAppStore().selectLocale(language)},language)
 }
 async function scan(page,{canvas=true}={}){return page.evaluate(async({canvas})=>{
  const outside=[],clipped=[],han=[]

@@ -305,6 +305,13 @@ function updateKeyboardFocus(event: FocusEvent) {
     padding-bottom: 160px;
   }
 }
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 901px) {
+    .about-reviews__cards { grid-template-rows: auto 1fr auto; row-gap: 0; }
+    .about-reviews article { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
+    .about-reviews footer { align-items: flex-start; }
+  }
+}
 @media (max-width: 900px) {
   .about-reviews {
     padding: 44px 20px 108px;

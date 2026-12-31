@@ -211,7 +211,7 @@
     "selectRegion": "Please select countries/regions for comparison",
     "basicInfo": "Please fill in your basic information",
     "basicInfoHint": "Fields marked with * are required",
-    "fullName": "Full Name (Pinyin/English)",
+    "fullName": "Name (Pinyin/English)",
     "fullNamePlaceholder": "Enter your name in Pinyin or English",
     "gender": "Gender",
     "genderMale": "Male",

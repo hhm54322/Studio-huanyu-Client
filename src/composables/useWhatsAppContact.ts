@@ -65,6 +65,7 @@ export function providePatientContact() {
       src: context.page === implantLandingRouteName ? 'landing' : 'site',
       page: context.page, entry, lang: context.locale, channel: acquisition?.channel || 'unknown',
     })
+    if (context.country) query.set('country', context.country)
     if (context.contactPath) query.set('contact_path', context.contactPath)
     if (acquisition?.landing) query.set('landing', acquisition.landing)
     for (const key of ['utm_source','utm_medium','utm_campaign'] as const) {

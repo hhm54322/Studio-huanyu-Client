@@ -6,10 +6,18 @@ import { htmlLanguages, pageSeo } from '../src/seo/metadata'
 // Standalone file for a real HTTP 404. No analytics, session or patient query is replayed.
 export function notFoundHtml(lang: PatientLocale) {
   const text = (key: Parameters<typeof infoText>[1]) => infoText(lang, key)
-  const links = ['/', '/steps','/insurance','/about','/contact'].map(path => {
-    const title = pageSeo(path, lang).title.split(' | ')[0]!.replaceAll('&','&amp;')
-    return '<a href="' + patientDirectory(path, lang) + '">' + (path === '/' ? text('home') : title) + '</a>'
-  })
+  const paths = ['/', '/steps', '/insurance', '/about', '/contact']
+  const copy = Object.fromEntries(patientLanguages.map(({ code }) => [code, {
+    lang: htmlLanguages[code],
+    title: infoText(code, 'notFound'),
+    missing: infoText(code, 'missing'),
+    links: paths.map(path => ({
+      url: patientDirectory(path, code),
+      title: path === '/' ? infoText(code, 'home') : pageSeo(path, code).title.split(' | ')[0]!,
+    })),
+  }]))
+  const links = copy[lang]!.links.map(({url, title}, index) =>
+    '<a data-page="' + index + '" href="' + url + '">' + title.replaceAll('&','&amp;') + '</a>')
   const options = patientLanguages.map(item => '<a lang="' + item.code + '" href="/' + item.code + '/404">' + item.label + '</a>')
   return `<!doctype html><html lang="${htmlLanguages[lang]}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -28,9 +36,25 @@ ${links[0]}<a href="/go/wa?src=site&amp;entry=not-found&amp;page=not-found&amp;l
 <script>
   // Switch the error page itself, without copying private query parameters.
   const path = location.pathname.replace(/^\\/(?:zh|en|ms|id|pt)(?=\\/|$)/i,'')
+  const copy = ${JSON.stringify(copy).replaceAll('<', '\\u003c')}
   for (const link of document.querySelectorAll('nav a[lang]')) {
     link.pathname = '/' + link.lang + path
-    link.addEventListener('click', () => {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return
+      const page = copy[link.lang]
+      history.replaceState(null, '', link.pathname)
+      event.preventDefault()
+      document.documentElement.lang = page.lang
+      document.title = '404 · ' + page.title + ' | Univadoc'
+      document.querySelector('h1').textContent = page.title
+      document.querySelector('main p').textContent = page.missing
+      document.querySelector('header > a').href = page.links[0].url
+      for (const anchor of document.querySelectorAll('a[data-page]')) {
+        const item = page.links[anchor.dataset.page]
+        anchor.textContent = item.title
+        anchor.href = item.url
+      }
+      document.querySelector('main a:last-child').search = '?src=site&entry=not-found&page=not-found&lang=' + link.lang
       try { localStorage.setItem('${patientLocalePreferenceKey}', link.lang) } catch {}
       const domain = location.hostname === 'www.univadoc.com' ? '; Domain=univadoc.com' : ''
       const secure = location.protocol === 'https:' ? '; Secure' : ''

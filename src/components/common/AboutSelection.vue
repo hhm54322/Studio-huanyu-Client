@@ -193,9 +193,7 @@ function hoverTopic(event: PointerEvent, topic: string) {
   line-height: 24px;
 }
 .about-selection__column:not(.is-open) header p {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
   opacity: .7;
 }
 .about-selection__cards {

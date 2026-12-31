@@ -73,7 +73,7 @@ const routes: Record<string, string> = {
   首页: '/', 为什么选择中国: '/why-china', 信任与常见问题: '/trust', 医疗服务: '/diseases-technologies', 疾病中心: '/diseases-technologies',
   牙科: '/dental', 中国医院: '/hospitals', 患者案例: '/cases', 保险指南: '/insurance', 关于我们: '/about', 费用对比: '/cost',
   报告体验: '/report', 就医步骤: '/steps', 'contact@huanyuyunyi.com': publicContacts.emailHref,
-  '+86 400-888-XXXX': 'tel:+864008886688', WhatsApp: publicContacts.whatsappHref,
+  '+86 400-888-XXXX': publicContacts.phoneHref, WhatsApp: publicContacts.whatsappHref,
 }
 function registerDentalActions(sources: { root: SourceNode }[]) {
 for (const source of sources) {

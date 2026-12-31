@@ -917,14 +917,14 @@ onBeforeUnmount(() => {
 .case-card__body dd { display: inline; }
 .case-summary { position: relative; background: #1e3a5f; }
 .case-summary::before { position: absolute; inset: 0; content: ''; background: url('/images/figma/case-source/node-190-5402.webp') center/cover no-repeat; opacity: .5; }
-.case-summary > .hy-container { position: relative; display: grid; width: min(1216px, calc(100% - 64px)) !important; height: 92px; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 24px; overflow: visible; clip-path: none; }
-.case-summary .summary-metric { height: 92px; padding: 0; border: 0; text-align: center; }
+.case-summary > .hy-container { position: relative; display: grid; width: min(1216px, calc(100% - 64px)) !important; height: auto; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 24px; overflow: visible; clip-path: none; }
+.case-summary .summary-metric { min-height: 92px; min-width: 0; padding: 0; border: 0; text-align: center; }
 .case-summary strong { display: block; height: 56px; color: #52e8ff; font: 700 56px/56px "SF Pro", -apple-system, sans-serif; letter-spacing: .352px; white-space: nowrap; }
-.case-summary span { height: 36px; margin: 0; padding-top: 16px; color: #fff; font: 400 14px/20px "SF Pro", -apple-system, "PingFang SC", sans-serif; letter-spacing: -.15px; white-space: nowrap; }
+.case-summary span { min-height: 36px; margin: 0; padding-top: 16px; color: #fff; font: 400 14px/20px "SF Pro", -apple-system, "PingFang SC", sans-serif; letter-spacing: -.15px; white-space: normal; text-wrap: balance; }
 .summary-divider { position: absolute; top: 11px; width: 1px; height: 70px; background: rgba(255,255,255,.1); }
-.summary-divider:nth-of-type(1) { left: 298px; }
-.summary-divider:nth-of-type(2) { right: 607px; }
-.summary-divider:nth-of-type(3) { right: 298px; }
+.summary-divider:nth-of-type(1) { left: calc(25% - 6px); }
+.summary-divider:nth-of-type(2) { left: 50%; }
+.summary-divider:nth-of-type(3) { right: calc(25% - 6px); }
 /* Translated labels must be allowed to size the controls in the compiled
    lazy-loaded page chunk. The source frame remains fixed for Chinese; these
    higher-specificity rules only apply to the non-Chinese presentation. */
@@ -989,6 +989,8 @@ onBeforeUnmount(() => {
   .case-filters { grid-template-columns: repeat(2,minmax(0,1fr)) 104px 106px; }
   .case-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .summary-divider { display: none; }
+  .case-summary { height: auto; }
+  .case-summary > .hy-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 650px) {
   .case-hero { height: 620px; }
@@ -1021,7 +1023,7 @@ onBeforeUnmount(() => {
   .case-grid article:hover, .case-match-button:hover, .case-filter-submit:hover { transform: none; }
 }
 /* Patient case revision: the content height follows the authored long cards. */
-@media (min-width: 701px) {
+@media (min-width: 651px) {
   .case-directory { height: auto; }
   .case-grid article { height: auto; min-height: 340px; }
   .case-grid header { width: auto; }
@@ -1032,7 +1034,24 @@ onBeforeUnmount(() => {
 .case-card__body { margin-top: 48px; }
 .case-card__body h3 { height: auto; padding-bottom: 0; font-size: 20px; line-height: 28px; }
 .case-card__body dl > div { overflow-wrap: anywhere; }
-.case-grid header { width: auto; }
+.case-grid header { width: auto; height: auto; min-height: 60px; align-items: flex-start; }
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 651px) {
+    .case-grid article {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+    .case-card__body {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+    .case-card__body dl { align-content: start; }
+  }
+}
 .case-grid header p { white-space: normal; }
 .case-identity { width:auto; flex:1; min-width:0; }
 .case-card__body dd strong { color:#1e3a5f; font-weight:500; }

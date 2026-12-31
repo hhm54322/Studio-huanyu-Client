@@ -136,8 +136,8 @@ async function main() {
       await page.goBack({ waitUntil: 'networkidle' })
       await page.waitForSelector('[data-toolkit-article="' + key + '"]')
       const links = {
-        'gh20260826@qq.com': 'mailto:gh20260826@qq.com',
-        '+86 400-888-XXXX': 'tel:+864008886688',
+        'univadoc@outlook.com': 'mailto:univadoc@outlook.com',
+        '+1 9157049725': 'tel:+19157049725',
         'WhatsApp': 'https://wa.me/639672862651',
       }
       checks.contactLinks = true

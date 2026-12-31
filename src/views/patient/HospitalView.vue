@@ -2,10 +2,8 @@
 import { useSiteCopy } from '@/i18n/siteCopy'
 import { useCompactLabel } from '@/i18n/compactLabels'
 const shortLabel = useCompactLabel()
-import { useRoute, useRouter } from 'vue-router'
 import { patientLanguages } from '@/i18n/languages'
 const { tx, localized } = useSiteCopy()
-const route=useRoute(), router=useRouter()
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import HospitalFigmaCanvas from '@/components/common/HospitalFigmaCanvas.vue'
@@ -148,7 +146,7 @@ function keydown(event:KeyboardEvent){
   if(menuOpen.value){menuOpen.value=false;page.value?.querySelector<HTMLElement>('[data-figma-node="1620:589"]')?.focus({preventScroll:true})}
   hospitalMenuOpen.value=false;languageOpen.value=false
 }
-async function changeLanguage(code:Locale){if(await app.selectLocale(code)){languageOpen.value=false;await router.replace({query:{...route.query,lang:code},hash:route.hash})}}
+async function changeLanguage(code: Locale) { if (await app.selectLocale(code)) languageOpen.value = false }
 function outside(event:MouseEvent){
   if(!(event.target as HTMLElement).closest('.hospital-languages,[data-figma-node="484:1582"]'))languageOpen.value=false
 }

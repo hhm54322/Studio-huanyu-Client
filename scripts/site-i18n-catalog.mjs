@@ -117,6 +117,10 @@ export function extract(check = false) {
   function add(raw, file, includeEnglish = false) {
     if (typeof raw !== 'string') return
     const original = normalize(raw)
+    // These two obsolete Figma examples are replaced in every language by
+    // siteEditorial. Extracting them would reintroduce a fake phone and an
+    // unconfirmed interval into the translation packs.
+    if (original === '如 +86 13800138000' || original === '每 12 个月【待核实】') return
     // The immutable handoff contains older prices and a price-free mobile
     // variant. HomeSourceNode always uses the live consultationCopy label.
     if (file.endsWith('.json') && /^预约专家面诊(?:\s*\$[\d,]+起)?$/.test(original)) return

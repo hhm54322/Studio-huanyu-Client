@@ -316,6 +316,21 @@ const mobileStyles = {
 @media (max-width: 700px) {
   .news-page:not(:lang(zh)) .news-categories button { padding-inline: 8px; }
 }
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 541px) {
+    .news-card {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+    .news-card__description {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+    .news-card__footer { align-self: end; }
+  }
+}
 .news-articles, .news-feature, .news-card__description { min-width: 0; }
 .news-card__description { grid-template-columns: minmax(0,1fr); }
 .news-card .news-tags { margin-top: auto; }

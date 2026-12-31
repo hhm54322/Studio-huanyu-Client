@@ -7,6 +7,7 @@ const props = defineProps<{
   actions?: Record<string, HomeSourceAction>; styles?: Record<string, string>; texts?: Record<string, string>
   attributes?: Record<string, Record<string, string | number | boolean>>; flowRoots?: string[]; hidden?: string[]
   tags?: Record<string, 'h1' | 'h2' | 'h3' | 'h4' | 'section' | 'article' | 'nav'>
+  heightGroups?: string[][]
   deferImages?: boolean
   animateHeight?: boolean
   nativeSticky?: boolean; stickyNodes?: Record<string, SourceSticky>
@@ -21,7 +22,7 @@ const baselines = computed(() => dentalDescendants(props.node).filter(node => no
 <template>
   <div class="dental-source-canvas" :class="{ 'dental-source-canvas--animated': animateHeight }" :style="{ height: `${renderHeight * scale}px` }">
     <div class="dental-source-canvas__inner" :style="{ width: `${node.width}px`, height: `${renderHeight}px`, transform: nativeSticky ? 'translateX(-50%)' : `translateX(-50%) scale(${scale})`, zoom:nativeSticky ? scale : undefined }">
-      <HomeSourceNode :node="root" root :actions="actions" :styles="styles" :texts="texts" :attributes="attributes" :tags="tags" :hidden="hidden" :flow-roots="flowRoots" :baseline-nodes="baselines" :baseline-scale="scale" :sticky-nodes="stickyNodes" :defer-images="deferImages" preserve-text-lines @layout="height=>{localizedHeight=height;emit('layout',height)}" @activate="(action, event) => emit('activate', action, event)">
+      <HomeSourceNode :node="root" root :height-groups="heightGroups" :actions="actions" :styles="styles" :texts="texts" :attributes="attributes" :tags="tags" :hidden="hidden" :flow-roots="flowRoots" :baseline-nodes="baselines" :baseline-scale="scale" :sticky-nodes="stickyNodes" :defer-images="deferImages" preserve-text-lines @layout="height=>{localizedHeight=height;emit('layout',height)}" @activate="(action, event) => emit('activate', action, event)">
         <template #after="data"><slot name="after" v-bind="data" /></template>
       </HomeSourceNode>
     </div>

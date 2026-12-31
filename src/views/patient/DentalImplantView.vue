@@ -66,6 +66,19 @@ const movingDiagrams = [3873, 3979, 3988, 4305, 4339, 4373].map(id)
 const motionDelays: Record<string, string> = { [id(3988)]: '-3s', [id(4339)]: '-2s', [id(4373)]: '-4s' }
 const motionAttributes: Record<string, Record<string, string>> = {}
 const motionStyles: Record<string, string> = {}
+// Match only corresponding tracks within a desktop row. Some review
+// quotes have shorter native boxes but the author line starts at the same Y.
+const desktopRows = [
+  [3896, 3923],
+  [4161, 4170, 4179, 4188, 4197], [4163, 4172, 4181, 4190, 4199],
+  [4418, 4428, 4438], [4448, 4458, 4468], [4478, 4488, 4498],
+  [4529, 4536, 4543, 4550], [4703, 4710, 4717], [4735, 4738], [4741, 4744], [4747, 4750],
+].map(row => row.map(id))
+const quoteStyles: Record<string, string> = {}
+for (const row of desktopRows) {
+  const height = Math.max(...row.map(key => node(key).height))
+  for (const key of row) if (node(key).height < height) quoteStyles[key] = `height:${height}px;`
+}
 const observedPhotos = new Set<HTMLElement>()
 for (const key of [...movingPhotos, ...movingDiagrams]) {
   const photo = node(key)
@@ -251,8 +264,8 @@ onBeforeUnmount(() => {
       <section :id="section.anchor" class="implant-page__section" :style="desktop && section.background ? { background: section.background } : undefined">
         <component :is="desktop ? DentalSourceCanvas : HomeSourceNode" :node="desktop ? section.desktop : section.mobile"
           :width="desktop ? width : undefined" :height="desktop ? section.desktop.height : undefined" :fluid="!desktop" :root="!desktop"
-          :actions="actions" :tags="headings" :hidden="hideNested" :texts="displayTexts" :attributes="motionAttributes"
-          :styles="desktop ? { ...motionStyles, [section.original.id]: 'background:transparent;', ...(locale !== 'zh' ? { [id(3537)]: 'color:#13202a;font-family:PingFang SC,sans-serif;font-size:56px;font-weight:600;line-height:72px;' } : {}) } : { ...mobileStyles, ...motionStyles }" :defer-images="section.original.y > 1000"
+          :height-groups="desktop ? desktopRows : undefined" :actions="actions" :tags="headings" :hidden="hideNested" :texts="displayTexts" :attributes="motionAttributes"
+          :styles="desktop ? { ...motionStyles, [section.original.id]: 'background:transparent;', ...(locale !== 'zh' ? { ...quoteStyles, [id(3537)]: 'color:#13202a;font-family:PingFang SC,sans-serif;font-size:56px;font-weight:600;line-height:72px;' } : {}) } : { ...mobileStyles, ...motionStyles }" :defer-images="section.original.y > 1000"
           @layout="syncPhotoVisibility" @activate="(name: string) => seek(name as Anchor | 'consultation')">
           <template #after="{ node: layer }">
             <ImplantAnimation v-if="layer.id === animationId" @complete="seek('allon')" />

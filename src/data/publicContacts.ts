@@ -3,12 +3,13 @@
 export const sourceContactEmail = 'contact@huanyuyunyi.com'
 export const legalName = '寰宇新辰生物科技有限公司'
 export const siteCopyright = `© ${legalName} / Univadoc`
-const email = 'gh20260826@qq.com'
-const instagram = 'lvanqi2468@gmail.com'
-const instagramHref = 'https://www.instagram.com/lvanqi2468?bqrl=MWc5OHRibHYxMHhvNg%3D%3D&utm_source=qr'
-const phone = '15855159472'
+const email = 'univadoc@outlook.com'
+const instagram = '@lvanqi2468'
+const instagramHref = 'https://www.instagram.com/lvanqi2468/'
+const phone = '+19157049725'
+const phoneDisplay = phone.slice(0, 2) + ' ' + phone.slice(2)
 const whatsappHref = '/go/wa'
-const facebook = 'https://www.facebook.com/share/19QEe4vFdQ/?mibextid=wwXIfr'
+const facebook = 'https://www.facebook.com/people/Uni-doctor-dental/61552709772014/'
 
 export const publicContacts = Object.freeze({
   email,
@@ -16,12 +17,14 @@ export const publicContacts = Object.freeze({
   instagram,
   instagramHref,
   phone,
-  phoneHref: `tel:+86${phone}`,
+  phoneDisplay,
+  phoneHref: `tel:${phone}`,
   whatsappHref,
   facebookHref: facebook,
   youtubeHref: '',
 })
 
 export function publicContactText(sourceText: string): string | undefined {
+  if (sourceText === '+86 400-888-XXXX') return publicContacts.phoneDisplay
   return sourceText === sourceContactEmail ? publicContacts.email : undefined
 }

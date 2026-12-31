@@ -91,7 +91,7 @@ for (const [id, href] of [
   ['1689:5412', '/diseases-technologies'], ['1689:5414', '/dental'], ['1689:5418', '/cases'], ['1689:5420', '/insurance'], ['1689:5422', '/about'],
   ['1732:5717', '/hospitals'], ['1732:5719', '/doctors'], ['1689:5333', '/diseases-technologies'], ['1689:5335', '/cost'], ['1689:5337', '/report'],
   ['1689:5341', '/steps'], ['1689:5347', '/cases'], ['1689:5349', '/insurance'], ['1689:5351', '/steps'], ['1689:5353', '/about'],
-  ['1689:5363', publicContacts.emailHref], ['1689:5368', 'tel:+864008886688'], ['1689:5373', publicContacts.whatsappHref],
+  ['1689:5363', publicContacts.emailHref], ['1689:5368', publicContacts.phoneHref], ['1689:5373', publicContacts.whatsappHref],
 ] as const) link(id, href)
 action('1689:5401', 'consultation', '问阿宁')
 action('1689:5425', 'language', '选择语言')
@@ -126,7 +126,9 @@ function cloneCard(template: SourceNode, record: PhysicianRecord): SourceNode {
   const copy = (node: SourceNode): SourceNode => {
     const result: SourceNode = { ...node, id: `${node.id}${suffix}`, children: node.children.map(copy) }
     if (node.type === 'TEXT') {
-      replaceText(result, textValues[node.id] ?? '', node.id === '1741:5842'
+      replaceText(result, textValues[node.id] ?? '', node.id === '1741:5840'
+        ? 'width:100%;height:auto;line-height:18px;white-space:normal;'
+        : node.id === '1741:5842'
         ? 'white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;'
         : 'width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;')
     }

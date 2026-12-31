@@ -1,13 +1,13 @@
-# Public patient contacts — 2026-12-17
+# Public patient contacts — 2026-12-30
 
 - Scope: user-authorized public contact copy and link override across patient pages. No layout redesign or report-generation change.
-- Company email: `gh20260826@qq.com`, native `mailto:` link (opens the configured email application; does not send automatically).
-- WhatsApp: display only WhatsApp or its icon, hide the account number, linked via `/go/wa`, opens a new tab with `noopener noreferrer`; both footer and desktop fixed CTA use the same account.
-- Facebook: `https://www.facebook.com/share/19QEe4vFdQ/?mibextid=wwXIfr`, opens a new tab with `noopener noreferrer`. The user confirmed that the share link's destination is intentional.
+- Company email: `univadoc@outlook.com`, native `mailto:` link (opens the configured email application; does not send automatically).
+- WhatsApp: display only WhatsApp or its icon, hide the account number, linked via `/go/wa`, opens a new tab with `noopener noreferrer`; the server selects an account by page and weight.
+- Facebook: `https://www.facebook.com/people/Uni-doctor-dental/61552709772014/`, opens a new tab with `noopener noreferrer`. The direct profile replaces the original share redirect.
 - Configuration: `src/data/publicContacts.ts`. The independent WhatsApp admin controls destination numbers. See the server docs/whatsapp-routing.md before deployment.
 - Immutable Figma source JSON/CSS/assets remain unchanged. `HomeSourceNode` replaces only the exact old public email text and appends the user-authorized Facebook contact beside the existing WhatsApp row; clinical/user content is unaffected.
 
-The initial Philippines WhatsApp account is independent of the unchanged China voice number. Both implant page languages display WhatsApp without the number.
+Voice calls use `+1 9157049725` via `tel:+19157049725`. Instagram links to `https://www.instagram.com/lvanqi2468/`. YouTube remains hidden until the business supplies its channel URL. Both implant page languages display WhatsApp without the number.
 
 ## Source connection and scope
 
@@ -64,3 +64,9 @@ Home email now binds the entire source list item instead of only its 16px icon. 
 - Patient contact entries now generate Chinese, English, Indonesian, Malay or Portuguese prefilled messages, carrying the public topic, locale, route, entry and campaign labels. Clinical notes, names, phone numbers and unfiltered URL data are excluded.
 - Language selectors use the same five-locale configuration. Longer labels use available width, bounded dropdowns and wrapping; the floating CTA can grow vertically. All five locales passed the desktop length/overflow checks.
 - This M02 implementation is locally verified and has not been published by this task. The public release above remains the last verified deployment. Implementation, source verification and test evidence: `docs/implementation/m02-contact-localization.md`.
+
+## 2026-12-30 患者站联系方式与分流复核
+
+本轮仅做本地验证，前面的发布记录保留作历史资料。当前四种公开语言均使用 univadoc@outlook.com 和 +1 9157049725。可点击的公开主页为 Instagram 和 Facebook，YouTube 官方地址尚缺，保持隐藏。静态入口和浏览器入口使用 /go/wa，后端依当前页面选择接待组。详见 Server 的 docs/whatsapp-routing.md。
+
+本轮设计源和截图记录见 site-i18n.md。artifacts/contact-b02-b04/public/verified.json 包含 128 个公开网址在桌面 1440 和手机模拟 390 的检查。public/widths.json 补充首页、联系、关于、Why China 和种植牙介绍页中英文 320、430、768。captures/result.json 记录本地拦截的点击目标，没有提交表单、发送消息或拨号。

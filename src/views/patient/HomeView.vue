@@ -20,6 +20,18 @@ import assistant from '../../../docs/figma-source/home/revision-2026-11-30/4930-
 import { useSiteCopy } from '@/i18n/siteCopy'
 import { infoText } from '@/i18n/patientInfo'
 const { locale } = useSiteCopy()
+// Keep directory names intact. Only the four compact homepage previews
+// use the hospital short forms, with the full name in the directory.
+const hospitalPreviews = computed(() => {
+  const labels = {
+    en: ['Fudan Cancer Center', 'PLA General Hospital', 'First Affiliated, SYSU', 'West China Hospital'],
+    id: ['Pusat Kanker Fudan', 'RS Umum PLA', 'RS Afiliasi Pertama SYSU', 'RS West China'],
+    ms: ['Pusat Kanser Fudan', 'Hospital Besar PLA', 'Hospital Pertama SYSU', 'Hospital West China'],
+  }
+  const code = locale.value
+  if (!(code === 'en' || code === 'id' || code === 'ms')) return
+  return Object.fromEntries([4690,4697,4704,4711].map((id,i) => [`4930:${id}`, labels[code][i]!]))
+})
 // Leave payment and extra-cost information in the cost section only.
 const journeyCopy = computed(() => ({
   '4930:3356': infoText(locale.value, 'reviewRecords'),
@@ -131,7 +143,7 @@ onBeforeUnmount(stopAnchorRestore)
 
 <template>
   <div ref="page" class="home-revision" data-figma-node="4930:2934" @wheel.passive="stopAnchorRestore" @touchstart.passive="stopAnchorRestore">
-    <MobileHome v-if="!wide" :key="locale" :dialog-open="selectedWhy !== null || selectedExpert !== null" @activate="activate" />
+    <MobileHome v-if="!wide" :dialog-open="selectedWhy !== null || selectedExpert !== null" @activate="activate" />
     <template v-else>
     <HomeRevisionHero @activate="activate" />
     <HomePatientStories id="patient-story" revised />
@@ -149,7 +161,7 @@ onBeforeUnmount(stopAnchorRestore)
       <HomeStrengthSection v-else-if="section.id === 4983" :id="section.anchor" />
       <HomePartnersSection v-else-if="section.id === 5023" />
       <HomeCareSection v-else-if="section.id === 4477" :id="section.anchor" />
-      <HomeRevisionSection v-else :id="section.anchor" :load="sourceForSection(section.id)" :height="section.height"
+      <HomeRevisionSection v-else :id="section.anchor" :load="sourceForSection(section.id)" :texts="section.id === 4677 ? hospitalPreviews : undefined" :height="section.height"
         :actions="homeRevisionActions" :attributes="homeRevisionAttributes" :tags="headings" @activate="activate">
         <template #after="{ node }">
           <img v-if="node.id === '4930:3643'" class="home-report-preview__image"

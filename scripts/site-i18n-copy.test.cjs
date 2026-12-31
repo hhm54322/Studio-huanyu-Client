@@ -181,7 +181,7 @@ test('public design text uses reviewed labels in all five patient locales', () =
     assert.doesNotMatch(tx('每 12 个月【待核实】', code), /待核实|verified/i)
     assert.match(tx('免费初筛 / 60💲书面评估 / 235💲视频面诊', code), /\$60.*\$235/)
   }
-  assert.equal(tx('语言：中文 / 英语 / 阿拉伯语', 'en'), 'Confirm language needs in advance')
+  assert.equal(tx('语言：中文 / 英语 / 阿拉伯语', 'en'), 'Confirm language first')
   const metrics = ['10k+ patient inquiries', '5+ countries', '20+ partner clinics', '80+ certified doctors']
   assert.deepEqual(metrics.map(label => tx(label, 'zh')), ['1万+ 患者咨询', '5+ 个国家', '20+ 合作诊所', '80+ 认证医生'])
   assert.deepEqual(metrics.map(label => tx(label, 'en')), metrics)

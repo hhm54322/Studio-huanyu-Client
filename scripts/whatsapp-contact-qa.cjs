@@ -13,9 +13,9 @@ const production = process.env.HUANYU_QA_PRODUCTION_URL || 'http://127.0.0.1:531
 // designs. Test every published patient route without bypassing that guard.
 const routes = ['/', '/why-china', '/trust', '/insurance', '/hospitals', '/doctors', '/cases', '/dental', '/diseases-technologies', '/steps', '/steps/toolkit-detail', '/about', '/report', '/professional-report']
 const pendingDesignRoutes = ['/equipment', '/visa']
-const email = 'gh20260826@qq.com'
+const email = 'univadoc@outlook.com'
 const whatsapp = 'https://wa.me/639672862651'
-const facebook = 'https://www.facebook.com/share/19QEe4vFdQ/?mibextid=wwXIfr'
+const facebook = 'https://www.facebook.com/people/Uni-doctor-dental/61552709772014/'
 
 async function fixed(page) {
   const contact = page.locator('.whatsapp-contact')

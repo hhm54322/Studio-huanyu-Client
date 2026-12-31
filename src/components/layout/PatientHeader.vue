@@ -122,7 +122,6 @@ async function switchLang(code: Locale) {
   const restoreFocus = header.value?.contains(document.activeElement)
   if (!await store.selectLocale(code)) return
   close()
-  await router.replace({ query: { ...route.query, lang: code }, hash: route.hash })
   if (restoreFocus) languageButton.value?.focus({ preventScroll: true })
 }
 function resize() {
@@ -157,7 +156,7 @@ onUnmounted(() => {
     <HomeFigmaSection v-if="!mobile" class="home-source-header" desktop-id="1523:75" :label="tx('主导航')"
       :actions="homeFigmaActions" :styles="{ '1523:75': 'background:transparent;' }" @activate="onHeaderAction" />
     <div v-else class="patient-mobile-header" :class="{ 'home-header': mobileHome }" :data-figma-node="landingMobile ? (locale === 'zh' ? '5393:90' : '5393:735') : mobileHome ? '5599:9374' : '1528:117'">
-      <button ref="languageButton" type="button" class="mobile-language-trigger" :data-figma-node="landingMobile ? (locale === 'zh' ? '5393:91' : '5393:736') : undefined" :aria-label="tx('选择语言')" :aria-expanded="open === 'language'" aria-controls="patient-mobile-language" @click="toggle('language', $event)">
+      <button ref="languageButton" @pointerdown="store.warmLanguages" @focus="store.warmLanguages" type="button" class="mobile-language-trigger" :data-figma-node="landingMobile ? (locale === 'zh' ? '5393:91' : '5393:736') : undefined" :aria-label="tx('选择语言')" :aria-expanded="open === 'language'" aria-controls="patient-mobile-language" @click="toggle('language', $event)">
         <span class="mobile-language-chip">
           <span aria-hidden="true">{{ selectedLanguage.flag }}</span>{{ selectedLanguage.short }}
           <svg viewBox="-1 -1 10 6" aria-hidden="true"><path d="M8.4243.4243C8.6586.1899 8.6586-.1899 8.4243-.4243 8.1899-.6586 7.8101-.6586 7.5757-.4243L8 0ZM.4243-.4243C.1899-.6586-.1899-.6586-.4243-.4243-.6586-.1899-.6586.1899-.4243.4243L0 0ZM8 0 7.5757-.4243 3.9293 3.2222 4.3536 3.6464 4.7778 4.0707 8.4243.4243ZM3.6464 3.6464 4.0707 3.2222.4243-.4243 0 0-.4243.4243 3.2222 4.0707ZM4.3536 3.6464 3.9293 3.2222C3.9683 3.1831 4.0317 3.1831 4.0707 3.2222L3.6464 3.6464 3.2222 4.0707C3.6518 4.5003 4.3482 4.5003 4.7778 4.0707Z" fill="currentColor" /></svg>

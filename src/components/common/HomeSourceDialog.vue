@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useSiteCopy } from '@/i18n/siteCopy'
-const { tx } = useSiteCopy()
+const { tx, localized } = useSiteCopy()
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import HomeSourceNode, { type HomeSourceAction, type HomeSourceNodeData } from './HomeSourceNode.vue'
@@ -59,6 +59,9 @@ const titleId = computed(()=>mobile.value?props.mobileTitle:props.desktopTitle)
 const fixedRoots=['1541:1074','1541:1170']
 const attributes = computed<Record<string, Record<string, string | number | boolean>>>(()=>{
   const result:Record<string, Record<string, string | number | boolean>> = {[titleId.value]:{id:'home-source-dialog-title'}}
+  if(mobile.value && props.mobilePanel === '1541:1050') {
+    result['1541:1074'] = { tabindex:0, role:'region', 'aria-label':tx('常见治疗项目的中外费用对比：') }
+  }
   if(props.scrollNode) result[props.scrollNode]={tabindex:0,'aria-label':'治疗全流程，向下滚动查看'}
   return result
 })
@@ -75,7 +78,30 @@ const nodeStyles = computed(()=>{
     for(const [index,id] of mobilePhotoDots.entries()) result[id]=`background:${index===photoIndex.value?'#DD6B20':'rgba(255,255,255,.45)'};cursor:pointer;`
   }
   for(const id of fixedRoots) result[id]='overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;'
-  if(!mobile.value) return result
+  if (mobile.value && props.mobilePanel === '1541:1050') {
+    result['1541:1074'] += 'width:100%!important;max-width:100%;'
+    result['1541:1076'] = 'width:482px!important;'
+    result['1541:1138'] = 'pointer-events:none;'
+    // The first two rows in the mobile export have a 100px last column.
+    // Match the 120px columns of the remaining rows, including the divider.
+    if (!localized.value) {
+      for (const row of [1078, 1088]) {
+        result['1541:' + row] = 'width:480px;'
+        result['1541:' + (row + 3)] = 'width:360px;'
+        result['1541:' + (row + 8)] = 'width:120px;'
+      }
+      result['1541:1129'] = 'height:59px;'
+      result['1541:1130'] = 'top:12px;'
+    }
+  }
+  if(!mobile.value) {
+    // These labels hug their text against the left edge of the source
+    // heading. Widening their boxes must not centre the translated copy.
+    if(props.desktopPanel==='143:4223') {
+      for(const id of ['143:4248','143:4250','143:4237','143:4245']) result[id]='text-align:left;'
+    }
+    return result
+  }
   function visit(item:HomeSourceNodeData,parent?:HomeSourceNodeData,fixed=false){
     if(fixed) return
     if(fixedRoots.includes(item.id)) {

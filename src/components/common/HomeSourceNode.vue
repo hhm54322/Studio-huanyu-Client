@@ -41,6 +41,7 @@ export interface SourceSticky { top: number; boundaryHeight?: string; zIndex: nu
 const props = defineProps<{
   node: HomeSourceNodeData; root?: boolean; fluid?: boolean
   actions?: Record<string, HomeSourceAction>
+  heightGroups?: string[][]
   texts?: Record<string, string>
   styles?: Record<string, string>
   hidden?: string[]
@@ -77,9 +78,8 @@ const entryLabel = computed(() => ['Link','List Item','Button'].includes(props.n
 const preservePendingEntries = computed(() => props.preservePendingEntries || props.node.name === 'Footer')
 const unavailableEntry = computed(() => !preservePendingEntries.value && (['pending','destination-pending'].includes(props.actions?.[props.node.id]?.action || '')
   || unavailablePatientHref(props.actions?.[props.node.id]?.href)
-  || props.actions?.[props.node.id]?.href?.startsWith('tel:+86400')
   || !props.actions?.[props.node.id]?.href && props.attributes?.[props.node.id]?.['aria-disabled'] === true
-  || ['长寿医学','会员中心','隐私政策','服务条款','扫码加微信','签证办理','+86 400-888-XXXX'].includes(entryLabel.value)
+  || ['长寿医学','会员中心','隐私政策','服务条款','扫码加微信','签证办理'].includes(entryLabel.value)
   || props.node.children.some(child=>child.text==='隐私政策') && props.node.children.every(child=>['隐私政策','服务条款','|'].includes(child.text))))
 const control = computed(() => props.actions?.[props.node.id])
 const { tx, tf, localized } = useSiteCopy()
@@ -117,12 +117,12 @@ const fontRevision=ref(0)
 // Sticky transforms and carousel opacity change during scrolling. They do not
 // change text geometry and must not remeasure an entire source page each frame.
 const localeStyleKey=computed(()=>JSON.stringify(Object.fromEntries(Object.entries(props.styles||{}).flatMap(([id,css])=>{
-  const geometry=css.split(';').filter(rule=>/^\s*(?:left|top|(?:min-|max-)?width|(?:min-|max-)?height|display|overflow(?:-[xy])?|font(?:-[\w-]+)?|line-height|letter-spacing|-webkit-line-clamp)\s*:/.test(rule)).join(';')
+  const geometry=css.split(';').filter(rule=>/^\s*(?:left|top|(?:min-|max-)?width|(?:min-|max-)?height|display|overflow(?:-[xy])?|font(?:-[\w-]+)?|line-height|letter-spacing|white-space|-webkit-line-clamp)\s*:/.test(rule)).join(';')
   return geometry?[[id,geometry]]:[]
 }))))
 const localeLayout = ownsLocaleLayout ? computed(() => {
   void fontRevision.value
-  return localized.value && !props.preserveGeometry ? sourceLocaleLayout(props.node, text=>sourceBrandCopy(text)?text:tx(sourceCopy(text)??text), {texts:props.texts,hidden:props.hidden,styles:JSON.parse(localeStyleKey.value)}) : {styles:{},height:props.node.height}
+  return localized.value && !props.preserveGeometry ? sourceLocaleLayout(props.node, text=>sourceBrandCopy(text)?text:tx(sourceCopy(text)??text), {heightGroups:props.heightGroups,texts:props.texts,hidden:props.hidden,styles:JSON.parse(localeStyleKey.value)}) : {styles:{},height:props.node.height}
 }) : parentLocaleLayout!
 if(ownsLocaleLayout) {
   provide(SOURCE_LOCALE_LAYOUT,localeLayout)

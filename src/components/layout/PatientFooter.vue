@@ -47,7 +47,7 @@ const implantLabels = { zh:'种植牙', en:'Dental Implants', id:'Implan Gigi', 
         <h3 data-figma-node="4930:5280"><RouterLink to="/contact">{{ infoText(locale,"contact") }}</RouterLink></h3>
         <div class="footer-contact-links" data-figma-node="4930:5281">
           <a :href="publicContacts.emailHref" data-figma-node="4930:5282"><img :src="contactIcons[0]" alt="" data-figma-node="4930:5283" />{{ publicContacts.email }}</a>
-          <a :href="publicContacts.phoneHref" data-figma-node="4930:5288"><img :src="contactIcons[1]" alt="" data-figma-node="4930:5289" />+86 {{ publicContacts.phone }}</a>
+          <a :href="publicContacts.phoneHref" data-figma-node="4930:5288"><img :src="contactIcons[1]" alt="" data-figma-node="4930:5289" />{{ publicContacts.phoneDisplay }}</a>
           <a :href="whatsappHref" data-figma-node="4930:5300" data-contact-entry="footer-shared" target="_blank" rel="noopener noreferrer"><img :src="contactIcons[2]" alt="" data-figma-node="4930:5301" />WhatsApp</a>
         </div>
         <div class="footer-social" data-figma-node="4930:5318">

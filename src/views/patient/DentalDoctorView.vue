@@ -71,7 +71,7 @@ const composition = computed(() => {
     for (const wrapper of identity.children) resize(wrapper,{x:0,width:240})
     resize(name,{x:0,width:240});resize(title,{x:0,width:240})
     name.css += ';text-align:center;'
-    if (width.value <= dentalCompactWidth) {
+    if (width.value <= dentalCompactWidth || (!localized.value && doctor.value.title.length * 14 > 240)) {
       const titleRow = identity.children.find(wrapper => wrapper.children.some(child => child.id === title.id))!
       resize(titleRow, { height:32 })
       resize(title, { height:32 })
@@ -225,7 +225,7 @@ async function keydown(event: KeyboardEvent) {
   event.preventDefault();await activate(`tab:${dentalDoctorTabs[next]}`);await nextTick()
   rootElement.value?.querySelector<HTMLElement>(`#dental-doctor-tab-${next}`)?.focus({preventScroll:true})
 }
-watch(() => [route.params.slug,activeTab.value], () => {
+watch([() => route.params.slug, activeTab], () => {
   if (!dentalPhysicians.some(item => item.slug === route.params.slug)) { void router.replace('/dental');return }
   institution.value=false;void loadTab()
 }, {immediate:true})

@@ -94,7 +94,7 @@ function watchFooterAnchor() {
   scheduleFooterMeasure()
 }
 usePatientMotion(shell)
-watch(() => route.fullPath, () => { sourceFooterOverlap.value = 0; void nextTick(watchFooterAnchor) })
+watch(() => route.path, () => { sourceFooterOverlap.value = 0; void nextTick(watchFooterAnchor) })
 onMounted(() => {
   window.addEventListener('resize', updateHomeViewport, { passive: true })
   contactObserver = new IntersectionObserver(entries => {
@@ -158,7 +158,14 @@ onBeforeUnmount(() => {
    and dialogs reuse these faces instead of repeating their @font-face rules.
    Keep this in the patient shell so hospital administration is unaffected. */
 @import url('/fonts/home-source-fonts.css');
-.patient-language-error { position:fixed; top:80px; left:50%; transform:translateX(-50%); z-index:10000; max-width:calc(100vw - 32px); padding:12px 20px; border-radius:8px; color:#fff; background:#1e3a5f; }
+/* Do not interpolate translated layout, even on browsers that apply the
+   reduced-motion fallback duration to properties with no authored transition. */
+main[data-language-change] :deep(*),
+main[data-language-change] :deep(*::before),
+main[data-language-change] :deep(*::after) {
+  transition: none !important;
+}
+.patient-language-error { position:fixed; pointer-events:none; bottom:max(24px,env(safe-area-inset-bottom)); width:max-content; left:50%; transform:translateX(-50%); z-index:10000; max-width:calc(100vw - 32px); padding:12px 20px; border-radius:8px; color:#fff; background:#1e3a5f; }
 .patient-shell__body { display:contents; }
 /* Source-based canvases include a 64px header and a 456px footer in their
    coordinate systems. The shared shell owns both; keep those coordinates

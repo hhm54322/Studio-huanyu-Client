@@ -119,7 +119,7 @@ watch(() => route.hash, scrollToCosts, { flush: 'post' })
 // Retain the native rich text and line breaks at the original Chinese width.
 // Other widths and languages reflow the same paragraphs.
 function words(n: Layer) {
-  const original = n.text || ''
+  const original = [6629, 6645].includes(num(n)) ? '查看详情' : n.text || ''
   const text = tx(original)
   if (localized.value || text.length !== original.length) return [text]
   const runs = n.textRuns || [{ text, css: '' }]
@@ -550,6 +550,52 @@ html:has(.china-guide dialog[open]) {
 .china-guide.flow .inside :is(.n6379, .n6383, .n7172, .n7177, .n7182) .copy {
   text-align: center !important;
   line-height: 1.4 !important;
+}
+/* Each translated row shares badge, title, text, optional source and
+   callout tracks. The middle article has no source. Its design-time
+   spacer is already covered by the fourth track. */
+@media (min-width: 741px) {
+  .china-guide.flow .inside :is(.n7098, .n7129) > .guide-card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 0;
+  }
+  .china-guide.flow .inside .n7129 > .guide-card { grid-row: span 2; }
+  .china-guide.flow .inside .n7098 > .guide-card > :first-child { align-self: start; }
+  .china-guide.flow .inside .n6670 > .guide-card {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    padding-bottom: var(--pt) !important;
+  }
+  .china-guide.flow .inside .n6670 > .guide-card > :last-child {
+    grid-row: 5;
+  }
+  .china-guide.flow .inside .n6670 > .guide-card > :first-child {
+    align-self: start;
+  }
+  .china-guide.flow .inside .n6670 > .guide-card > :nth-child(3) {
+    padding-bottom: 0;
+  }
+  /* Native buttons otherwise centre shorter cards vertically. */
+  .china-guide.flow .inside .feature,
+  .china-guide.flow .inside .feature > .layer,
+  .china-guide.flow .inside .feature > .layer > :last-child,
+  .china-guide.flow .inside .feature > .layer > :last-child > .layer {
+    display: flex;
+    flex-direction: column;
+  }
+  .china-guide.flow .inside .feature > .layer,
+  .china-guide.flow .inside .feature > .layer > :last-child,
+  .china-guide.flow .inside .feature > .layer > :last-child > .layer {
+    flex: 1;
+  }
+  .china-guide.flow .inside .feature .row {
+    margin-top: auto !important;
+    padding-top: var(--gap);
+  }
 }
 .china-guide.flow .inside .n6672,
 .china-guide.flow .inside .n6686,

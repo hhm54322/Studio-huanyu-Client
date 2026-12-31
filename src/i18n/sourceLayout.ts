@@ -1,7 +1,7 @@
 import type { HomeSourceNodeData } from '@/components/common/HomeSourceNode.vue'
 
 type Box = { x:number; y:number; width:number; height:number }
-type Options = { texts?:Record<string,string>; styles?:Record<string,string>; hidden?:string[] }
+type Options = { heightGroups?:string[][]; texts?:Record<string,string>; styles?:Record<string,string>; hidden?:string[] }
 const withoutComments = (css:string) => css.replace(/\/\*[\s\S]*?\*\//g, '')
 const number = (css:string, property:string, fallback:number) => {
   const values = [...withoutComments(css).matchAll(new RegExp(`(?:^|;)\\s*${property}:\\s*(-?[\\d.]+)px(?=\\s*(?:;|$))`, 'g'))]
@@ -75,13 +75,19 @@ export function sourceLocaleLayout(root:HomeSourceNodeData, translate:(text:stri
     return original.get(node.id)!
   }
   const children = (node:HomeSourceNodeData) => node.children.filter(child=>child.visible&&!hidden.has(child.id)&&!/(?:^|;)\s*display:\s*none/.test(options.styles?.[child.id]||''))
-  const direction = (node:HomeSourceNodeData) => /display:\s*(?:inline-)?flex/.test(node.layoutCss||'')
+  // A masked table and its border occupy the same canvas. Both are
+  // absolutely positioned, so counting them as flex siblings adds a blank
+  // screen after the last country when a visitor swipes horizontally.
+  const direction = (node:HomeSourceNodeData) => node.name === 'Mask group' &&
+    children(node).every(child => declarations(child.layoutCss || child.css, 'position') === 'absolute')
+    ? 'free' : /display:\s*(?:inline-)?flex/.test(node.layoutCss||'')
     ? /flex-direction:\s*column/.test(node.layoutCss||'') ? 'column'
       : /flex-wrap:\s*wrap/.test(node.layoutCss||'')&&children(node).some(child=>Math.abs(box(child).y-box(children(node)[0]!).y)>1) ? 'free' : 'row'
     : 'free'
   function containerPadding(node:HomeSourceNodeData) {
     const css=node.layoutCss||'', values=declarations(css,'padding')?.split(/\s+/).map(parseFloat)||[]
     return {
+      top:number(css,'padding-top',values[0]??0),
       left:number(css,'padding-left',values[3]??values[1]??values[0]??0),
       right:number(css,'padding-right',values[1]??values[0]??0),
     }
@@ -142,6 +148,11 @@ export function sourceLocaleLayout(root:HomeSourceNodeData, translate:(text:stri
   }
   function textHeight(node:HomeSourceNodeData,width:number) {
     const m=metrics(node)
+    // The browser paints explicitly non-wrapping counters on one line,
+    // even if their glyphs are wider than the original text bounds.
+    if (/^nowrap(?:\s*!important)?$/i.test(declarations(options.styles?.[node.id]||'', 'white-space')||'')) {
+      return Math.max(box(node).height, m.line)
+    }
     let lines=0
     for(const paragraph of m.text.split('\n')) {
       if(!paragraph){lines++;continue}
@@ -165,11 +176,53 @@ export function sourceLocaleLayout(root:HomeSourceNodeData, translate:(text:stri
     if (lineClamp > 0 && /overflow(?:-y)?:\s*(?:hidden|clip)/.test(css)) lines=Math.min(lines,lineClamp)
     return Math.max(box(node).height,Math.ceil(lines*m.line))
   }
+  // The cost comparison is exported as one label and a nested group
+  // of three prices per row. All rows must use the same column lines.
+  function comparison(node: HomeSourceNodeData, rows:HomeSourceNodeData[]):Box|undefined {
+    if(node.name!=='Table'||!rows.length||!rows.every(r=>/^Table (Header|Row)$/.test(r.name)))return
+    const entries=rows.map(r=>{
+      const [label,amounts]=children(r)
+      if(!label||!amounts||children(r).length!==2||children(amounts).length!==3)return
+      const cells=[label,...children(amounts)]
+      if(!cells.every(cell=>children(cell).length===1&&children(cell)[0]!.type==='TEXT'))return
+      return {r,amounts,cells}
+    })
+    if(entries.some(row=>!row))return
+    const b=box(node), first=entries[0]!, inset=box(first.r).x
+    const start=box(first.amounts).x
+    const colWidth=(b.width-2*inset-start)/3
+    const geometry=(x:number,y:number,w:number,h:number)=>`left:${x}px;top:${y}px;width:${w}px;height:${h}px;`
+    let y=box(first.r).y
+    for(const entry of entries){
+      const {r,amounts,cells}=entry!
+      const top=box(amounts).y
+      const lines=cells.map((cell,i)=>{
+        const text=children(cell)[0]!, t=box(text)
+        const w=(i?colWidth:start)-2*t.x
+        const h=textHeight(text,w)
+        return {cell,text,w,h}
+      })
+      const height=Math.max(box(r).height-top,...lines.map(({cell,text,h})=>box(cell).height-box(text).height+h))
+      result[r.id]=geometry(inset,y,b.width-2*inset,height+top)
+      result[amounts.id]=geometry(start,top,3*colWidth,height)
+      lines.forEach(({cell,text,w,h},i)=>{
+        result[cell.id]=geometry(i?(i-1)*colWidth:0,i?0:top,i?colWidth:start,height)
+        result[text.id]=geometry(box(text).x,(height-h)/2,w,h)+`white-space:pre-wrap;overflow-wrap:${i ? 'normal' : 'anywhere'};word-break:normal;text-align:left;`
+      })
+      y+=height+top
+    }
+    const height=y+inset
+    result[node.id]=`width:${b.width}px;height:${height}px;`
+    return {...b,height}
+  }
+  const sharedHeights = new Map<string,number>()
   function visit(node:HomeSourceNodeData,assigned:number):Box {
     // Measure wrapped text at the same maximum width the browser renders.
     // Otherwise CSS constrains the text after this pass and its additional
     // lines overlap the next source node.
     const b=box(node), width=Math.max(1,Math.min(assigned,maxWidth(node,b.width))), kids=children(node), mode=direction(node)
+    const grouped=comparison(node,kids)
+    if(grouped)return grouped
     const table = node.name === 'Table' && kids.every(child => child.name === 'Table Cell' || child.name === 'Header Cell')
     const definitionGrid = node.name === 'Definition List' && kids.every(child => child.name === 'Definition Term' || child.name === 'Definition Description')
     // Collapsed accordions intentionally keep their descendants mounted.
@@ -183,8 +236,8 @@ export function sourceLocaleLayout(root:HomeSourceNodeData, translate:(text:stri
       // Public records can already use Latin names. Even without a dictionary
       // replacement they need wrapping when the assigned identity column is
       // narrower than the name. Preserve untouched native rich-text runs.
-      if(!m.changed&&(m.natural<=width+1||node.textLines||node.textRuns||node.textParagraphs))return {...b,width}
-      const height=textHeight(node,width)
+      if(!sharedHeights.has(node.id)&&!m.changed&&(m.natural<=width+1||node.textLines||node.textRuns||node.textParagraphs))return {...b,width}
+      const height=Math.max(textHeight(node,width),sharedHeights.get(node.id)??0)
       result[node.id]=`width:${width}px;height:${height}px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;`
       return {...b,width,height}
     }
@@ -216,7 +269,7 @@ export function sourceLocaleLayout(root:HomeSourceNodeData, translate:(text:stri
       const minimumTotal=flexible.reduce((sum,k)=>sum+Math.min(desired(k),minimum(k)),0)
       const remaining=Math.max(0,available-fixed-minimumTotal)
       for(const k of ordered) sizes.set(k.id,columns ? box(k).width : desiredTotal<=available
-        ? flexible.length===1&&flexible[0]===k&&k.type!=='TEXT'&&
+        ? flexible.length===1&&flexible[0]===k&&k.type!=='TEXT'&&!/^Heading /.test(k.name)&&
           !(ordered.length===1&&/justify-content:\s*center/.test(node.layoutCss||'')) ? Math.max(desired(k),available-fixed) : desired(k)
         : flexible.includes(k)?Math.max(1,Math.min(desired(k),minimum(k))+(desired(k)-Math.min(desired(k),minimum(k)))*remaining/Math.max(1,flexDesired-minimumTotal)):box(k).width)
     } else for(const k of ordered) {
@@ -306,7 +359,10 @@ export function sourceLocaleLayout(root:HomeSourceNodeData, translate:(text:stri
         if(i) {const prev=laid[i-1]!;x=prev.next.x+prev.next.width+(distributedGap??Math.max(0,c.x-prev.old.x-prev.old.width))} else x=rowStart
         if(/align-items:\s*center/.test(node.layoutCss||''))y+=Math.max(0,rowHeight-(item.next.height-c.height))/2
       } else {
-        const positioned=declarations(item.node.layoutCss||'','position')==='absolute'
+        // Decorative overlays can lack a position declaration in the Auto
+        // Layout export. Keep their canvas coordinates (e.g. edge fades).
+        const positioned=declarations(item.node.layoutCss||'','position')==='absolute'||
+          (!hasText(item.node)&&c.y<insets.top&&c.height>=b.height-1)
         if(mode==='column'&&!positioned&&/align-items:\s*center/.test(node.layoutCss||''))x=left+Math.max(0,usable-item.next.width)/2
         else if(mode==='column'&&!positioned&&/align-items:\s*(?:flex-)?end/.test(node.layoutCss||''))x=width-right-item.next.width
         if (definitionGrid && item.node.name === 'Definition Description') {
@@ -328,10 +384,20 @@ export function sourceLocaleLayout(root:HomeSourceNodeData, translate:(text:stri
       maxBottom=Math.max(maxBottom,clipsChildren&&!hasText(item.node)?Math.min(b.height,y+size.height):y+size.height)
     }
     const oldBottom=Math.max(...kids.map(k=>box(k).y+box(k).height)), padding=Math.max(0,b.height-oldBottom)
-    const height=Math.min(visibleHeightLimit,Math.max(b.height,maxBottom+padding))
+    const height=Math.min(visibleHeightLimit,Math.max(b.height,maxBottom+padding,sharedHeights.get(node.id)??0))
     result[node.id]=`width:${width}px;height:${height}px;`
     return {...b,width,height}
   }
-  const dimensions=visit(root,box(root).width)
+  let dimensions=visit(root,box(root).width)
+  // Compare like-for-like content inside a card row after measuring the
+  // actual locale. Reflow from the original coordinates, never a shifted box.
+  for(const group of options.heightGroups??[]) {
+    const heights=group.map(id=>number(result[id]||'','height',0))
+    const tallest=Math.max(...heights)
+    if(heights.every(h=>h>0)&&heights.some(h=>h<tallest)) {
+      group.forEach(id=>sharedHeights.set(id,tallest))
+    }
+  }
+  if(sharedHeights.size) dimensions=visit(root,box(root).width)
   return {styles:result,height:dimensions.height}
 }

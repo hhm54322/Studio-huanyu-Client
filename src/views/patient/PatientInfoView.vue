@@ -27,7 +27,7 @@ const info = computed(() => {
     <h2>{{ info[2] }}</h2>
     <p>{{ info[3] }}</p>
     <div>
-      <a :href="publicContacts.phoneHref">+86 {{ publicContacts.phone }}</a>
+      <a :href="publicContacts.phoneHref">{{ publicContacts.phoneDisplay }}</a>
       <a :href="publicContacts.emailHref">{{ publicContacts.email }}</a>
       <a :href="whatsappHref" data-contact-entry="contact-page" target="_blank" rel="noopener noreferrer">WhatsApp</a>
     </div>

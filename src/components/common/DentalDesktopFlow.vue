@@ -26,7 +26,7 @@ const emit = defineEmits<{
 }>()
 const root = ref<HTMLElement | null>(null)
 useDentalStepConnectors(root, localized, () => [props.step, props.width])
-const matching = computed(() => createDentalPhysicianMatching(props.filteredDoctorIds))
+const matching = computed(() => createDentalPhysicianMatching(props.filteredDoctorIds, localized.value))
 const source = computed(() => {
   if (props.step === 2) {
     if (!localized.value) return matching.value.root

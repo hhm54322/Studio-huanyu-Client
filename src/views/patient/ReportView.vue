@@ -1392,7 +1392,7 @@ const resetWizard = () => {
         <div>
           <strong>{{ tx("联系") }}</strong>
           <a :href="publicContacts.emailHref">{{ publicContacts.email }}</a>
-          <a :href="publicContacts.phoneHref">{{ publicContacts.phone }}</a>
+          <a :href="publicContacts.phoneHref">{{ publicContacts.phoneDisplay }}</a>
           <a :href="publicContacts.instagramHref" class="pro-report-footer__instagram" target="_blank" rel="noopener noreferrer">Instagram: {{ publicContacts.instagram }}</a>
           <div class="pro-report-footer__social">
             <a :href="publicContacts.facebookHref" target="_blank" rel="noopener noreferrer">Facebook</a>

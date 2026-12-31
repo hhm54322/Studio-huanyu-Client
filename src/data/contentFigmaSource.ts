@@ -65,7 +65,7 @@ export function articleControls(source: string, article?: string) {
     '保险指南': '/insurance', '关于我们': '/about', '费用对比': '/cost', '报告体验': '/report',
     '就医步骤': '/steps', '返回信任与常见问题': '/trust',
     'contact@huanyuyunyi.com': publicContacts.emailHref,
-    '+86 400-888-XXXX': 'tel:+864008886688', 'WhatsApp': publicContacts.whatsappHref,
+    '+86 400-888-XXXX': publicContacts.phoneHref, 'WhatsApp': publicContacts.whatsappHref,
   }
   for (const node of nodes) {
     if (['Link', 'List Item'].includes(node.name)) {

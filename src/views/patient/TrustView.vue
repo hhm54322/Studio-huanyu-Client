@@ -1598,27 +1598,16 @@ function openConsultation() {
   .toolkit-section {
     display: block;
   }
-  .toolkit-section--stage-1,
-  .toolkit-section--stage-2 { height: auto; }
-  .toolkit-section--stage-1 .tool-grid { height: auto; grid-template-rows: none; }
-  .toolkit-section--stage-1 .tool-grid article { height: 300px; }
-  .toolkit-section--stage-2 .tool-grid { height: auto; }
   .toolkit-layout > aside p {
     width: auto;
   }
-  .toolkit-layout > div > header {
-    height: auto;
-  }
-  .toolkit-layout > div > header h3 {
+  .toolkit-section > header h3 {
     font-size: 26px;
     line-height: 36px;
   }
   .tool-grid {
     height: auto;
     margin-top: 32px;
-  }
-  .tool-grid article {
-    height: 300px;
   }
   .trust-cta > .hy-container {
     height: auto;
@@ -1649,6 +1638,40 @@ function openConsultation() {
   .article-grid article,
   .tool-grid article {
     transition: none;
+  }
+}
+@media (max-width: 900px) {
+  .section-title, .toolkit-section > header { height: auto; }
+  .toolkit-section .tool-grid { height: auto; grid-template-rows: none; }
+  .toolkit-section .tool-grid article { height: auto; min-height: 300px; }
+  .tool-grid .tool-icon { flex: none; }
+  .tool-grid h3 { margin-top: 24px; }
+  .article-grid article { height: auto; min-height: 240px; }
+  .article-grid h3 { margin-top: 24px; }
+  .article-grid p { margin-bottom: 16px; }
+  .article-grid button { margin-top: auto; }
+}
+@media (min-width: 701px) and (max-width: 767px) {
+  .toolkit-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .toolkit-layout > .toolkit-sticky { position: static; margin-block: 64px 0; }
+}
+/* Shared rows keep headings and copy paired when one tablet title wraps. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .tool-grid article, .article-grid article {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-items: start;
+    justify-items: start;
+    overflow-wrap: anywhere;
+  }
+  .tool-grid a, .article-grid button { align-self: end; }
+}
+/* Tapping a language must not lift a card underneath the closing menu. */
+@media (hover: none) {
+  .article-grid article:hover, .tool-grid article:hover, .assurance-grid article:hover {
+    transform: none;
   }
 }
 </style>

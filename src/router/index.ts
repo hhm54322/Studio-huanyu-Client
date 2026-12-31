@@ -1,9 +1,9 @@
 import { trackMarketingPage } from '@/utils/marketingPixel'
 import { createRouter, createWebHistory, type RouteLocationNormalized, type RouterHistory } from 'vue-router'
-import { watch } from 'vue'
 import { dentalFlow, dentalProjects, homeDesktopQuery, mobileHome } from './patientBody'
 import { translateSiteCopy } from '@/i18n/siteCopy'
-import i18n from '@/i18n'
+import i18n, { ensurePatientLocale } from '@/i18n'
+import { preserveReadingPosition } from './readingPosition'
 import { patientCopyScope } from '@/i18n/patientCopyScopes'
 import { directoryLocale, patientPath, patientDirectory, defaultPatientLocale, patientPageLocale, resolveSiteLocale, savedLocale } from '@/i18n/languages'
 import { useAppStore } from '@/stores/app'
@@ -275,10 +275,19 @@ router.onError((error, to) => {
   window.__huanyuPatientLoad?.failed(history.createHref(to.fullPath))
 })
 
-router.afterEach((_to, _from, failure) => {
-  if (!failure) trackMarketingPage()
-  if (!failure && _to.meta.side !== 'hospital') applyPageSeo(_to.fullPath, i18n.global.locale.value)
-  if (!failure && document.documentElement.dataset.huanyuAppReady === 'true') window.__huanyuPatientLoad?.ready()
+let stopReadingRestore: (() => void) | undefined
+router.afterEach((to, from, failure) => {
+  if (failure) return
+  stopReadingRestore?.()
+  stopReadingRestore = undefined
+  if (to.meta.side !== 'hospital') {
+    if (onlyLanguageChanged(to, from)) stopReadingRestore = preserveReadingPosition()
+    const language = resolveSiteLocale(to.query.lang) || defaultPatientLocale
+    useAppStore().commitLocale(language)
+    applyPageSeo(to.fullPath, language)
+  }
+  trackMarketingPage()
+  if (document.documentElement.dataset.huanyuAppReady === 'true') window.__huanyuPatientLoad?.ready()
 })
 
 // These views split their initial body by viewport. Wait for the active
@@ -321,10 +330,11 @@ router.beforeEach(async (to, from) => {
       return { path: to.path, query: { ...to.query, lang: language }, hash: to.hash }
     }
     const [localeReady] = await Promise.all([
-      useAppStore().setLocale(language, patientCopyScope(to.path)),
+      ensurePatientLocale(language, patientCopyScope(to.path)).then(() => true, () => false),
       to.name !== from.name ? preparePatientBody(to) : undefined,
     ])
     if (!localeReady) {
+      if (inPatientSite && onlyLanguageChanged(to, from)) return false
       throw new Error('Patient language resource failed')
     }
   }
@@ -333,11 +343,6 @@ router.beforeEach(async (to, from) => {
     applyPageSeo(to.fullPath)
     document.title = title ? `${title} - ${translateSiteCopy('寰宇云医')}` : translateSiteCopy('寰宇云医')
   }
-})
-watch(i18n.global.locale,()=>{
-  const route=router.currentRoute.value
-  if(route.meta.side==='hospital')return
-  applyPageSeo(route.fullPath, i18n.global.locale.value)
 })
 
 export default router

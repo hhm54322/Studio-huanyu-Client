@@ -68,6 +68,12 @@ export function packedHomeSourcePlugin(rewriteAssets: (code: string) => string =
       const json = readFileSync(id, 'utf8').replace(/\/images\/[A-Za-z0-9_./-]+\.(?:png|jpe?g|webp)(?=["'`)\s\\])/g,
         url => images.get(url) || url)
       const original = JSON.parse(rewriteAssets(json))
+      // The implant view renders PatientFooter. Its unused 2026 handoff footer
+      // still contains a retired phone number and must not ship in the JS pack.
+      if (id.endsWith('/november-revision-2026-11-23/implant/source-tree-2026-11-23.json')) {
+        const body = original.root.children.find((node: { id: string }) => node.id === '4542:3530')
+        if (body) body.children = body.children.filter((node: { id: string }) => node.id !== '4542:4830')
+      }
       const sharesEntry = /\/home\/source-tree(?:-mobile)?-2026-10-19\.json$/.test(id)
       return { code: packedSourceModule(original, id, sharesEntry ? entryNodes : undefined), map: null }
     },

@@ -20,7 +20,7 @@ assert.doesNotMatch(privatePage, /<article>|rel="canonical"|application\/ld\+jso
 assert.equal(urls.size, new Set(Object.values(map.pages)).size)
 // Includes packed design layer names and text runs outside the HTML shell.
 for (const file of readdirSync(resolve(root, 'assets'))) {
-  if (file.endsWith('.js')) assert.doesNotMatch(read('/assets/' + file), /Joyful|Huanyu\s+Medical|Universal Doctor/i, file)
+  if (file.endsWith('.js')) assert.doesNotMatch(read('/assets/' + file), /Joyful|Huanyu\s+Medical|Universal Doctor|qq\.com|15855159472|\(555\) 000-0000|to be verified|\bFull name\b/i, file)
 }
 const links = new Map()
 for (const [key, file] of Object.entries(map.pages)) {
@@ -74,7 +74,9 @@ for (const [key, file] of Object.entries(map.pages)) {
   for (const [, src, alt] of body.matchAll(/<img .*?src="([^"]*)" alt="([^"]*)"/g)) {
     assert(alt && existsSync(root + src), key + ' ' + src)
   }
-  assert.match(body, /<a href="tel:\+86\d+">/, key)
+  assert.match(body, /<a href="tel:\+19157049725">/, key)
+  assert.doesNotMatch(html, /qq\.com|15855159472|\bFull name\b|to be verified|\(555\) 000-0000/i, key)
+  assert.match(body, /wa\.me/, key)
   assert.match(body, /<a href="mailto:[^"]+">/, key)
   assert.match(body, /href="\/go\/wa\?[^"]+lang=(?:en|zh|ms|id)&amp;/, key)
   for (const [tag] of body.matchAll(/<img [^>]+>/g)) assert.match(tag, /width="[1-9]\d*" height="[1-9]\d*"/, key)
@@ -87,9 +89,19 @@ for (const [key, file] of Object.entries(map.pages)) {
   }
   const org = schemas[0]['@graph'].find(item => item['@type'] === 'Organization')
   assert.equal(org.legalName, '寰宇新辰生物科技有限公司', key)
+  assert.equal(org.telephone, '+19157049725', key)
+  assert.equal(org.email, 'univadoc@outlook.com', key)
   assert.equal(org.email, body.match(/href="mailto:([^"]+)"/)?.[1], key)
   const page = schemas[0]['@graph'].find(item => item.url === canonical && item['@type'].endsWith('Page'))
   assert(page, key)
+  const head = html.split('</head>')[0]
+  const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
+  for (const [field, value] of [['title', page.name], ['description', page.description]]) {
+    const tags = [...head.matchAll(field === 'title' ? /<title>(.*?)<\/title>/g : /<meta name="description" content="([^"]*)"/g)]
+    assert(value?.trim(), key)
+    assert.deepEqual(tags.map(tag => tag[1]), [escape(value)], key + ' ' + field)
+    for (const prefix of ['og', 'twitter']) assert(head.includes(`="${prefix}:${field}" content="${escape(value)}"`), key)
+  }
   if (route.startsWith('/dental/doctors/')) assert.equal(page.mainEntity['@type'], 'Person')
   if (/^\/(guides\/|steps\/toolkit-detail)/.test(route)) assert.equal(page.mainEntity['@type'], 'Article')
   if (['/trust','/dental/implants','/insurance'].includes(route)) {

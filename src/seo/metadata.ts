@@ -78,8 +78,8 @@ export function pageSeo(input: string, preferredLanguage?: string) {
   const organization = {
     '@type': 'Organization', '@id': `${seoOrigin}/#organization`, name: 'Univadoc',
     url: localizedSeoUrl('/', defaultPatientLocale), logo: `${seoOrigin}/images/brand/univadoc-2026-11-30-dark.png`,
-    legalName, email: publicContacts.email, telephone: '+86' + publicContacts.phone,
-    sameAs: ['https://www.facebook.com/share/19QEe4vFdQ/?mibextid=wwXIfr', 'https://www.instagram.com/lvanqi2468/'],
+    legalName, email: publicContacts.email, telephone: publicContacts.phone,
+    sameAs: [publicContacts.facebookHref, publicContacts.instagramHref, publicContacts.youtubeHref].filter(Boolean),
   }
   const website = {
     '@type': 'WebSite', '@id': `${seoOrigin}/#website`, name: 'Univadoc',

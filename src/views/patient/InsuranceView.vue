@@ -226,8 +226,8 @@ function openConsultation() {
 .insurance-hero__heading { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; }
 .insurance-hero__heading p { margin-top: 0; }
 .insurance-hero__filters { margin-top: 0; }
-.insurance-hero label { padding-bottom: 0; }
-.insurance-hero select { border-color: #dbeafe; line-height: 16px; }
+.insurance-hero label { min-width: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; padding-bottom: 0; }
+.insurance-hero select { width: 100%; min-width: 0; border-color: #dbeafe; line-height: 16px; }
 .insurance-hero label > img { position: absolute; right: 21px; bottom: 25px; width: 10px; height: 6px; }
 .insurance-hero .insurance-primary { margin-top: 0; }
 .insurance-hero .insurance-primary { min-width: 140px; width: 140px; box-shadow: none; }
@@ -278,7 +278,7 @@ function openConsultation() {
 .insurance-path-conditions { display: flex; flex-direction: column; gap: 16px; }
 .insurance-path-grid h4 { margin: 0; color: #4b5563; font-weight: 400; }
 .insurance-path-grid ul { margin: 0; color: #1e3a5f; }
-.insurance-path-grid li img { width: 20px; height: 20px; }
+.insurance-path-grid li img { width: 20px; height: 20px; align-self: flex-start; }
 .insurance-path-grid button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0; margin-top: 0; padding: 16px 0 0; color: #9ca3af; line-height: 14px; }
 .insurance-path-grid button img { width: 14px; height: 14px; }
 
@@ -352,7 +352,43 @@ function openConsultation() {
 .insurance-accordion-enter-active > *,.insurance-accordion-leave-active > * { min-height: 0; overflow: hidden; }
 
 
+/* Share the summary and button rows. Only expanded cards occupy row five. */
+@media (min-width: 901px) {
+  .insurance-scenarios, .insurance-paths { height: auto; }
+  .insurance-scenario-grid article { height: auto; min-height: 302px; }
+  .insurance-path-grid article { height: auto; min-height: 410px; }
+  @supports (grid-template-rows: subgrid) {
+    .insurance-scenario-grid, .insurance-path-grid { row-gap: 0; align-items: stretch; }
+    /* Include the bottom inset in the fourth track. Subgrid sizing can
+       otherwise collapse the 302px and 410px source cards on short copy. */
+    .insurance-scenario-grid { grid-template-rows: auto auto auto minmax(78px, auto); }
+    .insurance-path-grid { grid-template-rows: auto auto auto minmax(86px, auto); }
+    .insurance-scenario-grid article, .insurance-path-grid article {
+      display: grid;
+      grid-row: 1 / span 4;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      align-items: start;
+    }
+    .insurance-scenario-grid article.expanded, .insurance-path-grid article.expanded {
+      grid-row-end: span 5;
+      row-gap: 0;
+    }
+    /* Keep the collapsed card's bottom inset on the shared action row even
+       when a translated two-line button is followed by an open panel. */
+    .insurance-path-grid article.expanded button { margin-bottom: 24px; }
+    .insurance-scenario-body, .insurance-scenario-action, .insurance-path-action { display: contents; }
+    .insurance-scenario-grid h3 { margin-top: 80px; }
+    .insurance-path-rate, .insurance-path-conditions, .insurance-path-grid button { margin-top: 24px; }
+    .insurance-scenario-action > [aria-hidden="true"], .insurance-path-action > [aria-hidden="true"] { display: none; }
+  }
+}
+
 @media (max-width:1199px) and (min-width:701px) {
+  .insurance-hero { padding-inline: 24px; height: auto; min-height: 757px; }
+  .insurance-hero label span { line-height: 22px; }
+  .insurance-hero .insurance-primary { width: auto; }
   .insurance-faq .hy-container { grid-template-columns:minmax(220px,389px) minmax(0,1fr); }
   .insurance-faq-list p { width:100%; max-width:100%; }
 }
@@ -414,5 +450,8 @@ function openConsultation() {
   .insurance-page:not(:lang(zh)) .insurance-compare :is(th,td) {
     overflow-wrap: normal; word-break: normal; padding-inline: 5px;
   }
+}
+@media (hover: none) {
+  .insurance-scenario-grid article:hover, .insurance-path-grid article:hover { transform: none; }
 }
 </style>

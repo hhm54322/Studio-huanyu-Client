@@ -256,6 +256,15 @@ onMounted(() => {
 
 function closeDoctor() {
   selectedDoctor.value = null
+  // The mobile deep link presents a dialog over the dentist list. Once
+  // dismissed, both the canonical page and contact route belong to the list.
+  if (route.query.detail === '1') {
+    const query = { ...route.query }
+    delete query.detail
+    delete query.doctor
+    delete query.tab
+    void router.replace({ path: route.path, query, hash: route.hash })
+  }
 }
 
 function handleFiles(event: Event) {
@@ -379,7 +388,7 @@ onBeforeUnmount(() => {
           <span class="dental-section__counter">{{ tx(projects.length) }}{{ tx(" 个项目") }}</span>
         </div>
         <div class="dental-project-grid">
-          <article v-for="project in projects" :key="project.id" class="dental-project-card" @click="openImplantGuide($event, project.id)" :class="{ selected: selectedProjectId === project.id, expanded: isProjectExpanded(project.id) }">
+          <article v-for="(project, index) in projects" :key="project.id" class="dental-project-card" :style="{ '--project-row': 1 + Math.floor(index / 2) * 6 }" @click="openImplantGuide($event, project.id)" :class="{ selected: selectedProjectId === project.id, expanded: isProjectExpanded(project.id) }">
             <img class="dental-project-card__icon" :src="project.icon" alt="" aria-hidden="true" />
             <div class="dental-project-card__content">
               <div class="dental-project-card__title">
@@ -1435,4 +1444,21 @@ onBeforeUnmount(() => {
 }
 .dental-step-actions { align-items: stretch; }
 .dental-step-actions > button { min-height: 48px; height: auto; }
+@media (min-width: 701px) and (max-width: 900px) {
+  .dental-doctor-card { display: flex; flex-direction: column; align-items: flex-start; }
+  .dental-doctor-card__button { margin-top: auto; }
+  .dental-project-card__content { flex: 1; }
+  .dental-project-card .dental-project-summary { margin-top: auto; padding-top: 16px; }
+  @supports (grid-template-rows: subgrid) {
+    .dental-project-grid { row-gap: 0; }
+    .dental-project-card, .dental-project-card__content {
+      display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: subgrid; row-gap: 0;
+    }
+    .dental-project-card { grid-row: var(--project-row) / span 5; }
+    .dental-project-card:nth-child(n+3) { margin-top: 16px; }
+    .dental-project-card.expanded { grid-row-end: span 6; }
+    .dental-project-card__content { grid-row: span 4; margin-top: 80px; }
+    .dental-project-card.expanded .dental-project-card__content { grid-row: span 5; }
+  }
+}
 </style>

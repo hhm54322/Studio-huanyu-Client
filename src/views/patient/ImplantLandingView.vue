@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
 import { patientLanguages, type Locale } from '@/i18n/languages'
 import { useAppStore } from '@/stores/app'
 import { useWhatsAppContact, useWhatsAppTopic } from '@/composables/useWhatsAppContact'
@@ -9,8 +8,6 @@ import en from '@/data/implant-landing/muse-en.json'
 import zh from '@/data/implant-landing/muse-zh.json'
 
 const app = useAppStore()
-const route = useRoute()
-const router = useRouter()
 const { t } = useI18n()
 import id from '@/data/implant-landing/muse-id.json'
 import ms from '@/data/implant-landing/muse-ms.json'
@@ -19,9 +16,11 @@ const dictionary = { en, zh, id, ms }
 const copy = computed(() => dictionary[lang.value])
 const headline = computed(() => copy.value.h1.split('70%'))
 
-async function switchLang(code: Locale) {
-  if (code === lang.value || !await app.selectLocale(code)) return
-  await router.replace({query:{ ...route.query, lang:code }, hash:route.hash})
+async function switchLang(event: Event) {
+  const select = event.target as HTMLSelectElement
+  const requested = select.value as Locale
+  select.value = lang.value
+  await app.selectLocale(requested)
 }
 
 useWhatsAppTopic(computed(() => 'dental'))
@@ -68,7 +67,7 @@ onBeforeUnmount(() => {
   </a>
   <div class="hsp"></div>
   <a class="wa-top" :aria-label="copy.float" v-bind="link('booking')" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="#1cab52" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"></path></svg><span>WhatsApp</span></a>
-  <select class="lang" :value="lang" :aria-label="patientLanguages.find(item=>item.code===lang)?.label" @change="switchLang(($event.target as HTMLSelectElement).value as Locale)">
+  <select class="lang" :value="lang" :aria-label="patientLanguages.find(item=>item.code===lang)?.label" @focus="app.warmLanguages" @pointerenter="app.warmLanguages" @change="switchLang">
     <option v-for="item in patientLanguages" :key="item.code" :value="item.code">{{ item.short }}</option>
   </select>
 </div></header>
@@ -290,7 +289,7 @@ h2::after{content:"";display:block;width:56px;height:4px;border-radius:4px;backg
 .case img{width:100%;border-radius:13px;margin-top:14px}
 .case .desc{color:var(--mut);font-size:14.5px;margin-top:13px}
 .result{margin-top:13px;background:var(--mint);border-radius:11px;padding:11px 14px;font-weight:700;color:var(--teal-d);display:flex;gap:9px;align-items:center;font-size:15px}
-@media(min-width:820px){.cases{display:grid;grid-template-columns:1fr 1fr;gap:18px}.case{margin-top:22px}}
+@media(min-width:820px){.cases{display:grid;grid-template-columns:1fr 1fr;gap:18px}.case{margin-top:22px;display:flex;flex-direction:column}.case .desc{flex:1}.case .result{align-self:stretch}}
 /* price table */
 .why{background:linear-gradient(180deg,#eaf6f3,#f4faf9);margin-top:42px;padding-bottom:36px}
 .ptable{margin:24px auto 0;max-width:760px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 12px 32px rgba(10,60,80,.1)}

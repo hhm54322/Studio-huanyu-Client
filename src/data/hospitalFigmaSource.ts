@@ -42,7 +42,7 @@ const footer=[
   [['144:5176','1620:1090'],'/report'],[['144:5180','144:5190','1620:1092','1620:1099'],'/steps'],
   [['144:5186','1620:1097'],'/cases'],[['144:5188','1620:1098'],'/insurance'],
   [['144:5192','1620:1100'],'/about'],[['144:5202','1620:1110'],publicContacts.emailHref],
-  [['144:5207','1620:1115'],'tel:+864008886688'],[['144:5212','1620:1120'],publicContacts.whatsappHref],
+  [['144:5207','1620:1115'],publicContacts.phoneHref],[['144:5212','1620:1120'],publicContacts.whatsappHref],
 ] as const
 footer.forEach(([ids,href])=>link([...ids],href))
 

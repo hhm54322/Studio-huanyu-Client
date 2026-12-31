@@ -1,151 +1,151 @@
 {
   "/": {
     "zh": ["来华就医指南、医院与医生查询及国际患者协调服务 | Univadoc", "Univadoc为国际患者提供来华就医协调服务，涵盖专科诊疗、牙科、医院与医生匹配、病历整理、费用沟通及就医行程支持，协助您了解治疗选择与赴华准备。"],
-    "en": ["Medical Treatment in China & Patient Support | Univadoc", "Explore medical treatment in China with Univadoc. Find hospitals, specialists and dental care, with support for medical records, costs and travel planning."],
+    "en": ["Medical Treatment in China | Univadoc", "Dental implants and cancer treatment in China with transparent pricing, top hospitals and full support from consultation to recovery. Chat on WhatsApp."],
     "id": ["Berobat di Tiongkok & Layanan Pasien | Univadoc", "Rencanakan pengobatan di Tiongkok bersama Univadoc. Temukan rumah sakit, dokter spesialis dan perawatan gigi serta bantuan rekam medis, biaya dan perjalanan."],
     "ms": ["Rawatan di China & Sokongan Pesakit | Univadoc", "Rancang rawatan di China bersama Univadoc. Cari hospital, pakar dan rawatan pergigian dengan bantuan rekod perubatan, kos serta persediaan perjalanan."]
   },
   "/why-china": {
     "zh": ["为什么选择中国就医？医疗资源与费用参考 | Univadoc", "了解中国的专科医疗资源、医院设备、就医费用与国际患者服务，比较来华就医的流程和准备事项，为您的跨境医疗决策提供参考。"],
-    "en": ["Why Choose China for Medical Treatment? | Univadoc", "Compare medical resources, treatment costs and patient support in China. Explore hospitals, technology and practical considerations before planning your care."],
+    "en": ["Why Choose Medical Treatment in China | Univadoc", "World-class hospitals, experienced specialists and costs far below the UK, Australia and Singapore. See why patients choose China with Univadoc."],
     "id": ["Mengapa Berobat di Tiongkok? | Univadoc", "Bandingkan sumber daya medis, biaya perawatan dan dukungan pasien di Tiongkok. Pelajari rumah sakit, teknologi serta persiapan sebelum merencanakan pengobatan."],
     "ms": ["Mengapa Memilih Rawatan di China? | Univadoc", "Bandingkan sumber perubatan, kos rawatan dan sokongan pesakit di China. Ketahui tentang hospital, teknologi serta persediaan sebelum merancang rawatan."]
   },
   "/dental": {
     "zh": ["中国牙科服务、口腔医生选择与种植牙费用咨询 | Univadoc", "了解中国种植牙、牙齿矫正和口腔修复服务，选择牙科项目、匹配城市与医生，提交口腔资料，沟通治疗方案、参考费用及就诊安排。"],
-    "en": ["Dental Treatment in China & Dentist Matching | Univadoc", "Explore dental implants, orthodontics and restorative care in China. Compare dentists and cities, share dental records and discuss treatment plans and costs."],
+    "en": ["Dental Treatment in China: Implants & Veneers | Univadoc", "Affordable dental implants and veneers in China by experienced dentists. Transparent prices, warranty included. Get a free quote on WhatsApp today."],
     "id": ["Perawatan Gigi di Tiongkok & Dokter Gigi | Univadoc", "Pelajari implan, ortodonti dan restorasi gigi di Tiongkok. Pilih dokter serta kota, kirim rekam medis gigi dan diskusikan rencana perawatan beserta biayanya."],
     "ms": ["Rawatan Pergigian di China & Doktor Gigi | Univadoc", "Terokai implan, ortodontik dan pemulihan gigi di China. Pilih doktor serta bandar, kongsi rekod pergigian dan bincangkan pelan rawatan bersama anggaran kos."]
   },
   "/dental-implant": {
     "zh": ["赴华种植牙咨询：All-on-4、费用与行程 | Univadoc", "了解赴华 All-on-4 半口种植牙的费用参考、患者案例、接诊医生、行程和术后跟进。可通过 WhatsApp 联系Univadoc了解评估流程。"],
-    "en": ["All-on-4 in China: Prices and Travel | Univadoc", "Explore All-on-4 implant costs, patient cases, clinician introductions and travel planning for dental treatment in China. Contact Univadoc for an assessment."],
+    "en": ["Dental Implant Offer in China | Univadoc", "Special dental implant package in China. Chat with our dental team on WhatsApp for your personal treatment plan and exact quote today."],
     "id": ["All-on-4 di Tiongkok: Biaya dan Perjalanan | Univadoc", "Pelajari biaya implan All-on-4, kasus pasien, tenaga medis, dan rencana perjalanan perawatan gigi di Tiongkok. Hubungi Univadoc untuk penilaian."],
     "ms": ["Implan Gigi All-on-4 di China: Kos & Perjalanan | Univadoc", "Ketahui kos implan All-on-4, kes pesakit, pasukan klinikal dan perjalanan rawatan pergigian di China. Hubungi Univadoc untuk penilaian."]
   },
   "/dental/implants": {
     "zh": ["中国种植牙指南、治疗方案、就诊流程与费用参考 | Univadoc", "了解单颗、多颗及全口种植牙的治疗选择、材料、流程和费用影响因素，查看牙科医生及案例，为赴华口腔诊疗准备相关检查资料。"],
-    "en": ["Dental Implants in China: Options & Costs | Univadoc", "Learn about single-tooth, multiple-tooth and full-arch dental implants in China. Explore treatment steps, materials, cost factors, dentists and patient cases."],
+    "en": ["Dental Implants in China: Cost & Guide | Univadoc", "Single dental implants in China from US$477 with premium brands and warranty. Compare costs vs the UK and Singapore. Free assessment on WhatsApp."],
     "id": ["Implan Gigi di Tiongkok: Pilihan & Biaya | Univadoc", "Pelajari implan satu gigi, beberapa gigi dan seluruh rahang di Tiongkok. Jelajahi tahapan, bahan, faktor biaya, dokter gigi serta kasus pasien."],
     "ms": ["Implan Gigi di China: Pilihan & Kos | Univadoc", "Ketahui tentang implan sebatang gigi, beberapa gigi dan seluruh rahang di China. Terokai proses, bahan, faktor kos, doktor gigi serta kes pesakit."]
   },
   "/hospitals": {
     "zh": ["中国医院查询、专科优势与国际患者就医资源指南 | Univadoc", "浏览中国医院资源，了解医院专科、医疗能力及国际患者服务，结合病情与就诊城市筛选适合的医院，咨询病历预审与就诊协调。"],
-    "en": ["Hospitals in China for International Patients | Univadoc", "Explore hospitals in China, their specialties and international patient services. Find care options by medical needs and location, with appointment support."],
+    "en": ["Partner Hospitals in China | Univadoc", "Univadoc works with leading hospitals in Shanghai and across China for international patients. Verified facilities, English support, transparent costs."],
     "id": ["Rumah Sakit di Tiongkok untuk Pasien Asing | Univadoc", "Jelajahi rumah sakit di Tiongkok, spesialisasi dan layanan pasien internasional. Cari pilihan berdasarkan kebutuhan medis serta kota dengan bantuan koordinasi."],
     "ms": ["Hospital di China untuk Pesakit Antarabangsa | Univadoc", "Terokai hospital di China, kepakaran dan perkhidmatan pesakit antarabangsa. Cari pilihan mengikut keperluan perubatan serta lokasi dengan bantuan janji temu."]
   },
   "/doctors": {
     "zh": ["中国医生与专科专家查询、专业背景及就诊咨询 | Univadoc", "按科室筛选中国医生，了解专家背景、临床方向与专业擅长，覆盖肿瘤、心血管、神经、骨科等专科，咨询适合您病情的就医资源。"],
-    "en": ["Doctors & Medical Specialists in China | Univadoc", "Find doctors in China by specialty. Compare clinical interests and experience in oncology, cardiology and other specialties before your visit."],
+    "en": ["Specialist Doctors in China | Univadoc", "Experienced dental and oncology specialists for international patients in China. Get matched with the right doctor through a free case review."],
     "id": ["Dokter & Spesialis Medis di Tiongkok | Univadoc", "Cari dokter di Tiongkok berdasarkan spesialisasi. Pelajari bidang klinis dan latar belakang dokter onkologi, jantung serta spesialis lain sebelum berobat."],
     "ms": ["Doktor & Pakar Perubatan di China | Univadoc", "Cari doktor di China mengikut kepakaran. Semak bidang klinikal dan latar belakang pakar onkologi, kardiologi serta kepakaran lain sebelum mendapatkan rawatan."]
   },
   "/diseases-technologies": {
     "zh": ["中国专科诊疗、常见疾病与治疗技术选择指南 | Univadoc", "了解肿瘤、心血管、神经、骨科等疾病的专科就医方向，浏览相关治疗技术与医疗资源，整理病情资料并咨询赴华诊疗的准备事项。"],
-    "en": ["Specialist Medical Care & Treatments in China | Univadoc", "Explore specialist care in China for cancer, cardiovascular, neurological and other conditions. Learn about treatment approaches and prepare for a consultation."],
+    "en": ["Treatments & Medical Technologies | Univadoc", "Advanced treatments available in China including proton therapy, robotic surgery and targeted cancer drugs. Ask Univadoc if you are eligible."],
     "id": ["Layanan Spesialis & Pengobatan di Tiongkok | Univadoc", "Jelajahi layanan spesialis di Tiongkok untuk kanker, jantung, saraf dan kondisi lainnya. Pelajari pendekatan perawatan serta persiapan untuk konsultasi."],
     "ms": ["Rawatan Pakar & Pilihan Perubatan di China | Univadoc", "Terokai rawatan pakar di China untuk kanser, penyakit jantung, saraf dan keadaan lain. Ketahui pendekatan rawatan serta persediaan untuk perundingan."]
   },
   "/cases": {
     "zh": ["国际患者来华就医案例、治疗经历与术后随访故事 | Univadoc", "阅读国际患者来华就医的案例与故事，了解病历准备、医院对接、治疗安排及随访过程，为跨境医疗规划提供个案参考。"],
-    "en": ["International Patient Stories & Cases in China | Univadoc", "Read international patient stories about seeking treatment in China, from medical records and hospital coordination to treatment arrangements and follow-up."],
+    "en": ["Patient Stories & Treatment Cases | Univadoc", "Real international patient experiences with dental and cancer treatment in China through Univadoc. See journeys, results and honest reviews."],
     "id": ["Kisah & Kasus Pasien Internasional di Tiongkok | Univadoc", "Baca kisah pasien internasional yang berobat di Tiongkok, dari persiapan rekam medis dan koordinasi rumah sakit hingga pengaturan perawatan dan tindak lanjut."],
     "ms": ["Kisah & Kes Pesakit Antarabangsa di China | Univadoc", "Baca kisah pesakit antarabangsa yang mendapatkan rawatan di China, daripada rekod perubatan dan penyelarasan hospital hingga pengaturan rawatan dan susulan."]
   },
   "/steps": {
     "zh": ["国际患者来华就医流程、病历准备与行程安排指南 | Univadoc", "了解从咨询、病历预审、医院预约到赴华治疗及回国随访的流程，查看签证、翻译、家属陪同和出行准备等国际患者实用指南。"],
-    "en": ["How to Get Medical Treatment in China | Univadoc", "Plan your care in China, from medical records and hospital appointments to follow-up. Find practical guides for visas and travelling companions."],
+    "en": ["How It Works: Treatment Journey | Univadoc", "From first WhatsApp chat to treatment in China and follow-up at home. See every step, timeline and what Univadoc handles for you."],
     "id": ["Panduan Alur Berobat di Tiongkok | Univadoc", "Rencanakan perjalanan medis ke Tiongkok, mulai konsultasi dan peninjauan rekam medis hingga janji rumah sakit serta tindak lanjut. Temukan panduan persiapan."],
     "ms": ["Panduan Mendapatkan Rawatan di China | Univadoc", "Rancang perjalanan perubatan ke China, daripada perundingan dan semakan rekod hingga janji temu hospital serta susulan. Dapatkan panduan visa dan persediaan."]
   },
   "/insurance": {
     "zh": ["来华就医保险保障、费用直付与理赔材料准备指南 | Univadoc", "了解国际患者在中国就医的保险覆盖、直付、预授权及先付后赔流程，准备保单与理赔材料，具体承保和支付安排以保险公司确认为准。"],
-    "en": ["Medical Insurance for Treatment in China | Univadoc", "Understand insurance coverage, direct billing, pre-authorisation and reimbursement for medical care in China. Prepare questions and documents for your insurer."],
+    "en": ["Insurance Guide for Treatment in China | Univadoc", "How international health insurance works for treatment in China, including direct billing options. Check your coverage with Univadoc before you travel."],
     "id": ["Asuransi untuk Pengobatan di Tiongkok | Univadoc", "Pelajari cakupan asuransi, pembayaran langsung dan penggantian biaya perawatan di Tiongkok. Siapkan dokumen dan pertanyaan untuk pihak asuransi."],
     "ms": ["Insurans untuk Rawatan Perubatan di China | Univadoc", "Fahami perlindungan insurans, bil terus, pra-kebenaran dan tuntutan bayaran rawatan di China. Sediakan soalan serta dokumen untuk syarikat insurans anda."]
   },
   "/trust": {
     "zh": ["来华就医常见问题、患者权益与跨境医疗服务说明 | Univadoc", "查看来华就医常见问题，了解医疗资源、服务流程、费用沟通与患者支持，帮助国际患者和家属准备跨境就诊所需的信息。"],
-    "en": ["China Medical Travel FAQs & Patient Support | Univadoc", "Find answers to questions about medical treatment in China, hospital coordination, costs and patient support. Prepare for your care journey with Univadoc."],
+    "en": ["Trust, Safety & FAQ | Univadoc", "How Univadoc verifies hospitals, protects your records and supports you in China. Answers to common questions from international patients."],
     "id": ["FAQ Perjalanan Medis ke Tiongkok | Univadoc", "Temukan jawaban seputar pengobatan di Tiongkok, koordinasi rumah sakit, biaya dan dukungan pasien. Siapkan perjalanan perawatan Anda bersama Univadoc."],
     "ms": ["Soalan Lazim Perjalanan Perubatan ke China | Univadoc", "Dapatkan jawapan tentang rawatan di China, penyelarasan hospital, kos dan sokongan pesakit. Bersedia untuk perjalanan rawatan anda bersama Univadoc."]
   },
   "/report": {
     "zh": ["来华就医可行性评估、病历预审与治疗费用参考 | Univadoc", "填写基础信息与就医需求，体验来华就医可行性评估，了解医疗资源、费用与下一步准备，协助您与顾问沟通就诊安排。"],
-    "en": ["China Medical Travel Assessment & Record Review | Univadoc", "Share your medical needs to explore treatment in China. Review care options, costs and preparation steps, and discuss your plans with a patient coordinator."],
+    "en": ["Get Your Treatment Report | Univadoc", "Submit your medical records and receive a personalised treatment report for China, including recommended plan, doctor and cost estimate."],
     "id": ["Penilaian Rencana Berobat di Tiongkok | Univadoc", "Sampaikan kebutuhan medis untuk menjajaki pengobatan di Tiongkok. Tinjau pilihan perawatan, biaya dan persiapan lalu diskusikan rencana bersama koordinator."],
     "ms": ["Penilaian Rancangan Rawatan di China | Univadoc", "Kongsi keperluan perubatan untuk meneroka rawatan di China. Semak pilihan, kos serta langkah persediaan dan bincangkan rancangan bersama penyelaras pesakit."]
   },
   "/steps/toolkit-detail": {
     "zh": ["国际患者来华就医病历整理、医疗翻译与复核指南 | Univadoc", "了解来华就医的病历翻译与结构化整理服务，汇总诊断、影像、化验、用药和既往治疗资料，帮助中国专科医生审阅海外医疗信息。"],
-    "en": ["Medical Record Translation & Preparation | Univadoc", "Prepare medical records for treatment in China. Learn how diagnoses, imaging, lab results and treatment history can be translated and organised for review."],
+    "en": ["Patient Toolkit: Prepare for China | Univadoc", "Checklists and practical tools to prepare for medical travel to China: documents, packing, payments and recovery planning."],
     "id": ["Penerjemahan & Persiapan Rekam Medis | Univadoc", "Siapkan rekam medis untuk berobat di Tiongkok. Pelajari penerjemahan dan penyusunan diagnosis, pencitraan, hasil laboratorium serta riwayat pengobatan."],
     "ms": ["Terjemahan & Penyediaan Rekod Perubatan | Univadoc", "Sediakan rekod untuk rawatan di China. Ketahui cara diagnosis, imej perubatan, keputusan makmal dan sejarah rawatan diterjemah serta disusun untuk semakan."]
   },
   "/guides/assessment": {
     "zh": ["来华就医可行性评估、病例准备与方案沟通指南 | Univadoc", "了解来华就医可行性评估的资料准备、医疗资源匹配及费用沟通要点，协助国际患者在赴华前梳理病情与就诊需求。"],
-    "en": ["China Medical Travel Assessment Guide | Univadoc", "Learn how to prepare for a medical travel assessment for China, including clinical records, hospital matching, cost discussions and questions before travelling."],
+    "en": ["Medical Assessment Guide | Univadoc", "What medical records to send for assessment before treatment in China, and how Univadoc reviews your case step by step."],
     "id": ["Panduan Penilaian Berobat ke Tiongkok | Univadoc", "Pelajari persiapan penilaian perjalanan medis ke Tiongkok, termasuk rekam klinis, pencocokan rumah sakit, diskusi biaya dan pertanyaan sebelum keberangkatan."],
     "ms": ["Panduan Penilaian Rawatan ke China | Univadoc", "Ketahui persediaan penilaian perjalanan perubatan ke China, termasuk rekod klinikal, padanan hospital, perbincangan kos dan soalan sebelum berlepas."]
   },
   "/guides/companions": {
     "zh": ["来华就医家属陪同、住宿安排与院内陪护指南 | Univadoc", "查看家属陪同赴华就医的准备事项，了解行程、住宿、医院陪护与日常沟通安排，为患者及陪同家属规划跨境医疗旅程。"],
-    "en": ["China Medical Travel Guide for Companions | Univadoc", "Prepare to accompany a patient to China. Review travel, accommodation, hospital support and communication considerations for relatives and caregivers."],
+    "en": ["Guide for Companions & Family | Univadoc", "Planning to accompany a patient to China? Visas, hotels, hospital access and daily life tips for family members and companions."],
     "id": ["Panduan Pendamping Pasien ke Tiongkok | Univadoc", "Bersiap mendampingi pasien ke Tiongkok. Pelajari perjalanan, akomodasi, dukungan rumah sakit dan komunikasi untuk keluarga serta pendamping pasien."],
     "ms": ["Panduan Pengiring Pesakit ke China | Univadoc", "Bersedia mengiringi pesakit ke China. Semak urusan perjalanan, penginapan, sokongan hospital serta komunikasi untuk ahli keluarga dan penjaga."]
   },
   "/guides/medication-entry": {
     "zh": ["赴华就医个人药品携带、证明文件与入境准备指南 | Univadoc", "了解赴华就医携带自用药品的准备事项，整理处方、药品清单及相关证明，提前核对中国海关与药品入境的最新规定。"],
-    "en": ["Bringing Medication to China: Patient Guide | Univadoc", "Prepare personal medication for travel to China. Organise prescriptions and medicine lists, and check current customs requirements before your medical trip."],
+    "en": ["Bringing Medication into China | Univadoc", "Rules for bringing prescription medication into China for medical travel, including declarations, quantities and prohibited items."],
     "id": ["Membawa Obat ke Tiongkok: Panduan Pasien | Univadoc", "Siapkan obat pribadi untuk perjalanan medis ke Tiongkok. Susun resep serta daftar obat dan periksa persyaratan bea cukai terbaru sebelum berangkat."],
     "ms": ["Membawa Ubat ke China: Panduan Pesakit | Univadoc", "Sediakan ubat peribadi untuk perjalanan perubatan ke China. Susun preskripsi serta senarai ubat dan semak keperluan kastam terkini sebelum berlepas."]
   },
   "/guides/muslim": {
     "zh": ["穆斯林患者来华就医、清真饮食和礼拜安排指南 | Univadoc", "了解穆斯林患者赴华就医的饮食、礼拜、住宿、医疗沟通与行程准备，协助患者及家属提前沟通文化与日常照护需求。"],
-    "en": ["Muslim Patient Guide to Medical Care in China | Univadoc", "Plan medical travel to China with guidance for Muslim patients on food, prayer, accommodation and communication. Discuss personal care needs before your visit."],
+    "en": ["Muslim Patient Guide to China | Univadoc", "Halal food, prayer facilities and Muslim-friendly hospitals in Shanghai and China. Univadoc supports Muslim patients throughout treatment."],
     "id": ["Panduan Pasien Muslim Berobat di Tiongkok | Univadoc", "Rencanakan perjalanan medis ke Tiongkok dengan panduan makanan, ibadah, akomodasi dan komunikasi bagi pasien Muslim. Diskusikan kebutuhan sebelum berkunjung."],
     "ms": ["Panduan Pesakit Muslim untuk Rawatan di China | Univadoc", "Rancang perjalanan perubatan ke China dengan panduan makanan, solat, penginapan dan komunikasi untuk pesakit Muslim. Bincangkan keperluan sebelum lawatan."]
   },
   "/guides/steps-flow": {
     "zh": ["来华就医步骤、到院就诊流程与回国随访详解 | Univadoc", "查看从提交病历、医疗评估、医院预约到赴华就诊、治疗及随访的具体步骤，了解国际患者各阶段需要准备的资料与沟通事项。"],
-    "en": ["China Hospital Visits: Medical Travel Steps | Univadoc", "Follow the steps for seeking care in China, from submitting records and arranging appointments to hospital visits and follow-up. Prepare for each stage."],
+    "en": ["Treatment Steps & Timeline | Univadoc", "Typical timelines for dental and cancer treatment trips to China, from assessment and visa to treatment, recovery and follow-up."],
     "id": ["Tahapan Kunjungan Medis di Tiongkok | Univadoc", "Ikuti tahapan berobat di Tiongkok, mulai pengiriman rekam medis dan pengaturan janji hingga kunjungan rumah sakit serta tindak lanjut. Siapkan setiap tahap."],
     "ms": ["Langkah Lawatan Hospital & Rawatan di China | Univadoc", "Ikuti langkah rawatan di China, daripada penyerahan rekod dan pengaturan janji temu hingga lawatan hospital serta susulan. Bersedia untuk setiap peringkat."]
   },
   "/guides/visa": {
     "zh": ["赴华就医签证申请、医院邀请函及材料准备指南 | Univadoc", "了解赴华就医前的签证申请材料、行程与医院证明准备，核对适用签证及入境要求，具体办理事项以中国使领馆最新规定为准。"],
-    "en": ["China Visa Preparation for Medical Travel | Univadoc", "Prepare visa documents for medical travel to China, including itinerary and hospital paperwork. Check current entry requirements with the Chinese consulate."],
+    "en": ["Medical Visa for China Guide | Univadoc", "How to apply for a Chinese medical visa, required documents, invitation letters and processing times for patients and companions."],
     "id": ["Persiapan Visa untuk Berobat ke Tiongkok | Univadoc", "Siapkan dokumen visa untuk perjalanan medis ke Tiongkok, termasuk rencana perjalanan dan surat rumah sakit. Periksa syarat terbaru melalui konsulat Tiongkok."],
     "ms": ["Persediaan Visa untuk Rawatan ke China | Univadoc", "Sediakan dokumen visa untuk perjalanan perubatan ke China, termasuk jadual perjalanan dan surat hospital. Semak syarat kemasukan terkini dengan konsulat China."]
   },
   "/news": {
     "zh": ["平台新闻动态、医学内容审校更新与海外媒体报道 | Univadoc", "查看 Univadoc 的平台动态与海外媒体报道，了解国际患者服务、来华医疗协调和跨境医疗平台的发展信息。"],
-    "en": ["Univadoc News & International Media Coverage", "Read Univadoc news and international media coverage about its medical travel platform, patient support and connections with healthcare providers in China."],
+    "en": ["News & Medical Updates | Univadoc", "Latest updates on medical treatment in China, new cancer drugs, dental technology and Univadoc services for international patients."],
     "id": ["Berita Univadoc & Liputan Media Internasional", "Baca berita Univadoc dan liputan media internasional mengenai platform perjalanan medis, dukungan pasien serta hubungan dengan penyedia layanan di Tiongkok."],
     "ms": ["Berita Univadoc & Liputan Media Antarabangsa", "Baca berita Univadoc dan liputan media antarabangsa tentang platform perjalanan perubatan, sokongan pesakit serta hubungan dengan penyedia rawatan di China."]
   },
   "/about": {
     "zh": ["关于我们、国际患者服务团队与来华就医协调流程 | Univadoc", "了解 Univadoc 的平台定位、服务团队及国际患者支持，查看机构资质与联系方式，咨询医院匹配、病历准备和赴华就医安排。"],
-    "en": ["About Univadoc: Medical Travel Support in China", "Meet Univadoc and learn about its international patient support, medical coordination and credentials. Contact the team about hospitals, records and travel."],
+    "en": ["About Univadoc: Medical Travel to China | Univadoc", "Univadoc helps international patients access dental and cancer treatment in China with transparent pricing and end-to-end support."],
     "id": ["Tentang Univadoc: Dukungan Berobat di Tiongkok", "Kenali Univadoc, dukungan pasien internasional, koordinasi medis dan kredensialnya. Hubungi tim untuk rumah sakit, rekam medis serta persiapan perjalanan."],
     "ms": ["Tentang Univadoc: Sokongan Rawatan di China", "Kenali Univadoc, sokongan pesakit antarabangsa, penyelarasan perubatan dan kelayakannya. Hubungi pasukan tentang hospital, rekod serta persediaan perjalanan."]
   },
   "/contact": {
     "zh": ["联系我们、来华就医咨询与国际患者服务联系方式 | Univadoc", "通过电话、电子邮箱或 WhatsApp 联系 Univadoc 国际患者服务团队，了解来华就医准备、医院与医生选择、服务范围和费用说明。"],
-    "en": ["Contact the Patient Support Team | Univadoc", "Reach Univadoc by phone, email or WhatsApp for help with care in China, preparing for an appointment, choosing a hospital and discussing service fees."],
+    "en": ["Contact Univadoc | WhatsApp & Email", "Contact Univadoc on WhatsApp or email univadoc@outlook.com for dental implants and cancer treatment in China. Fast replies, free consultation."],
     "id": ["Hubungi Tim Layanan Pasien | Univadoc", "Hubungi Univadoc melalui telepon, email atau WhatsApp untuk bertanya tentang perawatan di Tiongkok, pilihan rumah sakit dan biaya layanan."],
     "ms": ["Hubungi Pasukan Khidmat Pesakit | Univadoc", "Hubungi Univadoc melalui telefon, e-mel atau WhatsApp untuk maklumat tentang rawatan di China, pilihan hospital, persediaan dan yuran perkhidmatan."]
   },
   "/privacy": {
     "zh": ["来华就医咨询、病历提交与个人资料使用说明 | Univadoc", "了解咨询和就医协调时提交哪些资料、如何使用联系方式及病历、怎样询问接收方和保存期限，以及如何联系团队申请更正或删除。"],
-    "en": ["Privacy and Use of Patient Information | Univadoc", "Learn how contact details and medical records support your care request, what to ask before sharing them and how to request a correction or deletion."],
+    "en": ["Privacy Policy - Your Data | Univadoc", "How Univadoc collects, uses and protects your personal and medical information when you enquire about treatment in China."],
     "id": ["Privasi dan Penggunaan Data Pasien | Univadoc", "Pelajari penggunaan data kontak dan rekam medis untuk layanan Anda, hal yang perlu ditanyakan, serta cara meminta koreksi atau penghapusan data."],
     "ms": ["Privasi dan Penggunaan Maklumat Pesakit | Univadoc", "Ketahui cara maklumat hubungan dan rekod perubatan digunakan, soalan sebelum berkongsi serta cara memohon pembetulan atau pemadaman data."]
   },
   "/terms": {
     "zh": ["国际患者来华就医协调服务范围与费用确认说明 | Univadoc", "了解 Univadoc 的病历整理、医院选择与预约协调服务，查看就诊前需要确认的服务内容、费用范围和书面报价项目。"],
-    "en": ["Care Coordination Services and Fees | Univadoc", "Understand how Univadoc helps with medical records and appointments in China and what to check in a written quote before paying for services."],
+    "en": ["Terms of Service & Conditions | Univadoc", "Terms for using Univadoc medical travel coordination services, including quotations, payments, cancellations and responsibilities."],
     "id": ["Layanan Koordinasi dan Biaya Perawatan | Univadoc", "Kenali layanan Univadoc untuk rekam medis dan janji temu di Tiongkok serta rincian yang perlu dikonfirmasi sebelum membayar layanan."],
     "ms": ["Penyelarasan Rawatan dan Yuran Perkhidmatan | Univadoc", "Ketahui cara Univadoc menyelaras rekod perubatan dan janji temu di China serta perkara yang perlu disahkan dalam sebut harga sebelum bayaran."]
   }

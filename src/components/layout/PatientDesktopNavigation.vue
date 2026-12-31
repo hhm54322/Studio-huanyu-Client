@@ -82,7 +82,7 @@ function clickNavigation(path: string, event: MouseEvent) {
     window.dispatchEvent(new CustomEvent('dental-navigation-home'))
   }
 }
-async function changeLanguage(code: Locale) { if (!await app.selectLocale(code)) return; close(); await router.replace({ query:{ ...route.query, lang:code }, hash:route.hash }) }
+async function changeLanguage(code: Locale) { if (await app.selectLocale(code)) close() }
 async function fitNavigation() {
   await nextTick()
   const node = navigation.value
@@ -162,7 +162,7 @@ onBeforeUnmount(() => {
         <RouterLink v-else :to="navigationTarget(item.path)" class="patient-desktop-navigation__link" :class="{ 'is-active': itemActive(item.path) }"
           :title="label(item.label)" :aria-label="label(item.label)" :data-figma-node="sourceId(item.label)" :aria-current="itemActive(item.path) ? 'page' : undefined" @pointerenter="close" @click="clickNavigation(item.path, $event)">{{ compactLabel(item.label) }}</RouterLink>
       </template>
-      <button type="button" class="patient-desktop-navigation__language" data-navigation-trigger="language" :aria-label="t('conversion.navigation.language')"
+      <button type="button" class="patient-desktop-navigation__language" data-navigation-trigger="language" @pointerenter="app.warmLanguages" @focus="app.warmLanguages" :aria-label="t('conversion.navigation.language')"
         :aria-expanded="open === 'language'" aria-controls="patient-navigation-language" @click="open === 'language' ? close() : show('language')"
         @keydown="triggerKey($event, 'language')"><img src="/images/figma/home-revision/node-1523-111.svg" alt="" /><span>{{ tx(currentLanguage.flag) }}</span>{{ tx(currentLanguage.short) }}</button>
     </div>

@@ -41,8 +41,8 @@ export function replaceDentalPortrait(node: SourceNode, portrait: string) {
 
 const matchingCache = new Map<string, { root: SourceNode; actions: Record<string, HomeSourceAction>; attributes: Record<string, Record<string, string | number | boolean>> }>()
 
-export function createDentalPhysicianMatching(ids: number[]) {
-  const cacheKey = ids.join(',')
+export function createDentalPhysicianMatching(ids: number[], localized = false) {
+  const cacheKey = `${localized}:${ids.join(',')}`
   const cached = matchingCache.get(cacheKey)
   if (cached) return cached
   const root = structuredClone(dentalMatchingSource())
@@ -64,7 +64,10 @@ export function createDentalPhysicianMatching(ids: number[]) {
     const previewPanel = at('2294:7088')
     const sourceGap = at('2294:7093').y - previewPanel.y - previewPanel.height
     const removedHeight = hasCases ? 0 : previewPanel.height + sourceGap
-    const cardHeight = template.height - removedHeight
+    // The official name, job title and department must clear the price badge.
+    // Localized canvases measure this column in DentalDesktopFlow.
+    const extra = localized ? 0 : 40
+    const cardHeight = template.height - removedHeight + extra
     resize(card, { height: cardHeight })
     previewPanel.visible = hasCases
     if (!hasCases) {
@@ -97,6 +100,20 @@ export function createDentalPhysicianMatching(ids: number[]) {
     text('2294:7087', doctor.specialty)
     at('2294:7087').css += ';display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:normal;'
     text('2294:7097', '深圳牙科机构')
+    }
+    if (extra) {
+      resize(at('2294:7062'), { height: 74 + extra })
+      resize(at('2294:7065'), { height: 74 + extra })
+      resize(at('2294:7066'), { width: 173, height: 58 })
+      resize(at('2294:7069'), { x: 0, y: 22, width: 173, height: 36 })
+      resize(at('2294:7070'), { width: 173, height: 36 })
+      at('2294:7070').css += ';white-space:normal;line-height:18px;'
+      resize(at('2294:7071'), { y: 66, width: 269 })
+      resize(at('2294:7075'), { width: 249 })
+      resize(at('2294:7076'), { y: 94 })
+      for (const id of ['2294:7086', '2294:7088', '2294:7093', '2294:7098']) {
+        resize(at(id), { y: at(id).y + extra })
+      }
     }
     const idFor = (source: string) => `${source}::dental-physician-${doctor.id}`
     for (const node of dentalDescendants(card)) {

@@ -34,6 +34,13 @@ python3 scripts/verify-univadoc.py dist --edge --full --redirects
 
 DNS 切换前可通过 `--connect-cname` 直连已分配的 CDN，保留真实 Host 与 TLS 校验。正式切换后的验收去掉该参数。
 
+### 独立站及 WhatsApp 发布记录 · 20261230231329
+
+- 患者站更新四语切换、排版、B-02～B-04 联系入口和 C03 已建的 25 个英文页面元数据。后台只发布 huanyu-wa 及其接待管理界面，甲方接待配置在切换前后摘要一致。未运行导入、未修改业务账号或权重，未更新主 API、报告、医院或渠道端。
+- 阿里云 CDN 14 批任务回查，602 项刷新、42 项预热全部完成。两地复核 128 个公开 HTML、160 条旧语言入口、跳转、私密页、接口健康和 CORS。37 条路由及状态 × 4 种语言 × 2 种宽度，296 组布局复查通过。Chrome 桌面和手机、WebKit 手机直连共 444 次切换无整页重载。另验 16 组交互和 14 组模拟个人服务状态。隔离环境验证 256 个静态链接、330 个页面 WhatsApp 入口、来源码和 1 比 3 分配。
+- 初次加载时，WebKit 复用已缓存资源并快速滚动，About 页可在未切换语言的情况下因分段加载而位移。区块加载完后该条件下仍测得两次 18 和 12 像素的变化，公网直接加载复测通过。浏览器模拟未覆盖真机。YouTube 入口缺少正式账号链接，C03 余下 8 条为待建页面，历史全量 Figma 审计仍有未通过项。
+- 5,528 个发布文件已核验。Web 回滚为 20261230181037，WhatsApp 回滚为 20261228095233。对应备份为 /opt/huanyu/backups/website-before-20261230231329.tar.gz 和 /opt/huanyu/backups/whatsapp-before-20261230231329.tar.gz，旧映射与 Nginx 配置在 /opt/huanyu/releases/20261230231329/。已分别执行保留计划及核验，复查 web plan 0、wa plan 0。证据在 artifacts/deployment/20261230231329/Univadoc-release.html 和 acceptance.json。
+
 ### 独立站发布记录 · 20261230181037
 
 - 2026 年 12 月 30 日 18 时 24 分，`c96af52` 修复手机首页和牙科首次加载的页脚闪现。只更新患者站静态产物及配套 SEO 映射。首屏预热清单包含 MobileHome 和 DentalProjectSelection 的 JS、CSS。见[四语首屏复测记录](implementation/seo-batch-a-20261230.md#首屏复测)。

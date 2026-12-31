@@ -278,3 +278,50 @@ test('different width buttons share a height and their text stays vertically cen
  assert.equal(px(result,'second','height'),height)
  assert.equal(px(result,'second-label','top'),(height-20)/2)
 })
+
+test('absolute cost table and mask stay superimposed inside a horizontal scroller',()=>{
+ const inner=node('inner',{width:482,children:[node('amount',{width:100,text:'欧洲'})]})
+ const overlay=node('border',{width:311})
+ const root={...node('viewport',{width:311,layout:'display:flex;justify-content:space-between;',children:[inner,overlay]}),name:'Mask group'}
+ const result=sourceLocaleLayout(root,()=> 'Europe',{styles:{inner:'width:482px!important;'}})
+ assert.equal(px(result,'inner','width'),482)
+ assert.equal(px(result,'border','left'),0)
+})
+
+test('a wrapped label grows all price cells, keeping each currency in its original column',()=>{
+ const cell=(id,x,width,text)=>node(id,{x,width,height:40,children:[node(id+'-text',{x:8,y:10,width:width-16,height:20,text})]})
+ const row=(id,y,width,text)=>({...node(id,{y,width:120+width,height:40,children:[
+   cell(id+'-name',0,120,text),
+   node(id+'-prices',{x:120,width,children:[cell(id+'-a',0,120,'中国'),cell(id+'-b',120,120,'美国'),cell(id+'-c',240,width-240,'欧洲')]})
+ ]}),name:y?'Table Row':'Table Header'})
+ const root={...node('table',{width:480,height:120,children:[row('head',0,340,'项目'),row('body',40,360,'治疗'),row('next',80,360,'检查')]}),name:'Table'}
+ const result=sourceLocaleLayout(root,t=>t==='治疗'?'A procedure with a long translated label':'Price')
+ const height=px(result,'body-name','height')
+ assert.ok(height>40)
+ for(const key of ['a','b','c']) {
+   assert.equal(px(result,'head-'+key,'width'),120)
+   assert.equal(px(result,'body-'+key,'height'),height)
+   assert.equal(px(result,'body-'+key,'left'),px(result,'head-'+key,'left'))
+ }
+ assert.equal(px(result,'next','top'),px(result,'body','top')+height)
+})
+
+test('shared caption heights align the next controls without hiding the longer caption',()=>{
+ const card=(id,x,text)=>node(id,{x,width:132,height:90,layout:'display:flex;flex-direction:column;',children:[
+   node(id+'-caption',{width:132,height:20,text}),
+   node(id+'-button',{y:34,width:92,height:40})
+ ]})
+ const root=node('cards',{height:90,children:[card('one',0,'甲'),card('two',160,'乙')]})
+ const result=sourceLocaleLayout(root,t=>t==='甲'?'Short':'An especially long translated caption over multiple lines',{heightGroups:[['one-caption','two-caption']]})
+ assert.ok(px(result,'two-button','top')>34)
+ assert.equal(px(result,'one-button','top'),px(result,'two-button','top'))
+})
+
+test('explicit single-line numbers leave captions at their authored row',()=>{
+ const number=node('counter',{width:40,height:20,text:'数字'})
+ const caption=node('caption',{width:40,height:20,y:36,text:'说明'})
+ const root=node('metric',{width:40,height:56,layout:'display:flex;flex-direction:column;',children:[number,caption]})
+ const result=sourceLocaleLayout(root,t=>t==='数字'?'8,000+':'Label',{styles:{counter:'white-space:nowrap!important'}})
+ assert.equal(px(result,'counter','height'),20)
+ assert.equal(px(result,'caption','top'),36)
+})

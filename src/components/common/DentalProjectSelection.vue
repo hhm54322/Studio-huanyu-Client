@@ -97,12 +97,12 @@ watch(localizedGrid, element => {
   measure()
 }, { flush: 'post' })
 const projectLayout = computed(() => {
-  const heights = cards.map(({ card }, index) => {
+  const heights = cards.map(({ card, toggle }, index) => {
     const rest = node(card).height - (index === 0 ? node(5720).height : index === 1 ? 4 : 0)
     const project = props.projects[index]!
-    const selected = project.id === props.selectedProject
+    const offset = node(5715).y - node(toggle).y
     const expanded = props.expandedProjects.has(project.id)
-    return rest + (selected ? 4 : 0) + (expanded ? detailHeights.value[project.id] ?? node(5720).height : 0)
+    return rest + offset + (expanded ? detailHeights.value[project.id] ?? node(5720).height : 0)
   })
   const rows = [heights.slice(0, 3), heights.slice(3, 6), heights.slice(6)]
   const rowTops = rows.map((_, i) => rows.slice(0, i).reduce((sum, row) => sum + Math.max(...row) + rowGap, 0))
@@ -164,7 +164,7 @@ const styles = computed<Record<string, string>>(() => {
   set(5701, `height:${layout.gridHeight}px;`)
   set(5845, `top:${layout.gridHeight}px;`)
   set(5851, `top:${layout.footerTop}px;`)
-  cards.forEach(({ card, content, arrow }, index) => {
+  cards.forEach(({ card, content, arrow, toggle }, index) => {
     const project = props.projects[index]!
     const isSelected = props.selectedProject === project.id
     const expanded = props.expandedProjects.has(project.id)
@@ -172,6 +172,7 @@ const styles = computed<Record<string, string>>(() => {
     set(card, `top:${layout.rowTops[Math.floor(index / 3)]}px;height:${layout.heights[index]}px;border:0;box-shadow:none;${isSelected ? selectedPaint : restingPaint}`)
     node(card).children.forEach(child => { out[child.id] = `left:${child.x + shift - (isSelected ? 2 : 0)}px;top:${child.y + shift - (isSelected ? 2 : 0)}px;` })
     if (expanded) set(content, `height:${node(content).height - (index === 0 ? node(5720).height : 0) + (detailHeights.value[project.id] ?? node(5720).height)}px;`)
+    if (!localized.value) set(toggle, `top:${node(5715).y}px;`)
     set(arrow, `rotate:${expanded ? 180 : 0}deg;`)
   })
   set(5720, `height:${props.expandedProjects.has('implant') ? node(5720).height : 0}px;opacity:${props.expandedProjects.has('implant') ? 1 : 0};overflow:hidden;`)
@@ -231,7 +232,8 @@ function activate(action: string) {
         </div>
         <div v-if="localized && layer.id === node(5701).id" ref="localizedGrid" class="dental-project-localized-grid">
           <article v-for="(card, index) in cards" :key="card.card" class="dental-project-localized-card"
-            :class="{ 'is-selected': selectedProject === projects[index]!.id }" :data-localized-project="projects[index]!.id">
+            :class="{ 'is-selected': selectedProject === projects[index]!.id }" :data-localized-project="projects[index]!.id"
+            :style="{ '--project-row': 1 + Math.floor(index / 3) * 6 }">
             <img class="dental-project-localized-card__icon" :src="node(card.icon).svg" alt="" aria-hidden="true" />
             <div class="dental-project-localized-card__content">
               <div class="dental-project-localized-card__heading">
@@ -259,7 +261,7 @@ function activate(action: string) {
         </div>
         <template v-for="({ content }, index) in cards" :key="content">
           <AccordionPanel v-if="!localized && index > 0 && layer.id === node(content).id"
-            :id="`dental-details-${projects[index]!.id}`" class="dental-project-extra" :style="{ top: `${node(content).height}px` }" :open="expandedProjects.has(projects[index]!.id)">
+            :id="`dental-details-${projects[index]!.id}`" class="dental-project-extra" :style="{ top: `${node(5715).y + node(5715).height}px` }" :open="expandedProjects.has(projects[index]!.id)">
             <div :ref="element => measureDetail(element, projects[index]!.id)" class="dental-project-extra__inner">
               <p><b>{{ tx('适用人群：') }}</b>{{ tx(projects[index]!.suitable) }}</p>
               <p><b>{{ tx('治疗流程：') }}</b>{{ tx(projects[index]!.detail) }}</p>
@@ -300,8 +302,13 @@ function activate(action: string) {
     grid-template-columns:minmax(0,1fr);
     row-gap:0;
   }
-  .dental-project-localized-card { grid-row:span 6; }
-  .dental-project-localized-card__content { grid-row:span 5; }
+  .dental-project-localized-grid { row-gap:0; }
+  .dental-project-localized-card { grid-row:var(--project-row) / span 5; }
+  .dental-project-localized-card:nth-child(n+4) { margin-top:24px; }
+  .dental-project-localized-card__content { grid-row:span 4; }
+  .dental-project-localized-card:has([aria-expanded="true"]) { grid-row-end:span 6; }
+  .dental-project-localized-card__content:has([aria-expanded="true"]) { grid-row:span 5; }
+  .dental-project-localized-card__content > [aria-hidden="true"] { display:none; }
 }
 .dental-project-localized-card__heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
 .dental-project-localized-card__heading h3 { min-width:0; margin:0; color:#1e3a5f; font-size:24px; font-weight:600; line-height:1.25; overflow-wrap:break-word; }

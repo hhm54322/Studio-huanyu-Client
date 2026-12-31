@@ -98,6 +98,21 @@ const baselineNodes = computed(() => {
   if (desktop.value && !mobile.value) collect(desktop.value)
   return ids
 })
+// Corresponding content tracks in the desktop grids. Synchronise only
+// the rows above the action, never the detail panels or the image crops.
+const tracks: Record<string, number[][]> = {
+  '5112:504': [[515,525,535,545]],
+  '4930:2979': [[2994,3007,3020,3033]],
+  '4930:4439': [[4457,4464,4471]],
+  '4930:4629': [[4640,4650,4660,4670],[4644,4654,4664,4674]],
+  '4930:4720': [[4730,4761,4793,4825],[4737,4769,4801,4832],
+                [4743,4775,4807,4838],[4753,4785,4817,4848]],
+}
+const heightGroups = computed(() => {
+  if (!desktop.value || mobile.value) return
+  const prefix = desktop.value.id.split(':')[0]
+  return tracks[desktop.value.id]?.map(row => row.map(id => prefix + ':' + id))
+})
 const sourceStyles = computed(() => {
   const styles: Record<string, string> = { ...mobileAssetStyles.value, ...props.styles }
   if (localized.value && !mobile.value) {
@@ -117,10 +132,6 @@ const sourceStyles = computed(() => {
         styles[`4930:${row + 1}`] = 'width:calc(100% - 64px);'
         styles[`4930:${row + 3}`] = 'width:calc(100% - 95px);'
       }
-    }
-    if (desktop.value?.id === '4930:4677') {
-      // Reserve two title lines in every tile, keeping rankings aligned.
-      for (const id of [4690, 4697, 4704, 4711]) styles[`4930:${id}`] = 'height:40px;'
     }
   }
   if (!props.hero || width.value <= 1440 || !desktop.value) return styles
@@ -148,7 +159,7 @@ const reservedHeight = computed(() => {
   <section ref="section" class="home-revision-section" :class="{ 'is-mobile': mobile, 'is-hero': hero }"
     :style="{ height: reservedHeight, background, '--source-mosaic-height': Math.max(0,width - 40) * 387 / 1216 + 'px' }" :aria-busy="!node && !failed">
     <div v-if="node" class="section-canvas" :style="mobile ? undefined : { transform: `translateX(-50%) scale(${scale})` }">
-      <HomeSourceNode :node="node" :actions="actions" :tags="tags" :attributes="attributes" :styles="sourceStyles" :texts="texts" :hidden="hidden" :fixed-roots="fixedRoots"
+      <HomeSourceNode :node="node" :actions="actions" :tags="tags" :attributes="attributes" :styles="sourceStyles" :height-groups="heightGroups" :texts="texts" :hidden="hidden" :fixed-roots="fixedRoots"
         root :fluid="mobile" :baseline-nodes="baselineNodes" :defer-images="!hero" @layout="translatedHeight = $event" @activate="(action, event) => emit('activate', action, event)">
         <template #after="slotProps"><slot name="after" v-bind="slotProps" /></template>
       </HomeSourceNode>
@@ -254,17 +265,26 @@ const reservedHeight = computed(() => {
 .is-mobile :deep([data-home-card-copy] > :first-child) { flex: 1 0 auto !important; }
 .is-mobile :deep([data-home-card-copy] [data-home-card-cta]) { margin-top: auto !important; }
 
+/* Tablet grids form two independent rows. Let each card's own
+   description take the free space before its action. */
+.is-mobile :deep([data-figma-node="4930:2988"] > * > [data-home-card-cta]),
+.is-mobile :deep([data-figma-node="4930:4728"] [data-home-card-cta]),
+.is-mobile :deep([data-home-media] [data-home-card-cta]) { margin-top: auto !important; }
+.is-mobile :deep([data-figma-node="4930:4728"] > * > :last-child),
+.is-mobile :deep([data-figma-node="4930:4728"] > * > :last-child > :last-child),
+.is-mobile :deep([data-home-media] > :first-child),
+.is-mobile :deep([data-home-media] > :first-child > :last-child) { flex: 1 0 auto !important; }
 /* Photo cards share the row height. Keep the extra space above the action. */
 .home-revision-section:not(.is-mobile):not(:lang(zh)) :deep(
-  [data-figma-name="Article"] > :first-child:has([data-home-card-cta])
+  [data-figma-name="Article"]:has([data-home-card-copy]) > :first-child
 ) { height: 100% !important; }
 .home-revision-section:not(.is-mobile):not(:lang(zh)) :deep(
-  [data-figma-name="Article"] > :first-child > :nth-child(2):has([data-home-card-cta])
+  [data-figma-name="Article"]:has([data-home-card-copy]) > :first-child > :nth-child(2)
 ) { height: auto !important; bottom: 0 !important; }
 .home-revision-section:not(.is-mobile):not(:lang(zh)) :deep(
-  [data-figma-name="Article"] :has(> [data-home-card-cta])
+  [data-home-card-copy] :has(> [data-home-card-cta])
 ) { height: auto !important; bottom: 28px !important; }
-.home-revision-section:not(.is-mobile):not(:lang(zh)) :deep([data-figma-name="Article"] [data-home-card-cta]) {
+.home-revision-section:not(.is-mobile):not(:lang(zh)) :deep([data-home-card-copy] [data-home-card-cta]) {
   top: auto !important;
   bottom: 0 !important;
 }

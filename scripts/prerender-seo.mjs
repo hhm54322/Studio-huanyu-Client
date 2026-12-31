@@ -111,7 +111,7 @@ function render(key, data) {
     entry: 'static-footer', lang, contact_path: path, channel: 'unknown' })
   return body + '</ul></nav><footer><a href="mailto:' + escape(organization.email) + '">' + escape(organization.email) +
     '</a> · <a href="tel:' + escape(organization.telephone) + '">' + escape(organization.telephone) +
-    '</a> · <a href="/go/wa?' + escape(query.toString()) + `">WhatsApp</a><span>© ${escape(organization.legalName)} / Univadoc</span></footer></main>`
+    '</a> · <a href="/go/wa?' + escape(query.toString()) + `" title="WhatsApp (wa.me)" rel="noopener noreferrer" target="_blank">WhatsApp</a><span>© ${escape(organization.legalName)} / Univadoc</span></footer></main>`
 }
 
 const imageSizes = new Map()

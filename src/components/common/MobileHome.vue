@@ -52,35 +52,40 @@ if (matching.textRuns?.[1] && pricing.textRuns?.[1]) {
   for (const item of [matching, pricing]) item.text = item.textRuns!.map((run) => run.text).join('')
 }
 const { tx, locale } = useSiteCopy()
-const labels = mobileHomeLabels(locale.value)
-labels[id(9569)] = infoText(locale.value, 'languageSupport')
-// The raw phone export contains shortened excerpts, distinct from the
-// full paragraphs in the catalog. Keep the excerpts and their line lengths.
-if (locale.value === 'zh') {
-  for (const node of nodes.values()) {
-    if (node.type === 'TEXT' && node.text.includes('univadoc ')) {
-      labels[node.id] = node.text.replace(/\bunivadoc /g, 'Univadoc ')
+const labels = computed(() => {
+  const labels = mobileHomeLabels(locale.value)
+  labels[id(9569)] = infoText(locale.value, 'languageSupport')
+  // The raw phone export contains shortened excerpts, distinct from the
+  // full paragraphs in the catalog. Keep the excerpts and their line lengths.
+  if (locale.value === 'zh') {
+    for (const node of nodes.values()) {
+      if (node.type === 'TEXT' && node.text.includes('univadoc ')) {
+        labels[node.id] = node.text.replace(/\bunivadoc /g, 'Univadoc ')
+      }
     }
   }
-}
+  return labels
+})
 // Keep the original slots and align each short label with its own icon.
 // Intrinsic CJK run widths do not describe the space available in a card.
-const localizedStyles: Record<string,string> = {}
-if (locale.value !== 'zh') {
+const localizedStyles = computed(() => {
+  const styles: Record<string, string> = {}
+  if (locale.value === 'zh') return styles
   for (const n of nodes.values()) {
     if (n.type === 'TEXT' && n.css.includes('white-space:nowrap') && !n.css.includes('text-align:center')) {
-      localizedStyles[n.id] = 'width:max-content;'
+      styles[n.id] = 'width:max-content;'
     }
   }
   for (const n of nodes.values()) {
     if (n.name !== 'Link' || n.children.length !== 2 || !n.children.some(child => child.type === 'TEXT')) continue
-    localizedStyles[n.id] = 'display:flex;gap:4px;align-items:center;justify-content:center;'
-    for (const child of n.children) localizedStyles[child.id] =
+    styles[n.id] = 'display:flex;gap:4px;align-items:center;justify-content:center;'
+    for (const child of n.children) styles[child.id] =
       'position:relative;inset:auto;flex:none;' + (child.type === 'TEXT' ? 'width:max-content;' : '')
   }
-}
-const text = (key: number) => labels[id(key)] || tx(nodes.get(id(key))?.text ?? '')
-const attributes: Record<string, Record<string, string | number>> = { [id(10097)]: { tabindex: 0, role: 'region', 'aria-label': text(10072) } }
+  return styles
+})
+const text = (key: number) => labels.value[id(key)] || tx(nodes.get(id(key))?.text ?? '')
+const attributes: Record<string, Record<string, string | number>> = { [id(10097)]: { tabindex: 0, role: 'region', get 'aria-label'() { return text(10072) } } }
 const actions: Record<string, HomeSourceAction> = {}
 function link(keys: number[], href: string) {
   keys.forEach((key) => (actions[id(key)] = { href }))
@@ -104,11 +109,11 @@ actions[id(10175)] = homeRevisionActions['4930:4208']!
 actions[id(10191)] = homeRevisionActions['4930:4229']!
 ;[9528, 9544, 9560, 9576, 9592, 9608].forEach((key, i) => button([key], 'why:' + i))
 ;[10628, 10660, 10692, 10724].forEach((key, i) => button([key], 'doctor:' + i))
-const details: Record<string, { title: string; lines: string[] }> = {}
+const details: Record<string, () => { title: string; lines: string[] }> = {}
 type DetailKey = keyof typeof full extends `${infer N extends number}` ? N : never
 function more(key: number, title: number, ...items: DetailKey[]) {
   button([key], 'detail:' + key)
-  details[key] = { title: text(title), lines: items.map((item) => full[String(item) as keyof typeof full]) }
+  details[key] = () => ({ title: text(title), lines: items.map((item) => full[String(item) as keyof typeof full]) })
 }
 more(9458, 9467, 9459)
 more(9827, 9834, 9835)
@@ -134,10 +139,11 @@ more(10552, 10557, 10561)
 more(10567, 10572, 10576)
 ;[10467, 10483, 10499].forEach((key, i) => {
   button([key], 'detail:' + key)
-  details[key] = { title: text(key + 9), lines: care[i]!.paragraphs.map((p) => tx(p.label) + (locale.value === 'zh' ? '' : ' ') + tx(p.text)) }
+  details[key] = () => ({ title: text(key + 9), lines: care[i]!.paragraphs.map((p) => tx(p.label) + (locale.value === 'zh' ? '' : ' ') + tx(p.text)) })
 })
 const dialog = ref<HTMLDialogElement>()
-const detail = shallowRef<(typeof details)[string]>()
+const detailKey = ref<string>()
+const detail = computed(() => detailKey.value ? details[detailKey.value]?.() : undefined)
 const selected = shallowRef<PatientCase | null>(null)
 const story = ref<HTMLElement | null>(null)
 const strength = ref<HTMLElement | null>(null)
@@ -185,7 +191,7 @@ const storyStyle = computed<Record<string, string>>(() => {
 async function activate(action: string, event: MouseEvent) {
   if (action === 'story') selected.value = patientCases[slide.value]!
   else if (action.startsWith('detail:')) {
-    detail.value = details[action.slice(7)]
+    detailKey.value = action.slice(7)
     await nextTick()
     dialog.value?.showModal()
     dialog.value?.scrollTo(0, 0)
@@ -335,7 +341,7 @@ const omitted = [9427, 10520, 10626, 10786].map(id)
   <dialog
     ref="dialog"
     aria-labelledby="home-more-title"
-    @close="!dialog?.open && (detail = undefined)"
+    @close="!dialog?.open && (detailKey = undefined)"
     @click.self="dialog?.close()"
   >
     <article v-if="detail">
@@ -597,6 +603,6 @@ article p {
   [data-figma-node="5599:10585"],[data-figma-node="5599:10624"],[data-figma-node="5599:10173"]
 )) { width: 343px !important; text-align: left !important; }
 .mobile-home:not(:lang(zh)) :deep([data-figma-node="5599:10783"] p) {
-  white-space: normal !important; line-height: 1.25 !important;
+  min-height: 18px; height: auto !important; white-space: normal !important; line-height: 1.25 !important;
 }
 </style>

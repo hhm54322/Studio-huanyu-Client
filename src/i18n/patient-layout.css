@@ -47,8 +47,6 @@
 .insurance-page:not(:lang(zh)) :is(.insurance-scenarios,.insurance-steps,.insurance-paths,.insurance-compare,.insurance-faq,.insurance-cta) { height:auto; }
 .insurance-page:not(:lang(zh)) .insurance-hero { height:auto; min-height:757px; }
 .insurance-page:not(:lang(zh)) :is(.insurance-scenario-grid article,.insurance-path-grid article) { height:auto; min-height:302px; }
-.insurance-page:not(:lang(zh)) :is(.insurance-scenario-grid,.insurance-path-grid) { align-items:stretch; }
-.insurance-page:not(:lang(zh)) :is(.insurance-scenario-grid,.insurance-path-grid) article > button { margin-top:auto; }
 .insurance-page:not(:lang(zh)) .insurance-path-grid header { flex-direction:column-reverse; align-items:flex-start; }
 .insurance-page:not(:lang(zh)) .insurance-path-grid header>span { position:static; max-width:100%; height:auto; white-space:normal; overflow-wrap:anywhere; }
 .insurance-page:not(:lang(zh)) .insurance-path-grid header>div { min-width:0; width:100%; }

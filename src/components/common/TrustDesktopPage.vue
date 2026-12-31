@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toolkitCardRows } from '@/utils/toolkitCardRows'
 import { useSiteCopy } from '@/i18n/siteCopy'
 const { tx } = useSiteCopy()
 
@@ -39,16 +40,23 @@ const attributes = computed(() => {
   trustArticles.forEach(([id,key,title,heading]) => { result[id] = { role:'button', tabindex:0, 'aria-label':`阅读全文：${title}`, 'aria-haspopup':'dialog', 'data-trust-article':key }; result[heading] = {role:'heading','aria-level':3} })
   trustAssurances.forEach((id,i) => { result[id] = {'aria-expanded':expanded.value.has(i),'data-trust-assurance':i} })
   ;['143:2598','143:2611','143:2619','143:2627'].forEach((id,i) => { result[id] = {'aria-expanded':expandedFaq.value.has(i),'aria-controls':`trust-answer-${i}`} })
-  result['143:2605']={id:'trust-answer-0'}
+  result['143:2605']={id:'trust-answer-0','aria-hidden':!expandedFaq.value.has(0)}
   return result
 })
 const styles = computed(() => {
   const result: Record<string,string>=figmaFullBleedStyles(trustSource,width.value,['143:2531','143:2937'])
-  trustAssurances.forEach((id,i) => {
-    const expandedHeight = i === 1 ? 350 : 374
-    result[id]=`height:${expanded.value.has(i)?expandedHeight:262}px;overflow:hidden;`
+  Object.assign(result, toolkitCardRows, {
+    '143:2649': 'top:136px;', '143:2657': 'top:136px;', '143:2693': 'top:144px;',
   })
-  assuranceDetails.forEach(([id], i) => { result[id]=`opacity:${expanded.value.has(i)?1:0};visibility:${expanded.value.has(i)?'visible':'hidden'};transition:opacity .3s ease,visibility 0s ${expanded.value.has(i)?'0s':'.3s'};` })
+  trustAssurances.forEach((id,i) => {
+    const [detail, body] = assuranceDetails[i]!
+    const open = expanded.value.has(i)
+    const detailHeight = open ? (trustNodes.get(detail) ?? assuranceNodes.get(detail))!.height : 0
+    // Hidden text must not take part in measuring the translated grid.
+    result[id] = `height:${262 + detailHeight}px;overflow:hidden;`
+    result[body] = `height:${102 + detailHeight}px;`
+    result[detail] = `height:${detailHeight}px;overflow:hidden;opacity:${open ? 1 : 0};visibility:${open ? 'visible' : 'hidden'};transition:opacity .3s ease,visibility 0s ${open ? '0s' : '.3s'};`
+  })
   let top=67
   trustFaqRows.forEach((id,i) => { const height=78+(expandedFaq.value.has(i)?answerHeight:0); result[id]=`top:${top}px;height:${height}px;`; top+=height })
   result['143:2605']=`height:${expandedFaq.value.has(0)?answerHeight:0}px;overflow:hidden;`
