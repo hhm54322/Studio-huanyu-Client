@@ -119,6 +119,7 @@ export type AningReport = {
       name: string
       city: string
       level: string
+      levelLabel?: string
       volume: string
       wait: string
       fee: string

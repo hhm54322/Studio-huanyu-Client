@@ -726,7 +726,7 @@ async function downloadPdf() {
                 <small>{{
                   tx(
                     [
-                      hasVolume(h.volume) ? h.volumeLabel || '病例量或机构定位' : '机构定位',
+                      hasVolume(h.volume) ? h.volumeLabel || '病例量' : h.levelLabel || '医院概况',
                       '就诊安排',
                       h.feeLabel || '费用或转诊',
                       '所在城市',

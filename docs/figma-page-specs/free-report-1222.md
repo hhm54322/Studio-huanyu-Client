@@ -164,3 +164,24 @@ artifacts/report1222/ 下的 start.json 和 start-read.log 对照 12 月 8 日�
 - 对照入口 2:1905 的 2:2098 和 2:2107。费用说明保持原结构，按实际服务范围解释预算、在华食宿交通及变价条件。中英文桌面和手机见 preview/notice-{zh,en}-{1440,390}.png。
 - 用 20261231141834 构建比较原始帧截图及桌面 1440、手机 390 实际渲染。见同目录 preview/fig-{price,comparison,hospital}.png 及 predictions/{desk,phone}-SCOPE-{world,compare,badge0,badge1,badge2}.png。手机保留前面三列，向左滑可读后续列。复核了 320、390、430、768、1440 的费用列、表内滚动与医院标签。初诊与治疗按各自的就医阶段列价。示例的技术评分和疗效不能直接套在初诊上，缺少同类量化数据时，表内列出有依据的实际区别和患者下一步可做的事。
 - 导出沿用同一个报告节点的桌面排版。只在副本上保留单行标签、费用表列宽与原文换行，按实际页起点平移整份内容后绘制。检查 Chromium 和 WebKit 导出的柱图、刻度、金额、时间线、医生序号和长表格，含展开后的问答与末页提示。
+
+## 2026-12-31 医院资料栏与收费范围
+
+- 07:28:05.446 UTC 通过 scripts/figma-connect.mjs 选定[修改 / 免费报告](https://www.figma.com/design/s6gMozOqPBJFujindYruwb/?node-id=5522-2888&m=dev)，会话 01a2bbcf-db68-7f12-9f94-b0ea39008428，browser-client 26.1215.41732，IAB 2，源标签 1。设计、图层和检查属性均可读。保留该标签供后续核对。
+- 以实现所用原生副本 5 为基准，SHA-256 为 f50acbf74fe030fb6328136a6bcfdd8bc6e5dd9dc2698a1c801026d1143003be。07:42:20.952 UTC 比对副本 49，SHA-256 为 f4d731e8a7007b975b61da996e9d4bb47eae05fe0e6943215a0c8231f6039685。交付前 08:21:15.922 UTC 通过同一入口复连同一会话、源标签、文件和节点，08:28:01.721 UTC 比对副本 50，SHA-256 为 677bac797998e12cba6ab11949c3e60b74555daeab3546d02e3c468c9117f6cd。
+- 两次比对全文件 68,167 个节点，含隐藏状态和共享依赖，均无差异。逐一比对 5522:2888 的 1,805 个节点和 5520:1837、45:8457、47:12118、47:14925、2:1905 的依赖图。证据保存在工作区 tmp/report-comparison-1231/labels-{start,final}.json 与对应的 -design 目录。
+- 5522:3647 宽 1002、高 84，3648 四栏行宽 1002、高 68，3649 首栏 241.5 × 68，3651 示例标签 96 × 16，3653 值 74 × 24。3656 / 3658 为本病种的费用，3661 / 3663 为安排，3666 为城市。沿用原分栏、样式和布局。按当前报告填写，先使用有对应年份和统计范围的病例量。缺少同范围病例数时，按资料显示临床方向或机构概况，标签与数据成对展示。费用栏说明已证实的本院服务或患者可直接问的问题。
+- 桌面 1440 和手机 390 对照原设计截图 preview/fig-hospital.png。复核中英文实例 revision/predictions/{desk,phone}-{SCOPE,B002,F012}-hospital1.png。检查首栏缺失病例量、长英文科室名、收费问题和空标签，不改变页面交互及打印结构。
+
+### 2026-12-31 医院栏导出换行
+
+- 本次只调整 PDF 分页副本。通过 `scripts/figma-connect.mjs` 在 12:28:06.228 UTC 和 12:44:19.495 UTC 复核[修改 / 免费报告](https://www.figma.com/design/s6gMozOqPBJFujindYruwb/?node-id=5522-2888&m=dev) 5522:2888，Design、Layers、Properties 均可读。会话 01a2bbcf-db68-7f12-9f94-b0ea39008428，browser-client 26.1215.41732，IAB 2，源标签 1，保留供后续核对。
+- 原生导出分别为 12:41:24.068 UTC，SHA-256 `ecf0fe5fffd8f651ee5821734e3e0b40ebc96099f7b29cbba42c48f399342190`，以及 12:46:53.660 UTC，SHA-256 `f5d3540526ac361f66731a27fa43671a726c35759179d9c52e0b61fbd9676db6`。使用上文的实施副本 5 对照全量 68,167 个节点、同名候选、隐藏状态、共享依赖、图像及矢量数据。无变更或缺失。5522:2888、5520:1837、45:8457、47:12118、47:14925、2:1905 的六份节点图也逐字节一致。
+- 复用 5522:3649 至 5522:3666 的分栏及标签层级。打印副本记录每个实际可见字段的换行位置与分段边界，避免序列化后的字体测量差异把末词挤出卡片。隐藏的字段不参与其他字段的定位，网页的字号和布局不变。回归用例在 `scripts/report-pdf-export.test.mjs`。
+- 本机验收证据位于工作区 `tmp/report-comparison-1231` 中。比对 `pdfbefore.json` 与 `pdfafter.json`、设计截图 `preview/fig-hospital.png`、1440 和 390 宽度下 `revision/predictions/{desk,phone}-{SCOPE,F012,F184}-hospital1.png`。检查 WebKit 导出原件第 5、6 页的中英文费用字段，见 `revision/preview/pdfapplefinal-F184-en-{5,6}.png`。
+
+### 2026-12-31 PDF 咨询链接与交付复核
+
+- 15:05:58.985 UTC 通过 `scripts/figma-connect.mjs` 复核[修改 / 免费报告](https://www.figma.com/design/s6gMozOqPBJFujindYruwb/?node-id=5522-2888&m=dev)，浏览器运行库 26.1218.102019，当前会话 01a2bbcf-db68-7f12-9f94-b0ea39008428，IAB 2、标签页 1。设计、图层、属性检查均通过。
+- 15:11:25.166 UTC 原生导出副本 52，SHA-256 `a41f0ad4b9e897365cba23c6d311911c238d2ad67987ad6dd7763dd6fdf12e94`。相对实施副本 5，68,167 个节点无增删或属性变化。主节点及五个同名、展开、输入候选的完整依赖图与实施时一致。工作区记录见 `tmp/report-comparison-1231/pdfcontacts.json` 和 `pdfcontacts-design/`。
+- 打印时使用排版完成后的可见文字区域设置两个咨询链接和一处页内跳转。正文换行、跨页和不同屏宽均按实际落点检查。构建 20261231211229 的 600 份中英文用例和单独回放的 157 份历史报告在 Chromium 和 WebKit 的 PDF 检查结果分别保存在同目录下的 `revision/links/final.json` 和 `revision/archive-evidence/links/final.json`。

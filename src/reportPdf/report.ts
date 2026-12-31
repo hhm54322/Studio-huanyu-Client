@@ -1,5 +1,8 @@
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, PDFString } from 'pdf-lib'
 import { domToForeignObjectSvg } from 'modern-screenshot'
+import { publicContacts } from '../data/publicContacts'
+import { resolveLocale } from '../i18n/languages'
+import { seoOrigin } from '../seo/metadata'
 
 // Use the actual rendered article. Narrow layouts have horizontally scrolling
 // tables, so lay out that same subtree with the site's desktop styles first.
@@ -83,7 +86,7 @@ function breaks(root: HTMLElement, limit: number) {
     if (b.bottom > a.top && b.bottom - a.top <= limit * 0.4)
       lines.push([Math.floor(a.top - top), Math.ceil(b.bottom - top)])
   }
-  for (const item of root.querySelectorAll('.specialist li, .question, .fit, .info p, .timeline')) keep(item)
+  for (const item of root.querySelectorAll('.specialist li, .question, .fit, .info p, .timeline, .hospital .metric, a[data-contact-entry], a[href="#materials"]')) keep(item)
   const family = root.querySelector('#family')
   const disclosure = root.querySelector('.disclosure')
   if (family && disclosure) keep(family, disclosure)
@@ -160,18 +163,17 @@ function markSingleLines(article: HTMLElement) {
   }
 }
 
-// Table layout in an SVG image may round a word differently and add a
-// line to a row after pagination. Preserve the measured column widths and
-// wrap points in the detached SVG, including cells split across pages.
-function preserveTableLines(article: HTMLElement, svg: SVGElement) {
-  const source = article.querySelectorAll('table')
-  const range = article.ownerDocument.createRange()
-  svg.querySelectorAll('table').forEach((table, index) => {
-    const original = source[index]
+// An extra wrap in SVG can spill out of a card or table, or move a link
+// away from its PDF annotation. Keep the measured lines in those blocks.
+function preserveMeasuredLines(source: NodeListOf<HTMLElement>, svg: SVGElement) {
+  if (!source.length) return
+  const range = source[0]!.ownerDocument.createRange()
+  svg.querySelectorAll<HTMLElement>('[data-pdf-block]').forEach((block) => {
+    const original = source[Number(block.dataset.pdfBlock)]
     if (!original) return
-    table.style.tableLayout = 'fixed'
+    if (block.localName === 'table') block.style.tableLayout = 'fixed'
     const from = original.ownerDocument.createTreeWalker(original, NodeFilter.SHOW_TEXT)
-    const to = table.ownerDocument.createTreeWalker(table, NodeFilter.SHOW_TEXT)
+    const to = block.ownerDocument.createTreeWalker(block, NodeFilter.SHOW_TEXT)
     while (from.nextNode() && to.nextNode()) {
       const node = from.currentNode as Text
       const copy = to.currentNode as Text
@@ -213,12 +215,16 @@ async function snapshot(article: HTMLElement) {
     const limit = Math.floor(width * 1.4)
     const cuts = breaks(article, limit)
     markSingleLines(article)
+    // The SVG may omit hidden entries. Identify blocks on the print copy
+    // before cloning so subsequent values keep their own line breaks.
+    const blocks = article.querySelectorAll<HTMLElement>('table, .hospital .metric, .intro > div')
+    blocks.forEach((block, index) => { block.dataset.pdfBlock = String(index) })
     const svg = await domToForeignObjectSvg(article, {
       font: false,
       style: { margin: '0' },
       backgroundColor: '#f8fafc',
     })
-    preserveTableLines(article, svg)
+    preserveMeasuredLines(blocks, svg)
     for (const label of svg.querySelectorAll<HTMLElement>('[data-pdf-single-line]'))
       label.style.whiteSpace = 'nowrap'
     await doc.fonts.ready
@@ -232,6 +238,55 @@ async function snapshot(article: HTMLElement) {
     ) return { width, cuts, svg }
   }
   throw new Error('Report layout changed during export')
+}
+
+const pageWidth = 595.28
+const pageHeight = 841.89
+const margin = 16
+const imageWidth = pageWidth - 2 * margin
+const imageTop = pageHeight - margin
+
+// The page image has no interactive elements. Map only public report actions
+// onto its final bounds. Never embed a session URL or an assigned phone number.
+function addReportLinks(doc: PDFDocument, article: HTMLElement, width: number, cuts: number[]) {
+  const pages = doc.getPages()
+  const lang = resolveLocale(article.ownerDocument.documentElement.lang)
+  const bounds = article.getBoundingClientRect()
+  const scale = imageWidth / width
+  const pageAt = (y: number) => cuts.findIndex((start, i) => y >= start && y < cuts[i + 1]!)
+  const pdfY = (i: number, y: number) => imageTop - (y - cuts[i]!) * scale
+  const materials = article.querySelector<HTMLElement>('#materials')
+  const target = materials ? materials.getBoundingClientRect().top - bounds.top : -1
+  const destination = pageAt(target)
+
+  for (const link of article.querySelectorAll<HTMLAnchorElement>('a[data-contact-entry], a[href="#materials"]')) {
+    const rect = link.getBoundingClientRect()
+    if (!rect.width || !rect.height) continue
+    const y = rect.top - bounds.top
+    const index = pageAt(y + rect.height / 2)
+    const page = pages[index]
+    if (!page) continue
+    const left = margin + (rect.left - bounds.left) * scale
+    const top = pdfY(index, y)
+    const annotation = {
+      Type: 'Annot', Subtype: 'Link', Border: [0, 0, 0],
+      Rect: [left, top - rect.height * scale, left + rect.width * scale, top],
+    }
+    const entry = link.dataset.contactEntry
+    if (lang && (entry === 'report-result-top' || entry === 'report-result-body')) {
+      const url = new URL(publicContacts.whatsappHref, seoOrigin)
+      url.search = new URLSearchParams({
+        src: 'site', page: 'patient-report', entry, lang, intent: 'report', contact_path: '/report',
+      }).toString()
+      page.node.addAnnot(doc.context.register(doc.context.obj({
+        ...annotation, A: { S: 'URI', URI: PDFString.of(url.href) },
+      })))
+    } else if (link.getAttribute('href') === '#materials' && pages[destination]) {
+      page.node.addAnnot(doc.context.register(doc.context.obj({
+        ...annotation, Dest: [pages[destination].ref, 'XYZ', null, pdfY(destination, target), null],
+      })))
+    }
+  }
 }
 
 export async function reportPdf(root: HTMLElement) {
@@ -269,11 +324,12 @@ export async function reportPdf(root: HTMLElement) {
         canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Failed to render report')))),
       )
       const picture = await doc.embedPng(await png.arrayBuffer())
-      const page = doc.addPage([595.28, 841.89])
-      const drawnHeight = (h * 563.28) / width
+      const page = doc.addPage([pageWidth, pageHeight])
+      const drawnHeight = (h * imageWidth) / width
       page.drawText(i + ' / ' + (cuts.length - 1), { x: 280, y: 11, size: 8 })
-      page.drawImage(picture, { x: 16, y: 825.89 - drawnHeight, width: 563.28, height: drawnHeight })
+      page.drawImage(picture, { x: margin, y: imageTop - drawnHeight, width: imageWidth, height: drawnHeight })
     }
+    addReportLinks(doc, article, width, cuts)
     return new Blob([new Uint8Array(await doc.save())], { type: 'application/pdf' })
   } finally {
     frame.remove()

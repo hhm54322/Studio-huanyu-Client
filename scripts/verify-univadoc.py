@@ -44,7 +44,11 @@ def get(host, route, identity='', status=200):
         if opt.local_port:
             base = f'http://127.0.0.1:{opt.local_port}'
             args += ['-H','Host: ' + host]
-        body = subprocess.check_output([*args, base + route])
+        # With --retry a pipe can contain a partial transfer followed by
+        # the complete response. Let curl rewind a regular file on retry.
+        payload = pathlib.Path(tmp) / 'body'
+        subprocess.run([*args, '--output', str(payload), base + route], check=True)
+        body = payload.read_bytes()
         head = headers.read_text(encoding='latin-1').strip().split('\n\n')[-1]
         check(head.split()[1] == str(status), (host, route, head.splitlines()[0]))
         h = {k.lower(): v.strip() for k, _, v in (l.partition(':') for l in head.splitlines()[1:])}
@@ -144,9 +148,15 @@ if opt.full:
 print('301, language preference, aliases and localized 404 checks passed')
 if opt.redirects:
     for domain in ['huanyumedical.com', 'www.huanyumedical.com']:
-        for page in ['/', '/dental?step=1&lang=en&utm_source=test', '/guides/visa?lang=pt']:
+        # A single 301 can look right while the edge replays it to every
+        # language. Exercise the SAME path with different queries in order.
+        for page in ['/', '/dental?step=1&lang=en&utm_source=test',
+                     '/guides/visa?lang=pt', '/guides/visa?lang=zh&utm_source=visa-zh',
+                     '/guides/visa?lang=en&utm_source=visa-en', '/guides/visa',
+                     '/guides/visa?lang=zh']:
             _, hdr = get(domain, page, status=301)
             check(hdr.get('location') == 'https://' + primary + page, (domain, page, 'redirect destination'))
+            check('HIT' not in hdr.get('x-cache', '').upper(), (domain, page, 'shared redirect cache'))
         for page in ['/report?lang=zh', '/?token=synthetic', '/my-services', '/en/my-services', '/zh/report?token=synthetic', '/id/professional-report']:
             get(domain, page)
         print(domain, 'public redirects and private exceptions OK', flush=True)
