@@ -28,6 +28,17 @@ test('both ends of a plan use the same currency and a missing charge stays unpri
   assert.deepEqual(medicalShares([], 'en'), [])
 })
 
+test('fen survive itemisation, the plan, and addition before whole-dollar conversion', () => {
+  const range = sum([charge(4864.8, 4864.99), charge(0.1, 2.02)])
+  assert.deepEqual(range, [4864.9, 4867.01])
+  assert.equal(planAmount([4864.8, 4864.8]), listedAmount(4864.8))
+  assert.equal(planAmount(range), '¥4,864.9 – ¥4,867.01')
+  assert.equal(amount(range), 'CNY 4,864.9 – 4,867.01')
+  assert.equal(amount([0.01, 0.05]), 'CNY 0.01 – 0.05')
+  assert.equal(amount(range.map(n => n / 6.6665), 'USD'), 'USD 730')
+  assert.equal(amount([100.49, 100.5], 'USD'), 'USD 100 – 101')
+})
+
 test('unpriced items keep their scope without creating a zero charge or a whole-treatment total', () => {
   const review = { item: 'Review', note: 'Once', cny: [200, 400] }
   const product = { item: 'Product', note: 'Depends on eligibility', cny: null }

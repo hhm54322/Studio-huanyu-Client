@@ -53,7 +53,6 @@ import {
   type ProfessionalReportPayload,
   type ReportLayoutBlock,
 } from '@/services/reportSubmissions'
-import { takeAboutAssessmentDraft } from '@/utils/aboutAssessmentDraft'
 import { useAppVersion } from '@/composables/useAppVersion'
 
 const { locale } = useI18n()
@@ -135,13 +134,6 @@ const form = reactive({
 
 const selectedRegions = ref(['north_america', 'europe', 'southeast_asia', 'japan_korea'])
 const files = ref<UploadedFile[]>([])
-const aboutDraft = source.value ? takeAboutAssessmentDraft() : undefined
-if (aboutDraft) {
-  form.fullName = aboutDraft.name
-  if (aboutDraft.contact.includes('@')) form.email = aboutDraft.contact
-  else form.phone = aboutDraft.contact
-  files.value = aboutDraft.files.slice(0, 20).map(file => ({ id: crypto.randomUUID(), file }))
-}
 const emailEdited=ref(false)
 const additionalFields = [['diagnosis','诊断'],['stage','分期'],['pathologySummary','病理摘要'],['imagingSummary','影像摘要'],['geneticSummary','基因检测'],['treatmentHistory','治疗史'],['medicationHistory','用药史'],['comorbidities','合并症'],['allergyHistory','过敏史'],['budgetRange','预算范围'],['insuranceType','保险类型'],['desiredCity','期望城市']] as const
 const generating = ref(false)

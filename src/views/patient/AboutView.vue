@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import '@/assets/styles/home-card-motion.css'
 import HomeRevisionSection from '@/components/common/HomeRevisionSection.vue'
 import AboutReviews from '@/components/common/AboutReviews.vue'
 import AboutSelection from '@/components/common/AboutSelection.vue'
 import AboutComparison from '@/components/common/AboutComparison.vue'
 import AboutHero from '@/components/common/AboutHero.vue'
-import AboutAssessmentDialog from '@/components/common/AboutAssessmentDialog.vue'
 import AboutRevisionFaq from '@/components/common/AboutRevisionFaq.vue'
 import CertificatePreview from '@/components/common/CertificatePreview.vue'
 import {
@@ -62,7 +62,10 @@ function link(ids: number[], href: string, external = false) {
 function action(ids: number[], name: string) {
   for (const id of ids) actions[`5112:${id}`] = { action: name }
 }
-const assessmentOpen = ref(false)
+const router = useRouter()
+function openReport() {
+  return router.push({ name: 'patient-report' })
+}
 action([82, 1029, 1440], 'assessment')
 action([1445], 'consultation')
 link([301], '/report')
@@ -104,7 +107,7 @@ const metricStyles = computed(() =>
       ),
 )
 function activate(name: string) {
-  if (name === 'assessment') assessmentOpen.value = true
+  if (name === 'assessment') void openReport()
   if (name === 'consultation') window.dispatchEvent(new CustomEvent('open-consultation'))
 }
 </script>
@@ -112,7 +115,7 @@ function activate(name: string) {
 <template>
   <div class="about-revision home-revision">
     <template v-for="section in sections" :key="section.id">
-      <AboutHero v-if="section.id === 74" @assess="assessmentOpen = true" />
+      <AboutHero v-if="section.id === 74" @assess="openReport" />
       <div v-else-if="section.id === 552" class="about-comparison-responsive">
         <AboutComparison class="about-comparison-mobile" />
         <HomeRevisionSection
@@ -147,7 +150,6 @@ function activate(name: string) {
         </template>
       </HomeRevisionSection>
     </template>
-    <AboutAssessmentDialog :open="assessmentOpen" @close="assessmentOpen = false" />
   </div>
 </template>
 

@@ -657,23 +657,84 @@ const api = axios.create({
   withCredentials: true,
 })
 
-export const createReportSubmission = async (payload: ReportSubmissionPayload) => {
-  const response = await api.post<ReportSubmissionResponse>('/report-submissions', payload, {
-    headers: { Prefer: 'respond-async' },
-  })
-  if (response.status !== 202) return response.data
-
-  const { submissionNo, submissionId } = response.data
-  const deadline = Date.now() + 600000
-  while (Date.now() < deadline) {
-    await new Promise(resolve => setTimeout(resolve, 3000))
-    const progress = await api.get<ReportSubmissionResponse>(
-      `/report-submissions/${encodeURIComponent(submissionNo)}`,
-      { headers: { 'X-Report-Job': submissionId } },
-    )
-    if (progress.status !== 202) return progress.data
+export type ReportStep = 'preparing' | 'planning' | 'writing' | 'checking'
+type OnStep = (step:ReportStep)=>void
+export type ReportJob = Pick<ReportSubmissionResponse, 'submissionId'|'submissionNo'>
+const jobKey = 'univadoc.pendingAssessment'
+export const readReportJob = (): ReportJob | undefined => {
+  try {
+    const job = JSON.parse(sessionStorage.getItem(jobKey) || 'null')
+    if (job && typeof job.submissionId==='string' && typeof job.submissionNo==='string') return job
+  } catch { /* Private mode may block session storage. */ }
+}
+export function saveReportJob(job?:ReportJob) {
+  try {
+    if (job) sessionStorage.setItem(jobKey,JSON.stringify({submissionNo:job.submissionNo,submissionId:job.submissionId}))
+    else sessionStorage.removeItem(jobKey)
+  } catch { /* A live request still works without browser storage. */ }
+}
+export async function reportAccount(){
+  const {data}=await api.get<{email:string|null}>('/portal/identity',{timeout:10000})
+  return data.email || ''
+}
+function matchSubmission(result:ReportSubmissionResponse,number:string,job?:string){
+  if(result.submissionNo!==number || (job && result.submissionId!==job))throw new Error('REPORT_TASK_CHANGED')
+  return result
+}
+export async function followReportJob(job: ReportJob, signal?:AbortSignal, onStep?:OnStep){
+  const {submissionNo,submissionId}=job
+  const deadline=Date.now()+600000
+  let failures=0
+  while(Date.now()<deadline && !signal?.aborted){
+    await new Promise(resolve=>setTimeout(resolve,3000))
+    try{
+      const progress=await api.get<ReportSubmissionResponse>(
+        '/report-submissions/'+encodeURIComponent(submissionNo),
+        {headers:{'X-Report-Job':submissionId},timeout:20000,signal})
+      failures=0
+      if(progress.status===202){
+        const step=(progress.data as {step?:string}).step
+        if(step==='planning' || step==='writing' || step==='checking')onStep?.(step)
+        continue
+      }
+      const result=matchSubmission(progress.data,submissionNo,submissionId)
+      saveReportJob()
+      return result
+    }catch(error){
+      if(!axios.isAxiosError(error) || signal?.aborted)throw error
+      const code=error.response?.status
+      if(error.response?.data?.error==='REPORT_GENERATION_FAILED'||code===404||code===403){
+        saveReportJob()
+        throw error
+      }
+      if((code && code<500) || ++failures>=3)throw error
+    }
   }
-  throw new Error('Report generation timed out')
+  throw new Error('REPORT_POLL_TIMEOUT')
+}
+
+export const createReportSubmission = async (payload: ReportSubmissionPayload,
+  accepted?:(job:ReportJob)=>void,signal?:AbortSignal,onStep?:OnStep) => {
+  const send=async()=>{
+    const response=await api.post<ReportSubmissionResponse>('/report-submissions',payload,{
+      headers:{Prefer:'respond-async'},signal})
+    if(response.status!==202)return response.data
+    const {submissionNo,submissionId}=response.data
+    if(!submissionNo||!submissionId)throw new Error('REPORT_TASK_CHANGED')
+    const job={submissionNo,submissionId}
+    saveReportJob(job)
+    accepted?.(job)
+    return followReportJob(job,signal,onStep)
+  }
+  // A pending automatic sign-in shares a cookie across tabs. Never queue a
+  // second POST against an identity that may change while the first runs.
+  if(typeof navigator!=='undefined' && navigator.locks){
+    return navigator.locks.request('univadoc-assessment',{ifAvailable:true},lock=>{
+      if(!lock)throw new Error('ASSESSMENT_IN_PROGRESS')
+      return send()
+    })
+  }
+  return send()
 }
 
 export const getPortalServices = async () => {
@@ -702,11 +763,13 @@ export async function portalAction(
 
 export async function portalLogout() {
   await api.post('/portal/logout', undefined, { headers: { 'X-HY': '1' } })
+  saveReportJob()
+  try { localStorage.setItem('univadoc.signOut',String(Date.now())) } catch { /* No shared storage */ }
 }
 
 export const getReportSubmission = async (submissionNo: string) => {
   const response = await api.get<ReportSubmissionResponse>(`/report-submissions/${encodeURIComponent(submissionNo)}`)
-  return response.data
+  return matchSubmission(response.data,submissionNo)
 }
 
 export const createProfessionalReportSubmission = async (

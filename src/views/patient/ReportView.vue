@@ -5,12 +5,12 @@ const hasConsent = ref(false)
 import { useSiteCopy } from '@/i18n/siteCopy'
 import { isValidReportPhone } from '@/utils/reportContact'
 import FreeReportResult from '@/components/common/FreeReportResult.vue'
-const { tx, tf } = useSiteCopy()
+const { tx } = useSiteCopy()
 
 import { publicContacts, siteCopyright } from '@/data/publicContacts'
 import { useWhatsAppContact, useWhatsAppTopic } from '@/composables/useWhatsAppContact'
 const { whatsappHref } = useWhatsAppContact('footer-report')
-import { ref, reactive, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
 import { ensurePatientLocale } from '@/i18n'
@@ -24,11 +24,9 @@ import {
   AlertTriangle,
   Search,
   CheckCircle,
-  XCircle,
   X,
   Star,
   Shield,
-  Clock,
   DollarSign,
   FileText,
   Stethoscope,
@@ -42,16 +40,52 @@ import {
   Sparkles,
 } from 'lucide-vue-next'
 import { useAppVersion } from '@/composables/useAppVersion'
-import { portalLogout, createReportSubmission, getReportSubmission, type GeneratedReport } from '@/services/reportSubmissions'
+import { reportTopics, topics, birthAge, intakeSummary, topicPurpose } from '@/services/reportIntake'
+import { reportAccount, readReportJob, saveReportJob, followReportJob, type ReportJob, type ReportStep, portalLogout, createReportSubmission, getReportSubmission, type GeneratedReport } from '@/services/reportSubmissions'
 import { channelReferral } from '@/utils/channelReferral'
 
 const { locale } = useI18n()
 const route = useRoute()
+const say=(zh:string,en:string)=>locale.value==='zh'?zh:en
+const historyFields=reactive({age:'',stage:'',therapy:'',pathology:''})
+const job=ref<ReportJob>()
+const currentAccount=ref('')
+let controller=new AbortController()
+const age=computed(()=>form.dateOfBirth?birthAge(form.dateOfBirth):historyFields.age)
+const accountLabel=computed(()=>currentAccount.value.replace(/^(.).+(@.*)$/,'$1***$2'))
+const focusOptions=computed(()=>purposeOptions.filter(o=>!topics.has(o.value)))
+const historyText=computed(()=>intakeSummary(form.visitPurpose,form.chiefComplaint,{...historyFields,age:age.value},locale.value==='zh'))
+const invalidate=()=>{
+  controller.abort()
+  controller=new AbortController()
+  saveReportJob()
+  currentAccount.value=''
+  resetWizard()
+  generating.value=false
+}
+function onAccountChange(e:StorageEvent){
+  if(e.key==='univadoc.signOut')invalidate()
+}
+async function refreshIdentity(){
+  if(generating.value)return
+  const token=controller.signal
+  const email=await reportAccount().catch(()=>undefined)
+  if(email===undefined || token.aborted || generating.value)return
+  if(showReport.value && currentAccount.value && email!==currentAccount.value)invalidate()
+  currentAccount.value=email
+}
 const { checkForUpdate } = useAppVersion()
 
 const defaultSelectedRegions = ['north_america', 'europe', 'southeast_asia', 'japan_korea']
 const selectedRegions = ref<string[]>([...defaultSelectedRegions])
 const selectedInsurance = ref<number | null>(null)
+const progress=ref<ReportStep>('preparing')
+const progressMessage=computed(()=>({
+  preparing:say('正在整理你提供的资料。','Organising the information you provided.'),
+  planning:say('正在核对就医方案、医院和费用。','Checking care options, hospitals and costs.'),
+  writing:say('正在整理就诊步骤和常见问题。','Putting together the visit plan and answers to your questions.'),
+  checking:say('正在做最后核对。','Completing the final checks.'),
+})[progress.value])
 const generating = ref(false)
 const showReport = ref(false)
 const submissionError = ref('')
@@ -64,21 +98,27 @@ const activeProSampleTab = ref('pathology')
 const generatingLeaveMessage = '报告正在生成中，离开页面可能导致本次生成中断，确定要离开吗？'
 
 const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-  if (!generating.value) return
+  if (!generating.value || job.value) return
   event.preventDefault()
   event.returnValue = ''
 }
 
 onMounted(() => {
   window.addEventListener('beforeunload', handleBeforeUnload)
+  window.addEventListener('storage',onAccountChange)
+  window.addEventListener('focus',refreshIdentity)
+  void refreshIdentity()
 })
 
 onBeforeUnmount(() => {
+  controller.abort()
+  window.removeEventListener('storage',onAccountChange)
+  window.removeEventListener('focus',refreshIdentity)
   window.removeEventListener('beforeunload', handleBeforeUnload)
 })
 
 onBeforeRouteLeave(() => {
-  if (!generating.value) return true
+  if (!generating.value || job.value) return true
   return window.confirm(tx(generatingLeaveMessage))
 })
 
@@ -100,7 +140,7 @@ const form = reactive({
   expectedTreatmentTime: '',
   chiefComplaint: '',
 })
-useWhatsAppTopic(computed(() => form.visitPurpose))
+useWhatsAppTopic(computed(() => topicPurpose(form.visitPurpose)))
 
 type FormField = keyof typeof form
 type SupportedLocale = 'zh' | 'en' | 'id' | 'ru' | 'mn'
@@ -194,6 +234,8 @@ async function signOutKeepingForm() {
   generating.value = true
   try {
     await portalLogout()
+    currentAccount.value=''
+    job.value=undefined
     accountIssue.value = undefined
     submissionError.value = ''
   } catch {
@@ -263,47 +305,27 @@ const visitPurposeAliases: Record<string, string> = {
   checkup: 'premium_checkup',
 }
 
-const insuranceOptions = [
-  { name: 'Aetna (美国)', inpatient: 80, outpatient: 60, surgery: 80, proton: '需审批', cart: '覆盖', preAuth: '14天', directPay: '部分' },
-  { name: 'Cigna Global (美国)', inpatient: 90, outpatient: 70, surgery: 90, proton: '覆盖', cart: '覆盖', preAuth: '7天', directPay: '部分' },
-  { name: 'Bupa (英国)', inpatient: 100, outpatient: 80, surgery: 100, proton: '覆盖', cart: '覆盖', preAuth: '无需', directPay: '大部分' },
-  { name: 'Allianz Care (德国)', inpatient: 80, outpatient: 50, surgery: 80, proton: '需审批', cart: '需审批', preAuth: '14天', directPay: '部分' },
-  { name: 'AXA PPP (法国)', inpatient: 75, outpatient: 60, surgery: 75, proton: '需审批', cart: '需审批', preAuth: '14天', directPay: '部分' },
-  { name: 'AIA (亚太)', inpatient: 80, outpatient: 60, surgery: 80, proton: '需审批', cart: '需审批', preAuth: '21天', directPay: '部分' },
-  { name: 'Prudential (英国)', inpatient: 85, outpatient: 65, surgery: 85, proton: '需审批', cart: '覆盖', preAuth: '14天', directPay: '部分' },
-  { name: '新加坡MediShield', inpatient: 60, outpatient: 40, surgery: 60, proton: '不覆盖', cart: '不覆盖', preAuth: '需申请', directPay: '无' },
-  { name: '澳大利亚Medicare', inpatient: 0, outpatient: 0, surgery: 0, proton: '不覆盖', cart: '不覆盖', preAuth: 'N/A', directPay: '无', note: '不覆盖海外就医' },
-  { name: '无保险/自费', inpatient: 0, outpatient: 0, surgery: 0, proton: '自费', cart: '自费', preAuth: '无需', directPay: '直接结算', note: '国际信用卡直接结算' },
-]
+const insuranceOptions = ['Aetna (美国)', 'Cigna Global (美国)', 'Bupa (英国)', 'Allianz Care (德国)', 'AXA PPP (法国)', 'AIA (亚太)', 'Prudential (英国)', '新加坡MediShield', '澳大利亚Medicare', '无保险/自费'].map(name=>({name}))
+const selectedInsuranceOption=computed(()=>selectedInsurance.value===null?null:insuranceOptions[selectedInsurance.value])
+const insuranceQuestions=computed(()=>[
+  [say('治疗地点','Location'),say('是否保障在中国的计划性就医','Is planned care in China covered?')],
+  [say('医院与科室','Provider'),say('院区及国际部是否在网络内','Are the campus and international clinic in network?')],
+  [say('门诊与住院','Care setting'),say('检查、手术和用药各自的限额','What limits apply to tests, surgery and medication?')],
+  [say('治疗前审批','Prior approval'),say('哪些项目要先获书面批准','Which services need prior written approval?')],
+  [say('个人负担','Out of pocket'),say('免赔额和个人分担比例','What are the deductible and your share?')],
+  [say('结算方式','Billing'),say('可否直付或需要先垫付','Is direct billing available or do you pay first?')],
+])
 
-const selectedInsuranceOption = computed(() => (
-  selectedInsurance.value === null ? null : insuranceOptions[selectedInsurance.value]
-))
-
-const insuranceCoverageItems = computed(() => {
-  const insurance = selectedInsuranceOption.value
-  if (!insurance) return []
-
-  return [
-    { label: '住院治疗 Inpatient', value: `${insurance.inpatient}%`, icon: Building2, covered: insurance.inpatient > 0 },
-    { label: '门诊治疗 Outpatient', value: `${insurance.outpatient}%`, icon: Stethoscope, covered: insurance.outpatient > 0 },
-    { label: '手术费用 Surgery', value: `${insurance.surgery}%`, icon: HeartPulse, covered: insurance.surgery > 0 },
-    { label: '质子治疗 Proton', value: insurance.proton, icon: Shield, covered: insurance.proton === '覆盖' },
-    { label: 'CAR-T治疗', value: insurance.cart, icon: Star, covered: insurance.cart === '覆盖' },
-    { label: '预授权要求', value: insurance.preAuth, icon: Clock, covered: insurance.preAuth !== 'N/A' },
-  ]
-})
-
-const reportPreviewItems = [
-  { title: '全球该疾病费用对比', desc: '8 个国家的多维成本比较', icon: Globe },
+const reportPreviewItems = computed(()=>[
+  { title: say('不同地区的就医费用','Costs by destination'), desc: say('对比所选地区同类服务的自费预算','Compare self-pay costs for comparable services in your chosen regions'), icon: Globe },
   { title: '技术对比', desc: '先进的医疗设备与技术的可用性', icon: Stethoscope },
-  { title: '治愈率对比', desc: '按阶段划分的医院特定治愈率统计数据', icon: Star },
+  { title: say('治疗目标','Treatment goals'), desc: say('了解治疗选择及影响预后的因素','Explore treatment options and factors affecting prognosis'), icon: Star },
   { title: '来华就医可行性评估', desc: '医疗旅游的可行性及需求评估', icon: FileText },
-  { title: '医院推荐详情', desc: '详细的医院资料以及相应的评分情况', icon: Building2 },
-  { title: '医院专家推荐', desc: '人工智能推荐的、针对您的具体情况的最佳三家医院', icon: Shield },
+  { title: '医院推荐详情', desc: say('了解医院的诊疗方向和就诊安排','See clinical services and visit arrangements'), icon: Building2 },
+  { title: '医院专家推荐', desc: say('了解适合咨询的科室和团队，专业版可进一步查看医生信息','Find the right specialty and team. Doctor profiles are available in the professional report'), icon: Shield },
   { title: '下一步行动建议', desc: '行动计划及升级至专业版的建议', icon: ArrowRight },
   { title: '专业版升级', desc: '获取您的个性化精准评估报告', icon: Sparkles },
-]
+])
 
 const proSampleTabs = [
   { key: 'pathology', label: '核心病理诊断', asset: '/images/figma/report/pro-tab-pathology.svg', nodeId: '43:6206' },
@@ -311,7 +333,7 @@ const proSampleTabs = [
   { key: 'treatment', label: '治疗路径方案', asset: '/images/figma/report/pro-tab-treatment.svg', nodeId: '43:6219' },
   { key: 'cost', label: '费用明细', asset: '/images/figma/report/pro-tab-cost.svg', nodeId: '43:6227' },
   { key: 'technology', label: '前沿新技术新药物', asset: '/images/figma/report/pro-tab-technology.svg', nodeId: '43:6232' },
-  { key: 'countries', label: '8国全维度对比', asset: '/images/figma/report/pro-tab-countries.svg', nodeId: '43:6238' },
+  { key: 'countries', label: '全球该疾病费用对比', asset: '/images/figma/report/pro-tab-countries.svg', nodeId: '43:6238' },
   { key: 'journey', label: '21天行程规划', asset: '/images/figma/report/pro-tab-journey.svg', nodeId: '43:6244' },
   { key: 'cases', label: '相似患者案例', asset: '/images/figma/report/pro-tab-cases.svg', nodeId: '43:6251' },
   { key: 'experts', label: '专家推荐TOP10', asset: '/images/figma/report/pro-tab-experts.svg', nodeId: '43:6258' },
@@ -349,7 +371,7 @@ const proSamplePackages = [
   },
 ]
 
-const proSampleReport = {
+const proSampleReport = computed(()=>({
   meta: {
     badge: 'DEMO示例 / DEMO Sample',
     title: '脊髓星形细胞瘤 WHO 4级 专业评估报告 / Spinal Astrocytoma WHO Grade IV Professional Assessment Report',
@@ -390,7 +412,7 @@ const proSampleReport = {
           '手术方案：保留乳头乳晕复合体的保乳手术，术中快速冰冻病理确认切缘阴性',
           '预计住院：5-7天 | 预计费用：¥28,000-35,000（$4,000-5,000）',
         ],
-        badge: '本院该术式成功率：99.2% | 国际患者案例：156例',
+        badge: say('专科评估后确认手术方式','Surgical options after specialist review'),
       },
       {
         title: '术后辅助治疗',
@@ -411,11 +433,11 @@ const proSampleReport = {
       },
     ],
     outcome: [
-      { value: '92%', label: '5年无病生存率' },
-      { value: '85%', label: '10年无病生存率' },
-      { value: '8%', label: '5年内复发率' },
+      { value: say('病理','Pathology'), label: say('分型与风险因素','Subtype and risk factors') },
+      { value: say('分期','Stage'), label: say('病灶范围','Extent of disease') },
+      { value: say('随访','Follow-up'), label: say('复查与疗效评估','Response to treatment') },
     ],
-    source: '数据来源：复旦大学附属肿瘤医院2020-2024年IIA期乳腺癌随访数据（n=1,247）',
+    source: say('个人预后取决于实际分期、治疗反应和随访结果。','Individual outlook depends on stage, treatment response and follow-up.'),
   },
   cost: {
     core: [
@@ -429,7 +451,7 @@ const proSampleReport = {
     ],
     support: [
       '医学翻译（中英，全程陪同）',
-      '病历翻译整理（准确率98.5%）',
+      '病历翻译整理',
       '院内生活管家/陪诊',
       '术后远程随访（6个月）',
       '中医康复咨询',
@@ -451,24 +473,9 @@ const proSampleReport = {
     },
   },
   insurance: {
-    name: 'Bupa Global（英国）覆盖分析',
-    coverages: [
-      ['住院治疗', '100% 覆盖', true],
-      ['手术费用', '100% 覆盖', true],
-      ['门诊放疗', '80% 覆盖', true],
-      ['化疗药物', '80% 覆盖', true],
-      ['质子治疗', '覆盖', true],
-      ['CAR-T', '覆盖', true],
-      ['术后随访', '需确认', false],
-      ['医疗翻译', '不覆盖', false],
-    ],
-    suggestions: [
-      '治疗前14天向Bupa提交预授权申请（Pre-authorization）',
-      '所需材料：病历摘要、治疗方案、费用预估清单（我们协助准备）',
-      '协和医院、瑞金医院支持Bupa直付，无需先行垫付',
-      '预计可报销额度：¥71,200（约$10,170），占总费用80%',
-      '自费部分：约¥18,250（含翻译、住宿、餐饮等）',
-    ],
+    name: say('就医前需要核对的保障条件','Policy checks before treatment'),
+    coverages: insuranceQuestions.value.map(([label,detail])=>[label,detail,false] as const),
+    suggestions: [say('用医院和拟做项目的名称申请书面确认，保留费用明细。','Ask for written confirmation using the provider and service names. Keep the itemised bill.')],
   },
   followup: {
     reason: '乳腺癌术后2-3年是复发高峰期。许多国际患者回国后因与国内医生信息断层，导致复查不规范、复发信号被忽视。Univadoc的随访体系确保您无论身在何处，都能获得持续的专业监护。',
@@ -484,12 +491,12 @@ const proSampleReport = {
     services: [
       { title: '复发预警系统', items: ['AI监测复查指标异常趋势', '肿瘤标志物动态追踪', '异常时48小时内专家会诊', '紧急回国治疗绿色通道'] },
       { title: '跨国医疗衔接', items: ['中英文病历互译（国内医生可读懂）', '协助联系您当地的合作医院', '国内医生远程沟通桥梁', '影像资料云端共享'] },
-      { title: '康复管理', items: ['中医调理（针灸/中药，降低复发率10-15%）', '营养师定制抗癌饮食方案', '运动康复指导（渐进式）', '心理支持小组'] },
+      { title: '康复管理', items: ['康复支持', '营养师定制抗癌饮食方案', '运动康复指导（渐进式）', '心理支持小组'] },
       { title: '数据追踪', items: ['个人健康档案终身保存', '复查报告云端归档', '对比分析工具（追踪变化趋势）', '家属同步查看权限'] },
     ],
     fee: '随访费用：前6个月免费；6个月后：¥200/次视频复诊（$28/次）；vs 美国复查 $300-500/次 | 英国 £200-400/次',
   },
-}
+}))
 
 const displayNames = computed(() => new Intl.DisplayNames([locale.value], { type: 'region' }))
 const normalizeDateInputValue = (value?: string) => {
@@ -545,7 +552,7 @@ const validationErrors = computed<Record<FormField, string>>(() => {
     careNeed: '',
     careNeedOther: form.careNeed !== 'other' || form.careNeedOther.trim().length >= 2 ? '' : lt(localText.validation.careNeedOther),
     expectedTreatmentTime: '',
-    chiefComplaint: form.chiefComplaint.trim().length <= 500 ? '' : lt(localText.validation.chiefComplaint),
+    chiefComplaint: historyText.value.length <= 3000 && (!age.value || (/^\d{1,3}$/.test(age.value) && +age.value<=120)) ? '' : say('请核对年龄和病史长度。','Check your age and the length of your history.'),
   }
 })
 
@@ -595,11 +602,11 @@ const reportSubmissionPayload = computed(() => ({
     email: form.email.trim(),
     city: form.city.trim(),
     preferredLanguage: form.preferredLanguage,
-    visitPurpose: visitPurposeAliases[form.visitPurpose] || form.visitPurpose,
+    visitPurpose: visitPurposeAliases[form.visitPurpose] || topicPurpose(form.visitPurpose),
     careNeed: form.careNeed,
     careNeedOther: form.careNeedOther.trim(),
     expectedTreatmentTime: form.expectedTreatmentTime,
-    chiefComplaint: form.chiefComplaint.trim(),
+    chiefComplaint: historyText.value,
   },
   selectedRegions: selectedRegions.value.length ? selectedRegions.value : defaultSelectedRegions,
   channelRef: channelReferral(),
@@ -611,103 +618,103 @@ const scrollToPageTop = async () => {
 }
 
 const getApiErrorMessage = (error: unknown, fallback: string) => {
-  if (!axios.isAxiosError(error)) return fallback
-  const data = error.response?.data
-  if (data && typeof data === 'object' && 'message' in data && typeof data.message === 'string') {
-    return data.message
-  }
+  if(error instanceof Error && error.message==='ASSESSMENT_IN_PROGRESS')return say('另一个窗口正在提交报告，请在原窗口查看进度。','Another tab is processing a report. Check progress in that tab.')
+  if(error instanceof Error && error.message==='REPORT_TASK_CHANGED')return say('报告编号不一致，请从我的服务重新打开。','The report reference changed. Reopen it from My services.')
+  const data=axios.isAxiosError(error)?error.response?.data:undefined
+  if(data?.error==='NOT_FOUND'||data?.category==='account')return say('请使用原提交账号打开报告，或联系顾问核对编号。','Open the report with the submitting account or ask an adviser to check your reference.')
+  if(data?.category==='budget')return say('费用范围还需要核对，请凭编号联系顾问继续处理。','The costs need further review. Give your reference to an adviser to continue.')
+  if(data?.category==='providers')return say('医院和科室还需要核对，请凭编号联系顾问。','The specialty needs further review. Contact an adviser with your reference.')
+  if(data?.category==='timeout')return say('本次整理超时，请凭编号联系顾问继续处理。','Processing timed out. Contact an adviser with your reference.')
+  if(data?.error==='REPORT_GENERATION_FAILED')return say('报告未通过复核，请凭编号联系顾问继续处理。','Your report needs further review. Contact an adviser with your reference.')
+  if(job.value)return say('连接中断，可继续查看原任务的进度。','Connection interrupted. Resume checking the existing request.')
   return fallback
 }
 
-const getApiErrorTone = (error: unknown): 'error' | 'warning' => {
-  if (!axios.isAxiosError(error)) return 'error'
-  const code = error.response?.data?.error
-  return code === 'REPORT_GENERATION_FAILED' ? 'warning' : 'error'
-}
-
-const generateFreeReport = async () => {
-  if (!hasConsent.value) return
-  submitAttempted.value = true
-  markAllTouched()
-  if (!isStep0Valid.value || generating.value) return
-
-  accountIssue.value = undefined
-  submissionError.value = ''
-  submissionErrorTone.value = 'error'
-  generating.value = true
-  const payload = reportSubmissionPayload.value
-  try {
-    if (await checkForUpdate({ force: true })) {
-      submissionError.value = '系统已更新，请先刷新页面后再生成报告。'
-      submissionErrorTone.value = 'warning'
-      generating.value = false
+const openReport = async (mode:'new'|'resume'|'saved') => {
+  if(generating.value)return
+  const number=typeof route.query.submissionNo==='string'?route.query.submissionNo:''
+  const payload=reportSubmissionPayload.value
+  if(mode==='new'){
+    if(!hasConsent.value)return
+    submitAttempted.value=true
+    markAllTouched()
+    if(!isStep0Valid.value)return
+    if(currentAccount.value && currentAccount.value.toLowerCase()!==payload.basicInfo.email.toLowerCase()){
+      accountIssue.value='EMAIL_MISMATCH'
+      submissionError.value=reportMessages.value.email
       return
     }
-
-    const response = await createReportSubmission(payload)
-    await prepareReportLocale(response.locale || payload.locale)
-    if (!response.report?.aning) throw new Error('Missing structured report')
-    submissionNo.value = response.submissionNo
-    generatedReport.value = response.report
-    generating.value = false
-    showReport.value = true
-    scrollToPageTop().catch((error) => console.error(error))
-  } catch (error) {
-    const code = axios.isAxiosError(error) && error.response?.data?.error
-    if (code === 'EMAIL_MISMATCH' || code === 'ACCOUNT_UNAVAILABLE') accountIssue.value = code
-    submissionError.value = getApiErrorMessage(error, lt(localText.submitFailed))
-    submissionErrorTone.value = getApiErrorTone(error)
-    generating.value = false
+    job.value=undefined
+    submissionNo.value=''
   }
-}
-
-
-const loadExistingReport = async () => {
-  const querySubmissionNo = typeof route.query.submissionNo === 'string' ? route.query.submissionNo : ''
-  if (!querySubmissionNo) return
-
-  accountIssue.value = undefined
-  submissionError.value = ''
-  submissionErrorTone.value = 'error'
-  generating.value = true
-  let response: Awaited<ReturnType<typeof getReportSubmission>>
-  try {
-    response = await getReportSubmission(querySubmissionNo)
-    if (response.status === 'generated') {
-      if (!response.report?.aning) throw new Error('Missing structured report')
-      await prepareReportLocale(response.locale)
+  const signal=controller.signal
+  progress.value='preparing'
+  const onStep=(step:ReportStep)=>{if(!signal.aborted)progress.value=step}
+  accountIssue.value=undefined
+  submissionError.value=''
+  submissionErrorTone.value='error'
+  generating.value=true
+  try{
+    if(mode==='new' && await checkForUpdate({force:true})){
+      submissionError.value=say('网站已更新，请刷新后再提交。','The site has been updated. Refresh before submitting.')
+      return
     }
-  } catch (error) {
-    submissionError.value = getApiErrorMessage(error, lt(localText.submitFailed))
-    submissionErrorTone.value = getApiErrorTone(error)
-    generating.value = false
-    return
+    if(signal.aborted)return
+    const response=mode==='new'?await createReportSubmission(payload,next=>{
+      job.value=next
+      submissionNo.value=next.submissionNo
+    },signal,onStep):mode==='resume' && job.value?await followReportJob(job.value,signal,onStep):await getReportSubmission(number)
+    if(signal.aborted)return
+    if(response.status!=='generated'||!response.report?.aning)throw new Error('REPORT_UNAVAILABLE')
+    const email=response.basicInfo?.email
+    if(mode==='new' && email && email.toLowerCase()!==payload.basicInfo.email.toLowerCase())throw new Error('REPORT_TASK_CHANGED')
+    await prepareReportLocale(response.locale || payload.locale)
+    if(signal.aborted || (mode==='saved' && route.query.submissionNo!==number))return
+    if(email)currentAccount.value=email
+    if(response.basicInfo){
+      Object.assign(form,response.basicInfo)
+      form.dateOfBirth=normalizeDateInputValue(response.basicInfo.dateOfBirth)
+    }
+    if(response.selectedRegions?.length)selectedRegions.value=response.selectedRegions
+    submissionNo.value=response.submissionNo
+    job.value=undefined
+    generatedReport.value=response.report
+    showReport.value=true
+    await scrollToPageTop()
+  }catch(error){
+    if(signal.aborted)return
+    const code=axios.isAxiosError(error) && error.response?.data?.error
+    if(code==='EMAIL_MISMATCH'||code==='ACCOUNT_UNAVAILABLE')accountIssue.value=code
+    if(code==='REPORT_GENERATION_FAILED'||code==='NOT_FOUND'||(axios.isAxiosError(error)&&error.response?.status===403))job.value=undefined
+    submissionError.value=getApiErrorMessage(error,lt(localText.submitFailed))
+    submissionErrorTone.value=code==='REPORT_GENERATION_FAILED'?'warning':'error'
+  }finally{
+    if(!signal.aborted)generating.value=false
   }
-
-  if (response.status !== 'generated' || !response.report) {
-    submissionError.value = response.status === 'failed' ? lt(localText.submitFailed) : tx('报告尚未生成，请稍后再试。')
-    submissionErrorTone.value = 'warning'
-    generating.value = false
-    return
-  }
-
-  submissionNo.value = response.submissionNo
-  if (response.basicInfo) {
-    Object.assign(form, response.basicInfo)
-    form.dateOfBirth = normalizeDateInputValue(response.basicInfo.dateOfBirth)
-  }
-  if (response.selectedRegions?.length) {
-    selectedRegions.value = response.selectedRegions
-  }
-  generatedReport.value = response.report
-  showReport.value = true
-  generating.value = false
-  scrollToPageTop().catch((error) => console.error(error))
 }
 
-onMounted(loadExistingReport)
+const generateFreeReport=()=>openReport(job.value?'resume':'new')
+// The router can reuse this component between two report links.
+// Clear the old record before the next request, including while it is pending.
+watch(()=>route.query.submissionNo,number=>{
+  invalidate()
+  if(typeof number==='string' && number)void openReport('saved')
+  else void refreshIdentity()
+},{flush:'sync'})
+onMounted(()=>{
+  if(typeof route.query.submissionNo==='string'&&route.query.submissionNo)void openReport('saved')
+  else{
+    job.value=readReportJob()
+    if(job.value){
+      submissionNo.value=job.value.submissionNo
+      void openReport('resume')
+    }
+  }
+})
 
 const resetWizard = () => {
+  Object.assign(historyFields,{age:'',stage:'',therapy:'',pathology:''})
+  job.value=undefined
   showReport.value = false
   accountIssue.value = undefined
   submissionError.value = ''
@@ -881,27 +888,47 @@ const resetWizard = () => {
               @blur="markTouched('visitPurpose')"
             >
               <option value="">{{ optionText("Select / 请选择") }}</option>
-              <option v-for="p in purposeOptions" :key="p.value" :value="p.value">
+              <option v-for="p in focusOptions" :key="p.value" :value="p.value">
                 {{ optionText(p.display) }}
               </option>
+              <optgroup v-for="group in reportTopics" :key="group[0]" :label="say(group[1],group[2])">
+                <option v-for="topic in group[3]" :key="topic[0]" :value="topic[0]">{{ say(topic[1],topic[2]) }}</option>
+              </optgroup>
             </select>
             <p v-if="shouldShowError('visitPurpose')" class="mt-1 text-xs text-red-400">{{ tx(validationErrors.visitPurpose) }}</p>
           </div>
 
+          <details class="md:col-span-2">
+            <summary class="cursor-pointer text-sm font-medium text-slate-700">{{ say('补充年龄、分期和治疗史（选填）','Age, stage and treatment history (optional)') }}</summary>
+            <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+              <label class="text-sm">{{ say('年龄','Age') }}
+                <input type="number" min="0" max="120" :readonly="!!form.dateOfBirth" :value="age" @input="historyFields.age=($event.target as HTMLInputElement).value" class="mt-1 w-full rounded-lg border border-slate-200 px-4 py-3 text-base" />
+              </label>
+              <label class="text-sm">{{ say('分期（如已知）','Stage, if known') }}
+                <input v-model.trim="historyFields.stage" maxlength="48" class="mt-1 w-full rounded-lg border border-slate-200 px-4 py-3 text-base" />
+              </label>
+              <label class="text-sm">{{ say('病理及检测结果','Pathology and test results') }}
+                <input v-model.trim="historyFields.pathology" maxlength="320" class="mt-1 w-full rounded-lg border border-slate-200 px-4 py-3 text-base" />
+              </label>
+              <label class="text-sm">{{ say('已经接受的治疗','Previous treatment') }}
+                <input v-model.trim="historyFields.therapy" maxlength="320" class="mt-1 w-full rounded-lg border border-slate-200 px-4 py-3 text-base" />
+              </label>
+            </div>
+          </details>
           <div class="md:col-span-2">
             <label class="mb-1.5 block text-sm font-medium text-slate-700">{{ tx("症状及病史") }}</label>
             <textarea
               v-model="form.chiefComplaint"
               rows="4"
-              maxlength="500"
+              maxlength="2000"
               :placeholder="tx('请描述您的症状、诊断和当前治疗情况...')"
               class="w-full resize-none rounded-lg border border-slate-200 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 outline-none transition focus:border-[#1685C3]"
               @blur="markTouched('chiefComplaint')"
             />
             <div class="mt-1 flex items-center justify-between gap-3 text-xs text-slate-500">
               <p v-if="shouldShowError('chiefComplaint')" class="text-red-400">{{ tx(validationErrors.chiefComplaint) }}</p>
-              <p v-else>{{ tx("限500字以内") }}</p>
-              <span>{{ form.chiefComplaint.length }} / 500</span>
+              <p v-else>{{ say('最多 2000 字','Up to 2,000 characters') }}</p>
+              <span>{{ form.chiefComplaint.length }} / 2000</span>
             </div>
           </div>
 
@@ -937,42 +964,26 @@ const resetWizard = () => {
             <ChevronDown class="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
           </div>
 
-          <div v-if="selectedInsuranceOption" class="mt-5 rounded-lg border border-slate-100 bg-slate-50 p-5">
+          <div v-if="selectedInsuranceOption && selectedInsuranceOption.name !== '无保险/自费'" class="mt-5 rounded-lg border border-slate-100 bg-slate-50 p-5">
             <h4 class="mb-4 flex items-center gap-2 font-semibold text-slate-950">
               <Search class="h-4 w-4 text-[#1685C3]" />
-              {{ tf('Coverage results for {name}',{name:tx(selectedInsuranceOption.name)}) }}
+              {{ say('请按具体保单向保险公司确认','Check your specific policy with') }} · {{ tx(selectedInsuranceOption.name) }}
             </h4>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div
-                v-for="item in insuranceCoverageItems"
-                :key="item.label"
-                :class="[
-                  'flex items-center gap-3 rounded-lg border p-3',
-                  item.covered ? 'border-emerald-100 bg-emerald-50' : 'border-slate-100 bg-white',
-                ]"
-              >
-                <component :is="item.icon" :class="['h-4 w-4', item.covered ? 'text-emerald-400' : 'text-slate-500']" />
-                <div class="min-w-0 flex-1">
-                  <div class="text-xs text-slate-500">{{ tx(item.label) }}</div>
-                  <div :class="['text-sm font-medium', item.covered ? 'text-emerald-400' : 'text-slate-400']">{{ tx(item.value) }}</div>
-                </div>
-                <CheckCircle v-if="item.covered" class="h-4 w-4 flex-shrink-0 text-emerald-500" />
-                <XCircle v-else class="h-4 w-4 flex-shrink-0 text-red-400" />
+              <div v-for="[title,question] in insuranceQuestions" :key="title" class="rounded-lg border border-slate-100 bg-white p-3">
+                <div class="text-xs text-slate-500">{{ title }}</div>
+                <div class="text-sm font-medium text-slate-700">{{ question }}</div>
               </div>
             </div>
-            <div v-if="selectedInsuranceOption.note" class="mt-3 flex items-center gap-2 text-sm text-amber-600">
-              <AlertTriangle class="h-4 w-4" />
-              <span>{{ tx(selectedInsuranceOption.note) }}</span>
-            </div>
-            <div class="mt-3 flex items-center gap-2 text-sm text-[#123F67]">
-              <DollarSign class="h-4 w-4" />
-              <span>{{ tx("直付网络 Direct Pay: ") }}{{ tx(selectedInsuranceOption.directPay) }}</span>
-            </div>
-            <div class="mt-3 rounded-lg border border-sky-100 bg-sky-50 p-3 text-sm text-[#9A4A1E]">
-              <span class="font-semibold">{{ tx("建议：") }}</span>{{ tx("联系保险公司国际部，告知计划编号即可查询中国就医覆盖详情 ") }}</div>
           </div>
         </div>
 
+        <p v-if="accountLabel" class="mt-4 text-sm text-slate-600">{{ say('当前账号','Signed in as') }} · {{ accountLabel }}</p>
+        <p v-if="submissionNo" class="mt-4 break-words text-sm text-slate-700" role="status">
+          {{ say('报告编号','Reference') }} · {{ submissionNo }}
+          <span v-if="generating">{{ progressMessage }} {{ say('刷新页面可继续查看进度。','You can refresh this page to check progress.') }}</span>
+          <a v-else-if="submissionError" :href="whatsappHref" data-contact-entry="footer-report" target="_blank" rel="noopener noreferrer" class="ml-2 underline">{{ say('联系顾问','Contact an adviser') }}</a>
+        </p>
         <p
           v-if="submissionError"
           :class="[
@@ -989,13 +1000,13 @@ const resetWizard = () => {
         <PatientConsent v-model="hasConsent" />
         <div class="report-form-actions mt-8 flex flex-col justify-center gap-4 sm:flex-row">
           <button
-            :disabled="generating || !hasConsent"
+            :disabled="generating || (!hasConsent && !job)"
             class="inline-flex items-center justify-center gap-2 rounded-[14px] bg-[#C05621] px-8 py-4 font-semibold text-white transition-all hover:bg-[#9A3412] disabled:cursor-not-allowed disabled:opacity-50"
             @click="generateFreeReport"
           >
             <Loader2 v-if="generating" class="h-5 w-5 animate-spin" />
             <FileText v-else class="h-5 w-5" />
-            {{ tx(generating ? '生成报告中...' : '生成评估报告') }}
+            {{ job && !generating ? say('继续查看进度','Check progress') : tx(generating ? '生成报告中...' : '生成评估报告') }}
           </button>
           <router-link
             to="/cases"
@@ -1169,7 +1180,7 @@ const resetWizard = () => {
           </div>
 
           <div class="rounded-lg border border-emerald-100 bg-white p-5 shadow-sm">
-            <h4 class="mb-4 font-bold text-slate-950">{{ tx("治愈率预估") }}</h4>
+            <h4 class="mb-4 font-bold text-slate-950">{{ say('影响预后的因素','Factors affecting prognosis') }}</h4>
             <div class="grid grid-cols-3 gap-3 text-center">
               <div v-for="item in proSampleReport.treatment.outcome" :key="item.label" class="rounded-lg bg-emerald-50 p-4">
                 <div class="text-2xl font-black text-emerald-600">{{ tx(item.value) }}</div>

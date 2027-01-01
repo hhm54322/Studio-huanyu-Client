@@ -138,9 +138,6 @@
   gap: 20px;
   align-items: start;
 }
-.aning .overview.triage {
-  grid-template-columns: minmax(0, 1fr);
-}
 .aning .summary {
   gap: 12px;
 }
@@ -198,9 +195,16 @@
   margin-left: 6px;
 }
 .aning aside p {
-  margin: 12px 0;
-  color: #9ca3af;
-  line-height: 14px;
+  margin: 8px 0 4px;
+  color: #475569;
+  line-height: 1.35;
+}
+.aning .score-note {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #475569;
 }
 .aning .score-track,
 .aning .wait div {
@@ -888,8 +892,10 @@
     margin: 0;
     text-align: end;
   }
+  .aning .score-note,
   .aning .score-track {
     grid-column: 1/-1;
+    margin: 0;
   }
   .aning .metrics h3,
   .aning h1 {
@@ -1682,11 +1688,6 @@
   }
 }
 
-.aning .score-reason {
-  display: block;
-  line-height: 1.5;
-  color: var(--ink);
-}
 .aning .comparison-values.unscored {
   grid-column: 1 / -1;
 }

@@ -25,10 +25,12 @@ export function chargeLines<T extends { item: string; cny: Range; note: string }
 
 export function sum(items: { cny: Range }[]): Range {
   if (!items.length || items.some((row) => !row.cny)) return null
-  return items.reduce<[number, number]>(
-    (a, b) => [a[0] + b.cny![0], a[1] + b.cny![1]],
+  // Sum in fen so an itemised bill, a package price and the headline agree.
+  const fen = items.reduce<[number, number]>(
+    (a, b) => [a[0] + Math.round(b.cny![0] * 100), a[1] + Math.round(b.cny![1] * 100)],
     [0, 0],
   )
+  return [fen[0] / 100, fen[1] / 100]
 }
 export function mid(r: Range) {
   return r ? (r[0] + r[1]) / 2 : 0
@@ -55,9 +57,8 @@ export function medicalShares(items: { cny: Range }[], locale: string) {
 
 export function amount(r: Range, unit = 'CNY') {
   if (!r) return ''
-  return (
-    unit + ' ' + [...new Set(r.map((n) => Math.round(n).toLocaleString('en-US')))].join(' – ')
-  )
+  const values = r.map((n) => unit === 'CNY' ? listedAmount(n, '') : Math.round(n).toLocaleString('en-US'))
+  return unit + ' ' + [...new Set(values)].join(' – ')
 }
 
 export function planAmount(r: Range) {

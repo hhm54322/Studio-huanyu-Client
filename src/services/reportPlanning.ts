@@ -34,7 +34,6 @@ export function planning(report: AningReport, locale: Locale) {
     course: tx("治疗周期"),
     decision: tx("尚未确定方案"),
     condition: tx("先看病理类型和分期，再定治疗方案"),
-    insufficient: tx("暂无评分，可以先咨询接诊条件。"),
     contact: tx("咨询来华就医方案和费用"),
     mismatch: tx("请核对就诊专科和病情描述"),
     conflict: tx("这份报告的比较项目不一致，无法直接比较费用或疗效。请重新生成评估。"),
@@ -90,5 +89,14 @@ export function planning(report: AningReport, locale: Locale) {
   const conflict = world.routes.some(r =>
     /(?:IMRT|SBRT|放疗|radiotherapy|radioterapia)/i.test(r.method) &&
     /(?:肺叶切除|切除肺叶|lobectom)/i.test(r.tech) && !/不含|不适合|无法|不能|ineligible|unfit|instead of|without/i.test(r.tech))
-  return { labels, first, stay, tests, conflict, planningOnly, review, triage, caution, reason: triage ? labels.mismatch : labels.insufficient }
+  const focus=basis && 'focus' in basis ? basis.focus : undefined
+  const scoreLabel=triage || caution ? tx("当前行程可行性评分") :
+    focus==='consultation' ? tx("来华初诊可行性评分") :
+    focus==='resources' ? tx("就医资源准备评分") : tx("来华就医可行性评分")
+  const scoreNote=triage ? tx("先核对就诊方向再安排行程") :
+    caution ? tx("请先及时就医，暂缓跨境行程") :
+    focus==='consultation' ? tx("评估专科接诊和初诊安排") :
+    focus==='resources' ? tx("先确认相应专科和服务条件") :
+    tx("综合评估接诊、技术、流程、费用、时间和服务")
+  return { labels, first, stay, tests, conflict, planningOnly, review, triage, caution, scoreLabel, scoreNote }
 }

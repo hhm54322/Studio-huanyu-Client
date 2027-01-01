@@ -23,9 +23,10 @@ export type AningReport = {
     disease: string
     enquiryOnly?: boolean
     scoreBasis?: {
-      version: 2 | 3 | 4
+      version: 2 | 3 | 4 | 5
       detail?: Record<string, Record<string, number>>
-      status: 'scored' | 'insufficient' | 'urgent' | 'mismatch'
+      status: 'scored' | 'insufficient' | 'limited' | 'urgent' | 'mismatch'
+      focus?: 'consultation' | 'treatment' | 'resources' | 'hold'
       checks: Record<'site' | 'technology' | 'pathway' | 'tariff' | 'secondIssuer' | 'timing' | 'international', boolean>
     } | {
       version: 1
@@ -67,7 +68,6 @@ export type AningReport = {
     }
     guide?: {
       courseTitle: string
-      timingLabels?: string[]
       captions: string[]
       faq: [string, string][]
       family: [string, string][]
@@ -82,6 +82,8 @@ export type AningReport = {
     standardNote: string
     alternative: string
     singlePlan?: boolean
+    followingStage?: boolean
+    firstMonthIncluded?: boolean
     screeningOffers?: Array<{ label: string; cny: number }>
     alternativeNote: string
     alternativeBasis?: 'basePlus' | 'independent' | 'variable'

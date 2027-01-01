@@ -15,7 +15,8 @@ const html = '<!doctype html><html lang="zh"><head><link rel="stylesheet" href="
   '</head><body><main><article><nav>Download</nav><header>自费就诊' +
   '<a data-contact-entry="report-result-top" href="/go/wa?lang=ms&token=secret&country=XX">Ask about my visit</a>' +
   '<div class="intro"><div><b>Before your visit: </b>Bring the original images and reports. ' +
-  '<a href="#materials">What to prepare</a></div></div></header><section>' + rows +
+  '<a href="#materials">What to prepare</a></div></div></header>' +
+  '<div class="note"><b>关于价格的提醒</b><p>Ask what the estimate covers.</p></div><section>' + rows +
   '</section><div class="bars"><b>USD 95 – 150</b><i></i></div><section>' + rows +
   '</section><div class="timeline"><em></em>Bring the original scans</div>' +
   '<small>北京协和医院国际门诊 · 乳腺外科</small>' +
@@ -36,6 +37,9 @@ const html = '<!doctype html><html lang="zh"><head><link rel="stylesheet" href="
   '<section id="family">家属提醒</section><p class="disclosure">End of report</p></article></main></body></html>'
 const css = [
   'article{width:610px;font:14px/24px sans-serif;overflow-wrap:anywhere}',
+  // Position the note between its title and its first line at the natural
+  // page limit. A line-only paginator will leave the title on page one.
+  'header{height:820px}.note{padding:4px 0}.note p{margin-top:16px}',
   'p{margin:6px} nav{height:48px} section{padding:12px}',
   '.intro>div{font:14px/24px "PingFang SC",sans-serif;text-rendering:optimizeLegibility}',
   '.intro b{font-weight:600}.intro a{display:flex;color:#2563eb;width:fit-content;margin-top:8px}',
@@ -106,6 +110,10 @@ for (const engine of [chromium, webkit]) {
               let painted = 0
               for (let j = 0; j < pixels.length; j += 4)
                 if (pixels[j] === 223 && pixels[j + 1] === 32 && pixels[j + 2] === 86) painted++
+              const note = a.querySelector('.note').getBoundingClientRect()
+              const boundary = bounds.top + y + height
+              if (note.top < boundary && note.bottom > boundary)
+                throw new Error('A short heading and its explanation are on different pages')
               const markers = []
               for (const marker of a.querySelectorAll('.bars i, .timeline em')) {
                 const rect = marker.getBoundingClientRect()

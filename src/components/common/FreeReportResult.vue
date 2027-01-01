@@ -25,6 +25,7 @@ const emit = defineEmits<{
   sample: []
 }>()
 const locale = computed(() => props.reportLocale)
+const local = (zh:string,en:string)=>locale.value==='zh'?zh:en
 const { entryHref } = useWhatsAppContact('report-result', locale)
 const tx = <T,>(value: T) => translateSiteCopy(value, locale.value)
 const data = computed(() => props.report.aning!)
@@ -140,9 +141,9 @@ const values = computed(() => {
     ([lo, hi], [a, z]) => [lo + a, hi + z], [0, 0],
   )
   return [
-    [!medical.value ? priceLabel.value : review || plan.value.planningOnly ? labels.fee : tx('来华医疗费估算'),
+    [!medical.value ? priceLabel.value : b.value.firstMonthIncluded ? local('评估及首月药费预算','Assessment and first month of medication') : review || plan.value.planningOnly ? labels.fee : tx('来华医疗费估算'),
       summaryPrice.value,
-      review || plan.value.planningOnly ? labels.scope : guide?.captions[0]],
+      b.value.firstMonthIncluded ? local('后续用药按实际疗程另计','Later medication depends on the treatment course') : review || plan.value.planningOnly ? labels.scope : guide?.captions[0]],
     !days && stayRange
       ? [tx('初诊在华停留参考'), duration(stayRange), labels.centre]
       : [tx('在华停留时间'), days ? duration(days) : review ? labels.stay : stay, review && !days ? labels.stayNote : guide?.captions[1]],
@@ -312,10 +313,11 @@ async function downloadPdf() {
       </nav>
       <p v-if="downloadFailed" class="note" role="alert">{{ tx('下载失败，请重试') }}</p>
       <header class="panel" data-figma-node="5522:2985">
-        <div class="overview" :class="{ triage: plan.triage || plan.caution }">
+        <p v-if="risk" class="note" role="alert">{{ risk }}</p>
+        <div class="overview">
           <div class="summary">
             <small>{{ tx('已生成') }} · {{ issueDate }}</small>
-            <h1 v-if="plan.triage">{{ report.subtitle || plan.reason }}</h1>
+            <h1 v-if="plan.triage">{{ report.subtitle || plan.labels.mismatch }}</h1>
             <h1 v-else>
               <template v-if="populated(patientName)">{{ tx('你好') }}{{ locale === 'zh' ? '，' : ', ' }}{{ patientName }}<br /></template>{{
                 locale === 'zh' && shortName
@@ -357,16 +359,13 @@ async function downloadPdf() {
               >
             </div>
           </div>
-          <aside v-if="!plan.triage && !plan.caution" data-figma-node="5522:3014">
-            <template v-if="b.score != null">
-              <strong>{{ b.score }}</strong><span class="score-unit">{{ locale === 'zh' ? '/ 100分' : '/ 100' }}</span>
-            </template>
-            <b v-else class="score-reason">{{ plan.reason }}</b>
-            <p>{{ tx('来华就医可行性评分') }}</p>
-            <div v-if="b.score != null" class="score-track"><i :style="{ width: b.score + '%' }" /></div>
+          <aside v-if="b.score != null" data-figma-node="5522:3014" :aria-label="plan.scoreLabel">
+            <strong data-figma-node="5522:3017">{{ b.score }}</strong><span class="score-unit" data-figma-node="5522:3018">{{ locale === 'zh' ? '/ 100分' : '/ 100' }}</span>
+            <p data-figma-node="5522:3020">{{ plan.scoreLabel }}</p>
+            <small class="score-note">{{ plan.scoreNote }}</small>
+            <div class="score-track" data-figma-node="5522:3021" aria-hidden="true"><i :style="{ width: b.score + '%' }" /></div>
           </aside>
         </div>
-        <p v-if="risk" class="note" role="alert">{{ risk }}</p>
         <a
           class="primary"
           :href="entryHref('report-result-top')"
@@ -428,7 +427,7 @@ async function downloadPdf() {
           </div>
           <div class="grid plans">
             <div v-for="(name, i) in options" :key="i" class="card" :style="b.singlePlan ? { gridColumn: '1 / -1' } : undefined">
-              <b>{{ val(name) }}</b>
+              <b>{{ b.followingStage ? (i ? local('术后阶段','After surgery') : local('手术阶段','Surgery'))+' · ' : '' }}{{ val(name) }}</b>
               <template v-if="i && b.screeningOffers">
                 <div v-for="offer in b.screeningOffers" :key="offer.label">
                   <h3>{{ offer.label }} · {{ listedAmount(offer.cny) }}</h3>

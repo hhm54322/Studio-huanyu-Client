@@ -86,14 +86,13 @@ function breaks(root: HTMLElement, limit: number) {
     if (b.bottom > a.top && b.bottom - a.top <= limit * 0.4)
       lines.push([Math.floor(a.top - top), Math.ceil(b.bottom - top)])
   }
-  for (const item of root.querySelectorAll('.specialist li, .question, .fit, .info p, .timeline, .hospital .metric, a[data-contact-entry], a[href="#materials"]')) keep(item)
+  for (const item of root.querySelectorAll('.specialist li, .question, .fit, .info, .info p, .note, .timeline, .hospital .metric, a[data-contact-entry], a[href="#materials"]')) keep(item)
   const family = root.querySelector('#family')
   const disclosure = root.querySelector('.disclosure')
   if (family && disclosure) keep(family, disclosure)
-  for (const title of root.querySelectorAll('h2,h3,thead')) {
-    const rect = title.getBoundingClientRect()
-    add(new DOMRect(rect.x, rect.y, rect.width, rect.height + 65))
-  }
+  // A height allowance cannot account for wrapped headings or the space
+  // above a card. Use the first visible text line in the next block. These
+  // bounds must survive the compact pass for long tables and notices.
   const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   const range = root.ownerDocument.createRange()
   while (walker.nextNode()) {
@@ -102,6 +101,23 @@ function breaks(root: HTMLElement, limit: number) {
     for (const rect of Array.from(range.getClientRects())) {
       if (rect.height > 0) lines.push([Math.floor(rect.top - top), Math.ceil(rect.bottom - top)])
     }
+  }
+  for (const title of root.querySelectorAll('h2, h3, thead, .note > b:first-child, .info > b:first-child')) {
+    const next = title.nextElementSibling
+    const rect = title.getBoundingClientRect()
+    if (!rect.height || !next) continue
+    const content = root.ownerDocument.createTreeWalker(next, NodeFilter.SHOW_TEXT)
+    let following: DOMRect | undefined
+    while (content.nextNode()) {
+      if (!content.currentNode.textContent?.trim()) continue
+      range.selectNodeContents(content.currentNode)
+      for (const box of range.getClientRects()) {
+        if (!box.width || !box.height || box.top < rect.bottom) continue
+        if (!following || box.top < following.top) following = box
+      }
+    }
+    if (following && following.bottom - rect.top <= limit * 0.4)
+      lines.push([Math.floor(rect.top - top), Math.ceil(following.bottom - top)])
   }
   const first = Math.floor(root.querySelector('header')!.getBoundingClientRect().top - top)
   const cuts = [first]
